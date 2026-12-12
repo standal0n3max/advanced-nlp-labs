@@ -228,6 +228,11 @@ model → tools → model → … → end.
   контент ответа (по умолчанию сервер отдаёт только «Search executed successfully»).
 - **Обновление пути после move**: `es_search` по `document_id` →
   `es_document_update`/`es_bulk` меняет `current_path`.
+- **Отказ MCP/Elasticsearch**: если MCP-сервер не поднимается, `build_agent`
+  логирует предупреждение и пишет событие `mcp_unavailable` в трейс, но агент
+  всё равно собирается — организация файлов продолжается. Системный промпт
+  запрещает помечать индексацию успешной в этом случае (статус `pending`/`error`,
+  pending synchronization в каталоге). Демонстрация — `traces/07-mcp-down-*.jsonl`.
 
 Особенность сервера: переменная окружения — `ES_ADDRESSES` (не `ES_URL`).
 
@@ -289,17 +294,19 @@ model → tools → model → … → end.
 
 ```bash
 cd lab01-agent
-uv run pytest tests/ -q          # 25 тестов (инструменты, каталог, граф)
+uv run pytest tests/ -q          # 28 тестов (инструменты, каталог, граф)
 cd ..
 uv run mypy common lab01-agent   # Success: no issues found
 uv run pyright                   # 0 errors (strict)
 ```
 
 Покрыто: контракты всех 8 инструментов, `web_fetch` success/HTTP error/таймаут
-(локальный HTTP-сервер), безопасность путей (`../`, symlink, абсолютный путь),
-невалидный `n`, конфликты; каталог (UUID/hash переживают move, пустой файл,
-битый JSON); дедупликация `excerpt_id`; ленивая загрузка навыков; граф на
-детерминированной fake-LLM (model → tools → model, сохранение истории).
+(локальный HTTP-сервер со «медленным» эндпоинтом), безопасность путей (`../`,
+symlink, абсолютный путь), невалидный `n`, конфликты; каталог (UUID/hash переживают
+move, пустой файл, битый JSON); дедупликация `excerpt_id`; ленивая загрузка навыков;
+граф на детерминированной fake-LLM (model → tools → model, сохранение истории,
+**остановка зацикливания лимитом** `ModelCallLimitMiddleware`); **недоступный MCP**
+не роняет сборку агента (событие `mcp_unavailable` в трейсе).
 
 Сквозные сценарии (требуют ES + MCP + OpenRouter):
 
@@ -320,9 +327,11 @@ printf '%s\n' 'Посмотри папку input и организуй доку�
 | `traces/04-newfiles-browse-*.jsonl` | два новых файла в сессии, повторный `ls`, просмотр папки |
 | `traces/05-errors-*.jsonl` | `../`, `/etc/passwd`, отсутствующий файл, конфликт имён |
 | `traces/06-cli-*.jsonl` | CLI `ask` с сохранением истории |
+| `traces/07-mcp-down-*.jsonl` | недоступный MCP: организация продолжается, индексация не помечена успешной |
 
 Формат записи: `{ts, run_id, kind, ...}`; `kind` ∈ `message | tool_call |
-tool_result | graph`. Секреты в трейсы не попадают (в `.env` ключ, в трейс — нет).
+tool_result | graph | mcp_unavailable`. Секреты в трейсы не попадают (в `.env`
+ключ, в трейс — нет).
 
 ---
 
@@ -377,3 +386,6 @@ advanced-nlp-labs/
       `document_id`/hash переживают move; путь синхронизируется в ES и каталоге.
 - [x] Тестовые данные, трейсы каждого сценария, экспорт индекса.
 - [x] `mypy --strict` и `pyright --strict` без ошибок.
+- [x] Таймаут `web_fetch` покрыт тестом (`/slow` эндпоинт), зацикливание
+      останавливается лимитом вызовов модели, недоступный MCP не роняет агент
+      (тесты + трейс `07-mcp-down-*.jsonl`).
