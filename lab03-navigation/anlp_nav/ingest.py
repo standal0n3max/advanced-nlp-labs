@@ -143,7 +143,10 @@ async def run_ingestion(
     harness = await build_ingestion_agent(cfg, chat_model=chat_model, tracer=tracer)
     prompt = INGESTION_PROMPT.format(folder=target.relative_to(root).as_posix())
     await harness.run_turn(prompt, thread_id=thread_id)
-    return ingest_folder(target)
+    # Агент организовал файлы в `workspace/data/<тема>/`; индексируем организованный
+    # корпус (идемпотентно — уже проиндексированные документы не дублируются).
+    nav_cfg = nav_settings(base=cfg)
+    return ingest_folder(nav_cfg.data_dir, nav_cfg)
 
 
 @beartype

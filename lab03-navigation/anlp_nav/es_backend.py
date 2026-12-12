@@ -333,12 +333,23 @@ def elastic_backend(
     settings: NavSettings | None = None,
     client: Elasticsearch | None = None,
     embed_fn: EmbeddingFn | None = None,
+    *,
+    allow_vector: bool = True,
 ) -> ElasticBackend:
-    """Собрать ES-бэкенд поиска."""
+    """Собрать ES-бэкенд поиска.
+
+    По умолчанию подключает функцию эмбеддингов OpenRouter (та же модель, что при
+    ingestion), иначе `vector`-поиск падал бы с «не задана функция эмбеддингов».
+    `allow_vector=False` — детерминированный режим без сети (эмбеддинги не считаются).
+    """
     cfg = settings if settings is not None else nav_settings()
     from anlp_core.es import es_client
 
     es = client if client is not None else es_client(cfg.base)
+    if embed_fn is None and allow_vector:
+        from anlp_nav.index import openrouter_embeddings
+
+        embed_fn = openrouter_embeddings(cfg)
     return ElasticBackend(cfg, es, embed_fn)
 
 

@@ -78,6 +78,29 @@ def _document_l2(fragment: Fragment, embedding: list[float] | None) -> dict[str,
 
 
 @beartype
+def _check_embedding_dim(
+    settings: NavSettings,
+    l1_embeddings: list[list[float] | None],
+    l2_embeddings: list[list[float] | None],
+) -> None:
+    """Проверить, что размерность эмбеддингов совпадает с `LAB03_EMBEDDING_DIM`.
+
+    Иначе ES отклонит запись с невнятной ошибкой `dense_vector` — ловим раньше
+    и подсказываем правильную настройку (модель эмбеддингов ↔ размерность индекса).
+    """
+    for vector in (*l1_embeddings, *l2_embeddings):
+        if vector is None:
+            continue
+        if len(vector) != settings.embedding_dim:
+            raise ValueError(
+                f"Размерность эмбеддинга {len(vector)} не совпадает с "
+                f"LAB03_EMBEDDING_DIM={settings.embedding_dim}. "
+                "Проверьте, что EMBEDDING_MODEL соответствует размерности индекса."
+            )
+        break
+
+
+@beartype
 def index_levels(
     levels: CorpusLevels,
     settings: NavSettings | None = None,
@@ -104,6 +127,7 @@ def index_levels(
             l1_embeddings = [list(vector) for vector in embed([s.summary for s in levels.l1])]
         if levels.l2:
             l2_embeddings = [list(vector) for vector in embed([f.text for f in levels.l2])]
+        _check_embedding_dim(cfg, l1_embeddings, l2_embeddings)
 
     for doc in levels.l0:
         es.index(index=cfg.index_l0, id=doc.document_id, document=_document_l0(doc))

@@ -5,6 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, cast
 
+import pytest
+
 from anlp_core.config import Settings
 from anlp_nav.bootstrap_es import l0_mapping, l1_mapping, l2_mapping
 from anlp_nav.config import CORPUS_ID, NavSettings, nav_settings
@@ -120,10 +122,27 @@ def test_index_levels_with_embeddings(tmp_path: Path) -> None:
     client, fake = _fake()
 
     def embed(texts: list[str]) -> list[list[float]]:
-        return [[0.1, 0.2, 0.3] for _ in texts]
+        return [[0.1] * settings.embedding_dim for _ in texts]
 
     index_levels(levels, settings, client=client, embed_fn=embed)
     for summary in levels.l1:
-        assert fake.docs[(settings.index_l1, summary.document_id)]["embedding"] == [0.1, 0.2, 0.3]
+        stored = cast(list[float], fake.docs[(settings.index_l1, summary.document_id)]["embedding"])
+        assert stored == [0.1] * settings.embedding_dim
     for fragment in levels.l2:
-        assert fake.docs[(settings.index_l2, fragment.fragment_id)]["embedding"] == [0.1, 0.2, 0.3]
+        stored = cast(list[float], fake.docs[(settings.index_l2, fragment.fragment_id)]["embedding"])
+        assert stored == [0.1] * settings.embedding_dim
+
+
+def test_index_levels_rejects_wrong_embedding_dim(tmp_path: Path) -> None:
+    """Размерность эмбеддинга ≠ LAB03_EMBEDDING_DIM — понятная ошибка до записи в ES."""
+    data_dir = tmp_path / "data"
+    seed_corpus.seed(data_dir)
+    levels = build_corpus_levels(data_dir, CORPUS_ID)
+    settings = _nav_settings(tmp_path)
+    client, _fake_es = _fake()
+
+    def bad_embed(texts: list[str]) -> list[list[float]]:
+        return [[0.1, 0.2, 0.3] for _ in texts]
+
+    with pytest.raises(ValueError, match="LAB03_EMBEDDING_DIM"):
+        index_levels(levels, settings, client=client, embed_fn=bad_embed)

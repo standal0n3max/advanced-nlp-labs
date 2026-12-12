@@ -143,3 +143,23 @@ def test_l0_list_and_navigation(tmp_path: Path) -> None:
     assert fragments
     neighbors = backend.neighbors(fragments[0].fragment_id, 1)
     assert neighbors
+
+
+def test_backend_supports_vector_with_embed_fn(tmp_path: Path) -> None:
+    """`elastic_backend` с функцией эмбеддингов включает векторный поиск."""
+    from anlp_nav.es_backend import elastic_backend
+
+    settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
+    client = Elasticsearch("http://localhost:9200")  # конструктор не подключается к сети
+    backend = elastic_backend(settings, client=client, embed_fn=lambda texts: [[0.0] for _ in texts])
+    assert backend.supports_vector is True
+
+
+def test_backend_disables_vector_without_embed_fn(tmp_path: Path) -> None:
+    """`allow_vector=False` оставляет векторный поиск выключенным (без сети)."""
+    from anlp_nav.es_backend import elastic_backend
+
+    settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
+    client = Elasticsearch("http://localhost:9200")
+    backend = elastic_backend(settings, client=client, allow_vector=False)
+    assert backend.supports_vector is False

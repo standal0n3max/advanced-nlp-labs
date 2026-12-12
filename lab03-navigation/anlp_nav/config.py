@@ -42,8 +42,10 @@ class NavEnv(BaseSettings):
     index_l1: str = Field(default="anlp_l1", alias="LAB03_INDEX_L1")
     index_l2: str = Field(default="anlp_l2", alias="LAB03_INDEX_L2")
 
-    # Размерность эмбеддингов (openai/text-embedding-3-small = 1536).
-    embedding_dim: int = Field(default=1536, ge=1, alias="LAB03_EMBEDDING_DIM")
+    # Размерность эмбеддингов (должна совпадать с EMBEDDING_MODEL).
+    # baai/bge-m3 = 1024 (рабочая модель этого аккаунта OpenRouter: разрешён
+    # только провайдер deepinfra, поэтому openai/text-embedding-3-small недоступен).
+    embedding_dim: int = Field(default=1024, ge=1, alias="LAB03_EMBEDDING_DIM")
 
     # Размер одной страницы выдачи: ограничивает ответ, но не общий результат.
     page_size: int = Field(default=10, ge=1, alias="LAB03_PAGE_SIZE")

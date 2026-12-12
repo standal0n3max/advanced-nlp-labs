@@ -22,7 +22,7 @@ def test_nav_settings_defaults() -> None:
     """Дефолтные индексы, размерность и лимиты scope."""
     settings = nav_settings(base=Settings(ANLP_LAB_ROOT=Path("/tmp/anlp-nav-test")), env=NavEnv())
     assert settings.indexes == ("anlp_l0", "anlp_l1", "anlp_l2")
-    assert settings.embedding_dim == 1536
+    assert settings.embedding_dim == 1024
     assert settings.page_size == 10
     assert settings.scope_max_documents >= 1
     assert settings.scope_max_fragments >= 1
