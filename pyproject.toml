@@ -6,12 +6,12 @@ requires-python = ">=3.11,<3.12"
 dependencies = []
 
 [tool.uv.workspace]
-members = ["common", "lab01-agent"]
+members = ["common", "lab01-agent", "lab02-harness"]
 
 [tool.mypy]
 strict = true
 python_version = "3.11"
-mypy_path = "common:lab01-agent"
+mypy_path = "common:lab01-agent:lab02-harness:lab02-harness/tests"
 explicit_package_bases = true
 namespace_packages = true
 
@@ -20,7 +20,7 @@ typeCheckingMode = "strict"
 pythonVersion = "3.11"
 venvPath = "."
 venv = ".venv"
-extraPaths = ["common", "lab01-agent"]
-include = ["common", "lab01-agent"]
+extraPaths = ["common", "lab01-agent", "lab02-harness", "lab02-harness/tests"]
+include = ["common", "lab01-agent", "lab02-harness"]
 exclude = ["**/.venv", "**/node_modules"]
 reportMissingTypeStubs = false
