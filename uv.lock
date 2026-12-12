@@ -8,6 +8,7 @@ members = [
     "anlp-agent",
     "anlp-core",
     "anlp-harness",
+    "anlp-nav",
 ]
 
 [[package]]
@@ -135,6 +136,43 @@ requires-dist = [
     { name = "langchain-openai", specifier = ">=1,<2" },
     { name = "langgraph", specifier = ">=1,<2" },
     { name = "langgraph-checkpoint-sqlite", specifier = ">=3,<4" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.13,<2" },
+    { name = "pyright", specifier = ">=1.1.390" },
+    { name = "pytest", specifier = ">=8,<10" },
+    { name = "pytest-asyncio", specifier = ">=0.24,<2" },
+]
+
+[[package]]
+name = "anlp-nav"
+version = "0.1.0"
+source = { editable = "lab03-navigation" }
+dependencies = [
+    { name = "anlp-agent" },
+    { name = "anlp-core" },
+    { name = "anlp-harness" },
+    { name = "beartype" },
+    { name = "elasticsearch" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "mypy" },
+    { name = "pyright" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "anlp-agent", editable = "lab01-agent" },
+    { name = "anlp-core", editable = "common" },
+    { name = "anlp-harness", editable = "lab02-harness" },
+    { name = "beartype", specifier = ">=0.19,<1" },
+    { name = "elasticsearch", specifier = ">=8,<9" },
 ]
 
 [package.metadata.requires-dev]

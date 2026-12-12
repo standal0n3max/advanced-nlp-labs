@@ -6,17 +6,17 @@ requires-python = ">=3.11,<3.12"
 dependencies = []
 
 [tool.uv.workspace]
-members = ["common", "lab01-agent", "lab02-harness"]
+members = ["common", "lab01-agent", "lab02-harness", "lab03-navigation"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-testpaths = ["common", "lab01-agent", "lab02-harness"]
+testpaths = ["common", "lab01-agent", "lab02-harness", "lab03-navigation"]
 
 [tool.mypy]
 strict = true
 python_version = "3.11"
-mypy_path = "common:lab01-agent:lab02-harness:lab02-harness/tests:lab02-harness/benchmarks"
+mypy_path = "common:lab01-agent:lab02-harness:lab02-harness/tests:lab02-harness/benchmarks:lab03-navigation"
 explicit_package_bases = true
 namespace_packages = true
 
@@ -25,7 +25,7 @@ typeCheckingMode = "strict"
 pythonVersion = "3.11"
 venvPath = "."
 venv = ".venv"
-extraPaths = ["common", "lab01-agent", "lab02-harness", "lab02-harness/tests", "lab02-harness/benchmarks"]
-include = ["common", "lab01-agent", "lab02-harness"]
+extraPaths = ["common", "lab01-agent", "lab02-harness", "lab02-harness/tests", "lab02-harness/benchmarks", "lab03-navigation"]
+include = ["common", "lab01-agent", "lab02-harness", "lab03-navigation"]
 exclude = ["**/.venv", "**/node_modules"]
 reportMissingTypeStubs = false

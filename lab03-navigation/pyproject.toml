@@ -1,0 +1,39 @@
+[project]
+name = "anlp-nav"
+version = "0.1.0"
+description = "Lab 03 — Hybrid navigational search: L0/L1/L2 in Elasticsearch"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "anlp-core",
+    "anlp-agent",
+    "anlp-harness",
+    "elasticsearch>=8,<9",
+    "beartype>=0.19,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",
+    "pytest-asyncio>=0.24,<2",
+    "mypy>=1.13,<2",
+    "pyright>=1.1.390",
+]
+
+[project.scripts]
+anlp-nav = "anlp_nav.cli:main"
+
+[tool.uv.sources]
+anlp-core = { workspace = true }
+anlp-agent = { workspace = true }
+anlp-harness = { workspace = true }
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["anlp_nav*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
