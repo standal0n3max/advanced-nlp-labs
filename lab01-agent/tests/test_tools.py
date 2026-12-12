@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -36,6 +37,14 @@ def workspace(tmp_path: Path) -> Path:
 def tools(workspace: Path) -> dict[str, BaseTool]:
     """Инструменты, привязанные к временному workspace."""
     built = build_tools(_settings(), root_override=workspace)
+    return {tool.name: tool for tool in built}
+
+
+@pytest.fixture
+def slow_tools(workspace: Path) -> dict[str, BaseTool]:
+    """Инструменты с коротким таймаутом web_fetch (для проверки таймаута)."""
+    cfg = Settings(WEB_FETCH_TIMEOUT=0.5)
+    built = build_tools(cfg, root_override=workspace)
     return {tool.name: tool for tool in built}
 
 
@@ -146,6 +155,16 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.end_headers()
             self.wfile.write(b"hello web")
+        elif self.path == "/slow":
+            # Спим дольше клиентского таймаута, чтобы проверить его срабатывание.
+            time.sleep(1.5)
+            try:
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"late")
+            except (BrokenPipeError, ConnectionResetError):
+                # Клиент уже разорвал соединение по таймауту — это ожидаемо.
+                pass
         elif self.path == "/error":
             self.send_response(500)
             self.end_headers()
@@ -180,6 +199,13 @@ def test_web_fetch_http_error(tools: dict[str, BaseTool], http_server: str) -> N
     result = _call(tools["web_fetch"], url=f"{http_server}/error")
     assert result["ok"] is True
     assert result["status"] == 500
+
+
+def test_web_fetch_timeout(slow_tools: dict[str, BaseTool], http_server: str) -> None:
+    """Медленный ответ дольше таймаута → ok=False с сообщением о таймауте."""
+    result = _call(slow_tools["web_fetch"], url=f"{http_server}/slow")
+    assert result["ok"] is False
+    assert "Таймаут" in result["error"]
 
 
 def test_web_fetch_bad_scheme(tools: dict[str, BaseTool]) -> None:

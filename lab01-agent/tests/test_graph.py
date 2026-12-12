@@ -52,6 +52,36 @@ def _tool_call(name: str, args: dict[str, Any], call_id: str = "call-1") -> AIMe
     return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": call_id}])
 
 
+class LoopingModel(BaseChatModel):
+    """Модель, которая всегда просит вызвать инструмент (имитация зацикливания)."""
+
+    calls: int = 0
+
+    @property
+    def _llm_type(self) -> str:
+        return "looping-test-model"
+
+    def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> BaseChatModel:
+        """Игнорировать привязку инструментов."""
+        return self
+
+    def _generate(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: CallbackManagerForLLMRun | None = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        self.calls += 1
+        return ChatResult(
+            generations=[
+                ChatGeneration(
+                    message=_tool_call("ls", {"path": "input"}, call_id=f"loop-{self.calls}")
+                )
+            ]
+        )
+
+
 def test_graph_runs_tool_then_finishes(tmp_path: Path) -> None:
     """Граф: модель -> tools -> модель -> конец; результат инструмента в истории."""
     (tmp_path / "input").mkdir()
@@ -97,7 +127,54 @@ def test_graph_history_persists_across_invocations(tmp_path: Path) -> None:
     assert result["messages"][-1].content == "Второй ответ"
 
 
-def build_agent_for_test(model: BaseChatModel, root: Path) -> Any:
+def test_graph_model_limit_stops_loop(tmp_path: Path) -> None:
+    """Зацикленный агент останавливается лимитом вызовов модели (не зависает)."""
+    from langchain.agents.middleware import ModelCallLimitMiddleware
+
+    (tmp_path / "input").mkdir()
+    (tmp_path / "data").mkdir()
+    (tmp_path / "input" / "a.md").write_text("x\n", encoding="utf-8")
+
+    model = LoopingModel()
+    graph = build_agent_for_test(
+        model,
+        tmp_path,
+        middleware=[ModelCallLimitMiddleware(run_limit=3, exit_behavior="end")],
+    )
+    cfg = {"configurable": {"thread_id": "t3"}}
+    result = graph.invoke({"messages": [HumanMessage("зацикли меня")]}, cfg)
+
+    # Модель вызвана ровно столько раз, сколько разрешил лимит, и граф завершился.
+    assert model.calls == 3
+    last = result["messages"][-1]
+    assert "limit" in str(last.content).lower()
+
+
+async def test_agent_survives_unavailable_mcp(tmp_path: Path) -> None:
+    """Недоступный MCP не роняет сборку: агент создаётся, факт пишется в трейс."""
+    from anlp_core.config import Settings
+    from anlp_core.trace import Tracer
+    from anlp_agent.agent import build_agent
+
+    (tmp_path / "input").mkdir()
+    (tmp_path / "data").mkdir()
+    cfg = Settings(MCP_ES_COMMAND="/nonexistent/mcp-elasticsearch-xyz")
+    tracer = Tracer(tmp_path, label="mcp-down")
+    model = ScriptedModel(replies=[AIMessage(content="ок")])
+
+    agent = await build_agent(
+        settings=cfg, chat_model=model, tracer=tracer, include_mcp=True
+    )
+    assert agent is not None
+    events = tracer.path.read_text(encoding="utf-8")
+    assert "mcp_unavailable" in events
+
+
+def build_agent_for_test(
+    model: BaseChatModel,
+    root: Path,
+    middleware: list[Any] | None = None,
+) -> Any:
     """Собрать граф на fake-модели и инструментах во временном workspace."""
     from langchain.agents import create_agent  # pyright: ignore[reportUnknownVariableType]
 
@@ -110,4 +187,5 @@ def build_agent_for_test(model: BaseChatModel, root: Path) -> Any:
         tools=tools,
         system_prompt="Тестовая инструкция",
         checkpointer=InMemorySaver(),
+        middleware=middleware or [],
     )
