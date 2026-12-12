@@ -37,3 +37,51 @@
 - Повторная индексация неизменённого файла не создаёт дубль (тот же `excerpt_id`).
 - После `move` обновляется `current_path` в каталоге и в Elasticsearch.
 - `document_id` — UUID, не выводится из пути и переживает перемещения.
+
+## Уровни L0/L1/L2 (Lab 03)
+
+Реализация — `anlp_nav.schemas` (`CorpusDocument`, `DocSummary`, `Fragment`),
+построение — `anlp_nav.levels`, mapping — `anlp_nav.bootstrap_es`.
+
+### L0 — `anlp_l0` (`CorpusDocument`)
+
+| Поле | Тип | Смысл |
+|---|---|---|
+| `corpus_id` | keyword | Идентификатор корпуса (`lab03-navigation`) |
+| `document_id` | keyword | Стабильный ID (совместим с Lab 01) |
+| `path` | keyword | Путь относительно `workspace/data` |
+| `title` | text | Заголовок документа |
+| `content_hash` | keyword | sha256 содержимого |
+| `category` | keyword | Тема/папка |
+| `l1_pointer` | keyword | Указатель на запись L1 (= `document_id`) |
+
+### L1 — `anlp_l1` (`DocSummary`)
+
+| Поле | Тип | Смысл |
+|---|---|---|
+| `document_id` | keyword | Ключ (совпадает с L0) |
+| `title`, `summary` | text | Заголовок и сводка (summary — **не** цитата L2) |
+| `structure` | nested | Секции: `section_id`, `title`, `start_line`, `end_line` |
+| `category`, `content_hash` | keyword | Метаданные версии |
+| `embedding` | dense_vector (1024, cosine) | Эмбеддинг сводки |
+
+### L2 — `anlp_l2` (`Fragment`)
+
+| Поле | Тип | Смысл |
+|---|---|---|
+| `fragment_id` | keyword | `sha1(document_id + content_hash + start_line + end_line)` |
+| `document_id`, `section_id` | keyword | Ссылки на L1/L0 и секцию |
+| `path` | keyword | Путь исходного файла |
+| `start_line`, `end_line` | integer | Диапазон строк (1-based) |
+| `text` | text | Точный фрагмент текста |
+| `position` | integer | Порядок фрагмента в документе |
+| `content_hash` | keyword | Хэш версии |
+| `embedding` | dense_vector (1024, cosine) | Эмбеддинг фрагмента |
+
+Инварианты:
+
+- `fragment.document_id → l1.document_id → l0.document_id` — сквозная связь по ID.
+- `fragment` мапится на исходный файл и диапазон строк; summary L1 не выдаётся за цитату.
+- Повторный ingestion неизменённого документа не создаёт дубль (те же `document_id`/`fragment_id`).
+- Размерность `embedding` совпадает с `LAB03_EMBEDDING_DIM` (иначе ingestion падает заранее).
+- `manifest.json` (`document_id`/`path`/`title`/`hash`) — замороженный снимок корпуса для Lab 04.

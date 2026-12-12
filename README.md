@@ -10,10 +10,10 @@
 |---|---|---|---|
 | Lab 01 | `anlp-agent` | Agent: LangGraph ReAct, 8 tools, MCP, skills | [lab01-agent/README.md](lab01-agent/README.md) |
 | Lab 02 | `anlp-harness` | Harness: контекст, guardrails, восстановление | [lab02-harness/README.md](lab02-harness/README.md) |
-| Lab 03 | `anlp-nav` | Hybrid navigational search (L0/L1/L2) | `lab03-navigation/README.md` |
+| Lab 03 | `anlp-nav` | Hybrid navigational search (L0/L1/L2) | [lab03-navigation/README.md](lab03-navigation/README.md) |
 | Lab 04 | `anlp-temporal` | Temporal: авто-ингест и отчёты по темам | `lab04-temporal/README.md` |
 
-Lab 01 и Lab 02 сданы (теги `lab01`, `lab02`). Lab 03/04 — в работе.
+Lab 01–03 сданы (теги `lab01`, `lab02`, `lab03`). Lab 04 — в работе.
 
 ## Структура
 
@@ -33,14 +33,35 @@ advanced-nlp-labs/
 `anlp-nav` → `anlp-temporal`. Архитектура — [docs/architecture.md](docs/architecture.md),
 контракты данных — [docs/data-contracts.md](docs/data-contracts.md).
 
-## Быстрый старт (Lab 01)
+## Быстрый старт
 
 ```bash
 cp .env.example .env          # вписать OPENROUTER_API_KEY
 uv sync --all-packages
 docker compose up -d          # Elasticsearch 8.x
+```
+
+Lab 01 (органайзер, 8 инструментов, MCP, навыки):
+
+```bash
 uv run python -m anlp_agent.bootstrap_es
-uv run anlp-agent chat        # интерактивный CLI
+uv run anlp-agent chat
+```
+
+Lab 02 (харнесс: бюджеты, компактификация, восстановление):
+
+```bash
+cd lab02-harness && uv run python tests/seed_corpus.py && cd ..
+uv run anlp-harness --task-id demo chat
+```
+
+Lab 03 (навигационный поиск L0/L1/L2):
+
+```bash
+cd lab03-navigation && uv run python tests/seed_corpus.py && cd ..
+uv run python -m anlp_nav.bootstrap_es
+uv run anlp-nav ingest --folder workspace/data
+uv run anlp-nav --task-id demo chat
 ```
 
 Подробности по каждой лабе — в её `README.md`.
@@ -48,10 +69,10 @@ uv run anlp-agent chat        # интерактивный CLI
 ## Разработка
 
 ```bash
-uv run pytest -q                      # все тесты (common + lab01 + lab02)
-uv run pytest lab02-harness -q        # тесты отдельной лабы
-uv run mypy common lab01-agent lab02-harness   # строгая типизация
-uv run pyright                        # строгая типизация
+uv run pytest -q                               # все тесты (common + lab01–03)
+uv run pytest lab03-navigation -q              # тесты отдельной лабы
+uv run mypy --strict common lab01-agent lab02-harness lab03-navigation
+uv run pyright
 ```
 
 Стиль: Python 3.11, `from __future__ import annotations`, `@beartype`,
