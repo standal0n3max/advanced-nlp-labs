@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from beartype import beartype
@@ -30,6 +31,8 @@ from .mcp import load_es_tools
 from .prompt import build_system_prompt
 from .skills import build_skill_tool, skills_metadata
 from .tools import build_tools
+
+logger = logging.getLogger(__name__)
 
 
 class TraceMiddleware(AgentMiddleware):
@@ -70,7 +73,15 @@ async def build_agent(
     tools.append(build_skill_tool(cfg))
     tools.extend(build_catalog_tools(cfg))
     if include_mcp:
-        tools.extend(await load_es_tools(cfg))
+        try:
+            tools.extend(await load_es_tools(cfg))
+        except Exception as exc:  # noqa: BLE001 - недоступный MCP не должен ронять агента
+            # ТЗ: при недоступном MCP/Elasticsearch организация файлов продолжается,
+            # но индексация не считается успешной. Инструментов ES просто нет —
+            # модели нечем пометить документ как indexed.
+            logger.warning("MCP-инструменты Elasticsearch недоступны: %s", exc)
+            if tracer is not None:
+                tracer.event("mcp_unavailable", error=str(exc))
 
     middleware: list[Any] = [
         ToolCallLimitMiddleware(run_limit=60, thread_limit=200),
