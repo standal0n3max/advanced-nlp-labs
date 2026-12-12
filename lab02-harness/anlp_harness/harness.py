@@ -30,7 +30,6 @@ from langgraph.types import Command
 from anlp_agent.agent import build_organizer_agent
 from anlp_agent.prompt import build_system_prompt
 from anlp_core.config import Settings, settings_for_lab
-from anlp_core.paths import safe_path
 from anlp_core.skills import skills_metadata
 from anlp_core.trace import Tracer
 
@@ -47,7 +46,10 @@ from anlp_harness.config import (
 )
 from anlp_harness.context import estimate_request_tokens
 from anlp_harness.limits import OutputGuard
+from anlp_harness.ranges import build_range_tools
+from anlp_harness.state import StateStore
 from anlp_harness.tokens import count_text_tokens, count_tool_schema_tokens, usage_from_message
+from anlp_harness.web import WebStack, build_web_tools
 
 @beartype
 def default_limits(harness: HarnessSettings) -> dict[BudgetKind, int]:
@@ -205,6 +207,9 @@ class Harness:
     compaction: CompactionMiddleware
     token: CancellationToken
     root: Path
+    state: StateStore | None = None
+    web: WebStack | None = None
+    task_id: str = "default"
     tracer: Tracer | None = None
     extra_tools: list[BaseTool] = field(default_factory=list[BaseTool])
 
@@ -221,18 +226,91 @@ class Harness:
         """Выполнить один ход пользователя и вернуть финальное состояние."""
         if self.tracer is not None:
             self.tracer.message("user", text)
+        if self.state is not None:
+            self.state.init_task(self.task_id, goal=text)
+            self.state.update_fields(self.task_id, goal=text)
+            self.state.set_status(self.task_id, "running")
         config = self.run_config(thread_id)
         result = await self.agent.ainvoke({"messages": [HumanMessage(text)]}, config)
         return dict(result)
 
     @beartype
+    def pause(self, reason: str = "paused by user") -> bool:
+        """Поставить задачу на паузу (незавершённое не помечаем completed)."""
+        if self.state is None:
+            return False
+        return self.state.set_status(self.task_id, "paused")
+
+    @beartype
+    def resume(self) -> bool:
+        """Продолжить задачу с сохранённого прогресса (без сброса расхода)."""
+        if self.state is None:
+            return False
+        return self.state.set_status(self.task_id, "running")
+
+    @beartype
+    def cancel(self, reason: str = "cancelled by user") -> bool:
+        """Отменить задачу: остановить новые шаги и сохранить прогресс/причину."""
+        self.token.cancel(reason)
+        if self.state is None:
+            return False
+        self.state.add_error(self.task_id, f"cancelled: {reason}")
+        return self.state.set_status(self.task_id, "cancelled")
+
+    @beartype
+    def complete(self) -> bool:
+        """Отметить задачу завершённой (только из допустимого статуса)."""
+        if self.state is None:
+            return False
+        return self.state.set_status(self.task_id, "completed")
+
+    @beartype
+    def fail(self, reason: str) -> bool:
+        """Отметить задачу провалившейся с причиной."""
+        if self.state is None:
+            return False
+        self.state.add_error(self.task_id, reason)
+        return self.state.set_status(self.task_id, "failed")
+
+    @beartype
     def status(self) -> dict[str, Any]:
-        """Срез состояния харнесса: бюджет, отмена, число компактификаций."""
+        """Срез состояния харнесса: бюджет, отмена, компактификации, задача, очередь."""
+        task = self.state.state(self.task_id) if self.state is not None else None
+        queue_counts = (
+            self.state.queue_counts(self.task_id) if self.state is not None else {}
+        )
         return {
+            "task_id": self.task_id,
             "cancelled": self.token.is_cancelled(),
             "cancel_reason": self.token.cancel_reason(),
             "compactions": self.compaction.compactions,
+            "task": (
+                {
+                    "status": task.status,
+                    "goal": task.goal,
+                    "topic": task.topic,
+                    "summary": task.summary,
+                    "updated_at": task.updated_at,
+                }
+                if task is not None
+                else None
+            ),
+            "queue": queue_counts,
             "budget": self.ledger.snapshot(),
+        }
+
+    @beartype
+    def history(self, task_id: str | None = None) -> dict[str, Any]:
+        """Сохранённая история задачи: запросы, очередь, диапазоны, факты, ошибки."""
+        if self.state is None:
+            return {}
+        target = task_id if task_id is not None else self.task_id
+        return {
+            "search_queries": self.state.search_queries(target),
+            "queue": [record.__dict__ for record in self.state.queue(target)],
+            "processed_ranges": self.state.processed_ranges(target),
+            "evidence": self.state.evidence(target),
+            "errors": self.state.errors(target),
         }
 
 
@@ -249,24 +327,6 @@ def build_read_artifact_tool(store: ArtifactStore) -> BaseTool:
 
 
 @beartype
-def build_read_range_tool(root: Path) -> BaseTool:
-    """Инструмент `read_range`: выборочное чтение строк файла внутри корня задачи."""
-
-    @tool
-    def read_range(path: str, start_line: int, end_line: int) -> str:
-        """Прочитать строки [start_line..end_line] (1-based) файла внутри корня задачи."""
-        try:
-            target = safe_path(root, path, must_exist=True)
-        except (ValueError, FileNotFoundError, OSError) as exc:
-            return f"ERROR: {exc}"
-        lines = target.read_text(encoding="utf-8").splitlines()
-        selected = lines[max(0, start_line - 1) : end_line]
-        return "\n".join(selected)
-
-    return read_range
-
-
-@beartype
 async def build_harness(
     settings: Settings | None = None,
     harness: HarnessSettings | None = None,
@@ -279,12 +339,14 @@ async def build_harness(
     ledger: BudgetLedger | None = None,
     task_id: str = "default",
     extra_tools: list[BaseTool] | None = None,
+    state: StateStore | None = None,
+    web: WebStack | None = None,
 ) -> Harness:
     """Собрать харнесс: Lab 01 агент + harness middleware.
 
     Явно передаём `settings=settings_for_lab("lab02-harness")`, чтобы пути не уехали
     в Lab 01. `extra_tools` дополняют встроенные инструменты харнесса (веб-стек,
-    ranges и т.п. на следующих прогонах).
+    ranges и т.п.). `state`/`web` можно передать готовыми (рестарт в новом процессе).
     """
     cfg = settings if settings is not None else settings_for_lab(HARNESS_LAB)
     hs = harness if harness is not None else harness_settings()
@@ -300,15 +362,28 @@ async def build_harness(
         max_result_chars=hs.max_tool_result_chars,
         max_step_chars=hs.max_step_output_chars,
     )
+    store = state if state is not None else StateStore(cfg.runtime_dir / "task_state.sqlite")
+    store.init_task(task_id)
 
     # Навыки: свои + навыки Lab 01 (чтобы ingestion оставался Lab01-совместимым).
     skills_dirs = [cfg.skills_dir, settings_for_lab("lab01-agent").skills_dir]
     root = cfg.workspace_root
     root.mkdir(parents=True, exist_ok=True)
 
+    web_stack = web if web is not None else WebStack(
+        settings=hs,
+        ledger=ledger,
+        state=store,
+        token=token,
+        task_id=task_id,
+        cache_dir=cfg.runtime_dir / "web_cache",
+        fixture_base_url=hs.fixture_base_url,
+    )
+
     extra_tools_list: list[BaseTool] = [
         build_read_artifact_tool(artifacts),
-        build_read_range_tool(root),
+        *build_range_tools(root),
+        *build_web_tools(web_stack),
     ]
     if extra_tools:
         extra_tools_list.extend(extra_tools)
@@ -364,6 +439,9 @@ async def build_harness(
         compaction=compaction,
         token=token,
         root=root,
+        state=store,
+        web=web_stack,
+        task_id=task_id,
         tracer=tracer,
         extra_tools=extra_tools_list,
     )

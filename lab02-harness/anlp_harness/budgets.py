@@ -64,7 +64,9 @@ class BudgetLedger:
         self.db_path = db_path
         self.task_id = task_id
         db_path.parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(str(db_path))
+        # check_same_thread=False: узлы графа LangGraph исполняются в рабочем потоке,
+        # а ledger создаётся в главном. SQLite-соединение разделяется между потоками.
+        self._conn = sqlite3.connect(str(db_path), check_same_thread=False)
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._init_schema()
         self._seed_limits(limits)

@@ -12,6 +12,8 @@ from anlp_core.config import Settings
 
 from anlp_harness.budgets import BudgetLedger
 from anlp_harness.config import HarnessSettings
+from anlp_harness.fixtures import FixtureServer, start_fixture_server
+from anlp_harness.state import StateStore
 
 from helpers import make_limits
 
@@ -48,3 +50,32 @@ def ledger(lab_root: Path, request: pytest.FixtureRequest) -> Iterator[BudgetLed
 def checkpointer() -> Iterator[InMemorySaver]:
     """In-memory чекпоинтер для графовых тестов."""
     yield InMemorySaver()
+
+
+@pytest.fixture
+def fixture_server() -> Iterator[FixtureServer]:
+    """Локальный HTTP-сервер фикстур (редирект, недоступная, крупная страница)."""
+    server = start_fixture_server()
+    yield server
+    server.stop()
+
+
+@pytest.fixture
+def web_settings(lab_root: Path, fixture_server: FixtureServer) -> HarnessSettings:
+    """Настройки харнесса в фикстурном режиме (без сети, детерминированно)."""
+    return HarnessSettings(
+        ARTIFACTS_DIR=str(lab_root / "artifacts"),
+        FIXTURE_BASE_URL=fixture_server.base_url,
+        WEB_FETCH_MAX_BYTES=5000,
+        WEB_FETCH_RETRIES=1,
+        WEB_FETCH_TIMEOUT=5,
+        WEB_SEARCH_TIMEOUT=5,
+    )
+
+
+@pytest.fixture
+def state(lab_root: Path) -> Iterator[StateStore]:
+    """Хранилище состояния задачи во временном каталоге."""
+    store = StateStore(lab_root / "task_state.sqlite")
+    yield store
+    store.close()

@@ -58,6 +58,8 @@ class HarnessSettings(BaseSettings):
     web_search_max_results: int = Field(default=10, alias="WEB_SEARCH_MAX_RESULTS")
     web_search_timeout: float = Field(default=20.0, alias="WEB_SEARCH_TIMEOUT")
     web_fetch_max_redirects: int = Field(default=5, alias="WEB_FETCH_MAX_REDIRECTS")
+    web_fetch_max_bytes: int = Field(default=2_000_000, alias="WEB_FETCH_MAX_BYTES")
+    web_fetch_timeout: float = Field(default=20.0, alias="WEB_FETCH_TIMEOUT")
     web_fetch_retries: int = Field(default=2, alias="WEB_FETCH_RETRIES")
 
     # Дедлайн задачи в секундах (0 — без дедлайна) и путь артефактов.
