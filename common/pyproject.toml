@@ -1,0 +1,18 @@
+[project]
+name = "anlp-core"
+version = "0.1.0"
+description = "Общий фундамент лабораторных Advanced NLP: конфиг, LLM, безопасные пути, схемы, трейсы"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "pydantic>=2.9,<3",
+    "pydantic-settings>=2.5,<3",
+    "python-dotenv>=1,<2",
+    "httpx>=0.28,<1",
+]
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["anlp_core*"]
