@@ -8,6 +8,11 @@ dependencies = []
 [tool.uv.workspace]
 members = ["common", "lab01-agent", "lab02-harness"]
 
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["common", "lab01-agent", "lab02-harness"]
+
 [tool.mypy]
 strict = true
 python_version = "3.11"
