@@ -1,0 +1,137 @@
+{
+  "5a0e2bda7b7a4a81a42343f44004e43f": {
+    "document_id": "5a0e2bda7b7a4a81a42343f44004e43f",
+    "original_path": "data/search/search_basics.md",
+    "current_path": "data/search/search_basics.md",
+    "title": "Основы поиска",
+    "category": "search",
+    "content_hash": "2eee2dddd3baba760fb8fa9540044a10da4e3663297125186fb7acbadd314f04",
+    "indexing_status": "indexed"
+  },
+  "180c01229bc949618b126dd84d222562": {
+    "document_id": "180c01229bc949618b126dd84d222562",
+    "original_path": "data/search/search_ranking.md",
+    "current_path": "data/search/search_ranking.md",
+    "title": "Ранжирование результатов",
+    "category": "search",
+    "content_hash": "01923d910fa40a9642366e89b7383e9d409cb3eabd611a9e42b8b587a0a3787a",
+    "indexing_status": "pending"
+  },
+  "25c9eb660961407191de96f8f81b4e7f": {
+    "document_id": "25c9eb660961407191de96f8f81b4e7f",
+    "original_path": "data/indexes/indexes_elastic.md",
+    "current_path": "data/search/indexes_elastic.md",
+    "title": "Индексы в Elasticsearch",
+    "category": "indexes",
+    "content_hash": "7113dbf9229a0212d91adb0f7c8b2981c32cbf6b0942bd15f01f4f3f367bc022",
+    "indexing_status": "indexed"
+  },
+  "14b0323190e946cd8500e05ca113da52": {
+    "document_id": "14b0323190e946cd8500e05ca113da52",
+    "original_path": "data/indexes/indexes_mapping.md",
+    "current_path": "data/indexes/indexes_mapping.md",
+    "title": "Mapping и анализаторы",
+    "category": "indexes",
+    "content_hash": "7b332974934b6827421cae30a77ff78eb184b91dc0d479cd3c6cbd22e7a3b8fb",
+    "indexing_status": "pending"
+  },
+  "fe9cb630d089446fa12f3afb93dc9111": {
+    "document_id": "fe9cb630d089446fa12f3afb93dc9111",
+    "original_path": "data/meetings/meeting_notes.md",
+    "current_path": "data/meetings/meeting_notes.md",
+    "title": "Заметки встречи",
+    "category": "meetings",
+    "content_hash": "90d0e3bf2ad691ce05f4d5647fbc704b7bad0730c02c5f2d28ff80ebeba0dc04",
+    "indexing_status": "pending"
+  },
+  "1be536bb7ce247b782a93bfc05906317": {
+    "document_id": "1be536bb7ce247b782a93bfc05906317",
+    "original_path": "data/misc/ambiguous_mixed.md",
+    "current_path": "data/misc/ambiguous_mixed.md",
+    "title": "Заметка о поиске и проекте (неоднозначная)",
+    "category": "misc",
+    "content_hash": "ee7a08d00aae4de8f718f69700254b6203b3288077a98d48ae9497bac9d32e40",
+    "indexing_status": "pending"
+  },
+  "0a7bb867e2224e8392938b22adff04b7": {
+    "document_id": "0a7bb867e2224e8392938b22adff04b7",
+    "original_path": "data/courses/nlp_intro.md",
+    "current_path": "data/courses/nlp_intro.md",
+    "title": "Введение в NLP",
+    "category": "courses",
+    "content_hash": "3b74e2d76709ffa3f6ad7cf10fea0dd6a857c1b16728e866da54f26037c1caea",
+    "indexing_status": "pending"
+  },
+  "8fbb77add9644f8190b0fc78d3ccf714": {
+    "document_id": "8fbb77add9644f8190b0fc78d3ccf714",
+    "original_path": "data/courses/nlp_embeddings.md",
+    "current_path": "data/courses/nlp_embeddings.md",
+    "title": "Эмбеддинги",
+    "category": "courses",
+    "content_hash": "499a03a05085ca7d7855007d4b3f4cef6d0bbf5ea473b97e2f8b665c7b04a8de",
+    "indexing_status": "indexed"
+  },
+  "77a0d53a4b4e4462b0223745a21f92c0": {
+    "document_id": "77a0d53a4b4e4462b0223745a21f92c0",
+    "original_path": "data/courses/readme.md",
+    "current_path": "data/courses/readme.md",
+    "title": "README курсов",
+    "category": "courses",
+    "content_hash": "ee25b5a7502998fe5a7dc158007658bfb02dbdce6d5bd833ac5b8ef40326052c",
+    "indexing_status": "pending"
+  },
+  "034dfaaa041146d9ab6f4762f3914349": {
+    "document_id": "034dfaaa041146d9ab6f4762f3914349",
+    "original_path": "data/projects/project_alpha.md",
+    "current_path": "data/projects/project_alpha.md",
+    "title": "Проект Alpha",
+    "category": "projects",
+    "content_hash": "8ef6d3def4582e5195a1dc846598cb133b3c1db1d5b1521bdf1f9fa94894d134",
+    "indexing_status": "pending"
+  },
+  "b8f3314f74a848c5baab69d015d4f6a6": {
+    "document_id": "b8f3314f74a848c5baab69d015d4f6a6",
+    "original_path": "data/projects/project_beta.md",
+    "current_path": "data/projects/project_beta.md",
+    "title": "Проект Beta",
+    "category": "projects",
+    "content_hash": "f65541bdc10d9a52844308586858c4090dbbac2b356e09b5152b404a592030a4",
+    "indexing_status": "pending"
+  },
+  "901175cda4534ff595233aebc7f52345": {
+    "document_id": "901175cda4534ff595233aebc7f52345",
+    "original_path": "data/projects/readme.md",
+    "current_path": "data/projects/readme.md",
+    "title": "README проектов",
+    "category": "projects",
+    "content_hash": "7ed5fb827950d3946817974a32f949fab303fd7b9d72d25c3ce9d3d847d19213",
+    "indexing_status": "pending"
+  },
+  "2f5698b2a19e489d914f5a09832e5e50": {
+    "document_id": "2f5698b2a19e489d914f5a09832e5e50",
+    "original_path": "input/empty_note.md",
+    "current_path": "input/empty_note.md",
+    "title": "Пустая заметка",
+    "category": "misc",
+    "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "indexing_status": "empty"
+  },
+  "46eced25eab5463d85ef0a90bbe344c1": {
+    "document_id": "46eced25eab5463d85ef0a90bbe344c1",
+    "original_path": "data/ops/ops_runbook.md",
+    "current_path": "data/ops/ops_runbook.md",
+    "title": "Runbook эксплуатации",
+    "category": "ops",
+    "content_hash": "c962a019d100b5a17211afb630aebfb6e4830b3890084f187aa26e59ae91cfdf",
+    "indexing_status": "pending"
+  },
+  "a25351227a6a431d99ca0eabc202765b": {
+    "document_id": "a25351227a6a431d99ca0eabc202765b",
+    "original_path": "data/search/vector_search.md",
+    "current_path": "data/search/vector_search.md",
+    "title": "Векторный поиск",
+    "category": "search",
+    "content_hash": "fa189b0cc75394619a59d55e1d466fc18c26d04259c0997576e10d4093f5a75c",
+    "indexing_status": "pending"
+  }
+}

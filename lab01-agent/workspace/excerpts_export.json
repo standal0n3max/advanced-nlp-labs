@@ -1,0 +1,38 @@
+[
+  {
+    "category": "courses",
+    "content_hash": "499a03a05085ca7d7855007d4b3f4cef6d0bbf5ea473b97e2f8b665c7b04a8de",
+    "current_path": "data/courses/nlp_embeddings.md",
+    "document_id": "8fbb77add9644f8190b0fc78d3ccf714",
+    "end_line": 7,
+    "excerpt_id": "405793337aa574b6681d4ff26767217358d5c8fe",
+    "indexed_at": "2025-01-01T00:00:00Z",
+    "start_line": 3,
+    "text": "Эмбеддинг — плотный вектор фиксированной размерности, кодирующий смысл текста.\nПохожие по смыслу фрагменты имеют близкие векторы (косинусная близость).\n\nВекторный поиск дополняет лексический: находит совпадения по смыслу, а не по словам.\nГибридный поиск объединяет BM25 и векторное ранжирование.",
+    "title": "Эмбеддинги"
+  },
+  {
+    "category": "search",
+    "content_hash": "2eee2dddd3baba760fb8fa9540044a10da4e3663297125186fb7acbadd314f04",
+    "current_path": "data/search/search_basics.md",
+    "document_id": "5a0e2bda7b7a4a81a42343f44004e43f",
+    "end_line": 7,
+    "excerpt_id": "68ce05b2c6c688b6ae4dced3b2053d182d797954",
+    "indexed_at": "2025-01-01T00:00:00Z",
+    "start_line": 3,
+    "text": "Полнотекстовый поиск сопоставляет запрос пользователя с содержимым документов.\nКлючевые понятия: инвертированный индекс, токенизация, стемминг, ранжирование.\n\nИнвертированный индекс хранит отображение термин -> список документов и позиций.\nЭто ядро любой поисковой системы: Elasticsearch, Lucene, Solr.",
+    "title": "Основы поиска"
+  },
+  {
+    "category": "indexes",
+    "content_hash": "7113dbf9229a0212d91adb0f7c8b2981c32cbf6b0942bd15f01f4f3f367bc022",
+    "current_path": "data/search/indexes_elastic.md",
+    "document_id": "25c9eb660961407191de96f8f81b4e7f",
+    "end_line": 8,
+    "excerpt_id": "1f081d6f04ab9e39077b0ec665dcc88cea70a335",
+    "indexed_at": "2025-01-01T00:00:00Z",
+    "start_line": 3,
+    "text": "Индекс — это логическое хранилище документов, разбитое на шарды.\nMapping задаёт типы полей: text анализируется, keyword хранится как есть.\n\nДля точного поиска по идентификаторам используйте keyword.\nДля полнотекстового поиска — text с анализатором.\nAlias позволяет переключать физические индексы без изменения клиента.",
+    "title": "Индексы в Elasticsearch"
+  }
+]
