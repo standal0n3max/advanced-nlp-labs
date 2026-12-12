@@ -1,0 +1,40 @@
+[project]
+name = "anlp-agent"
+version = "0.1.0"
+description = "Lab 01 — Agent: LangGraph ReAct, 8 tools, Elasticsearch via MCP, skills"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "anlp-core",
+    "langchain>=1,<2",
+    "langchain-openai>=1,<2",
+    "langgraph>=1,<2",
+    "langgraph-checkpoint-sqlite>=3,<4",
+    "langchain-mcp-adapters>=0.1,<1",
+    "elasticsearch>=8,<9",
+    "beartype>=0.19,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",
+    "pytest-asyncio>=0.24,<2",
+    "mypy>=1.13,<2",
+    "pyright>=1.1.390",
+]
+
+[project.scripts]
+anlp-agent = "anlp_agent.cli:main"
+
+[tool.uv.sources]
+anlp-core = { workspace = true }
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["anlp_agent*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
