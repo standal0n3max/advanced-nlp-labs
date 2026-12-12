@@ -1,0 +1,19 @@
+# Секреты и локальное состояние
+.env
+runtime/
+*.sqlite
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.pyright/
+*.egg-info/
+
+# macOS
+.DS_Store
+
+# Примечание: traces/*.jsonl, workspace/data/ и workspace/catalog.json —
+# артефакты сдачи (см. README, разделы «Трейсы» и «Контракты данных»), поэтому
+# НЕ игнорируются.

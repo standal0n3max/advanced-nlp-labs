@@ -1,0 +1,26 @@
+[project]
+name = "advanced-nlp-labs"
+version = "0.1.0"
+description = "Advanced NLP — Agent Systems Engineering: Lab 01-04 (ITMO)"
+requires-python = ">=3.11,<3.12"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["common", "lab01-agent"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+mypy_path = "common:lab01-agent"
+explicit_package_bases = true
+namespace_packages = true
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.11"
+venvPath = "."
+venv = ".venv"
+extraPaths = ["common", "lab01-agent"]
+include = ["common", "lab01-agent"]
+exclude = ["**/.venv", "**/node_modules"]
+reportMissingTypeStubs = false
