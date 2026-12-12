@@ -51,7 +51,9 @@ class ArtifactStore:
         self.root = root
         self.root.mkdir(parents=True, exist_ok=True)
         self.index_path = index_path if index_path is not None else root / "artifacts.sqlite"
-        self._conn = sqlite3.connect(str(self.index_path))
+        self._conn = sqlite3.connect(
+            str(self.index_path), check_same_thread=False, isolation_level=None
+        )
         self._conn.execute(
             """
             CREATE TABLE IF NOT EXISTS artifacts (

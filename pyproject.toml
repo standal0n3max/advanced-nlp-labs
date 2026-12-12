@@ -11,7 +11,7 @@ members = ["common", "lab01-agent", "lab02-harness"]
 [tool.mypy]
 strict = true
 python_version = "3.11"
-mypy_path = "common:lab01-agent:lab02-harness:lab02-harness/tests"
+mypy_path = "common:lab01-agent:lab02-harness:lab02-harness/tests:lab02-harness/benchmarks"
 explicit_package_bases = true
 namespace_packages = true
 
@@ -20,7 +20,7 @@ typeCheckingMode = "strict"
 pythonVersion = "3.11"
 venvPath = "."
 venv = ".venv"
-extraPaths = ["common", "lab01-agent", "lab02-harness", "lab02-harness/tests"]
+extraPaths = ["common", "lab01-agent", "lab02-harness", "lab02-harness/tests", "lab02-harness/benchmarks"]
 include = ["common", "lab01-agent", "lab02-harness"]
 exclude = ["**/.venv", "**/node_modules"]
 reportMissingTypeStubs = false

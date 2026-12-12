@@ -18,7 +18,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 from uuid import uuid4
 
@@ -59,21 +59,46 @@ def is_summary_message(message: BaseMessage) -> bool:
 
 @beartype
 def split_history(
-    messages: Sequence[BaseMessage], keep_turns: int
+    messages: Sequence[BaseMessage],
+    keep_turns: int,
+    *,
+    allow_intra_turn: bool = False,
+    keep_tail_messages: int = 2,
 ) -> tuple[list[BaseMessage], list[BaseMessage]]:
     """Разделить историю на (head для сжатия, tail для сохранения).
 
-    Границей служит начало пользовательского хода, поэтому пары tool call/result
-    не разрываются. Синтетическая сводка не считается свежим ходом.
+    Приоритет — граница пользовательского хода: так пары tool call/result не
+    разрываются, а синтетическая сводка не считается свежим ходом.
+
+    Если пользовательских ходов не больше `keep_turns` (например, длинный
+    автономный прогон внутри одного хода), при `allow_intra_turn=True` режем по
+    ближайшей безопасной границе **перед AI-сообщением**, сохраняя короткий хвост
+    (`keep_tail_messages`). Резать перед AI-сообщением безопасно: его tool-результаты
+    идут следом и остаются вместе с ним в хвосте.
     """
     starts = [
         index
         for index, message in enumerate(messages)
         if isinstance(message, HumanMessage) and not is_summary_message(message)
     ]
-    if len(starts) <= keep_turns:
+    if len(starts) > keep_turns:
+        cut = starts[-keep_turns]
+        return list(messages[:cut]), list(messages[cut:])
+    if not allow_intra_turn:
         return [], list(messages)
-    cut = starts[-keep_turns]
+    # Внутриходовая компактификация: безопасные границы — начало Human- или
+    # AI-сообщения (сводка и служебные RemoveMessage границами не считаются).
+    boundaries = [
+        index
+        for index, message in enumerate(messages)
+        if not is_summary_message(message)
+        and isinstance(message, (HumanMessage, AIMessage))
+    ]
+    target = len(messages) - keep_tail_messages
+    candidates = [index for index in boundaries if 0 < index <= target]
+    if not candidates:
+        return [], list(messages)
+    cut = candidates[-1]
     return list(messages[:cut]), list(messages[cut:])
 
 
@@ -116,7 +141,8 @@ class CompactionMiddleware(AgentMiddleware):
         static_context_tokens: int,
         summary_chunk_tokens: int,
         keep_turns: int = 2,
-        tracer_event: object | None = None,
+        allow_intra_turn: bool = True,
+        tracer_event: Callable[..., None] | None = None,
     ) -> None:
         self.model = model
         self.ledger = ledger
@@ -127,6 +153,8 @@ class CompactionMiddleware(AgentMiddleware):
         self.static_context_tokens = static_context_tokens
         self.summary_chunk_tokens = summary_chunk_tokens
         self.keep_turns = keep_turns
+        self.allow_intra_turn = allow_intra_turn
+        self.tracer_event = tracer_event
         self.compactions = 0
         self.compacting = False
 
@@ -228,15 +256,28 @@ class CompactionMiddleware(AgentMiddleware):
         try:
             if not self.ledger.charge("compactions"):
                 return self._pause("budget_compactions_exhausted")
-            head, tail = split_history(messages, self.keep_turns)
+            head, tail = split_history(
+                messages, self.keep_turns, allow_intra_turn=self.allow_intra_turn
+            )
             if not head:
                 return self._pause("nothing_to_compact")
             summary = self._summarize(head)
             replacement = replace_history(summary, tail)
             # Проверка итогового размера после хука.
-            if self.estimate_tokens(replacement) > self.working_context_limit:
+            after = self.estimate_tokens(replacement)
+            if after > self.working_context_limit:
                 return self._pause("context_still_too_large_after_compaction")
             self.compactions += 1
+            if self.tracer_event is not None:
+                self.tracer_event(
+                    "compaction",
+                    index=self.compactions,
+                    head_messages=len(head),
+                    tail_messages=len(tail),
+                    summary_chars=len(summary),
+                    tokens_after=after,
+                    summary_excerpt=summary[:2000],
+                )
             return {"messages": replacement}
         finally:
             self.compacting = False

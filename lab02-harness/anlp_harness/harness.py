@@ -215,10 +215,15 @@ class Harness:
 
     @beartype
     def run_config(self, thread_id: str) -> dict[str, Any]:
-        """Конфиг запуска графа (thread_id + лимит рекурсии)."""
+        """Конфиг запуска графа (thread_id + лимит рекурсии).
+
+        Рекурсия LangGraph считает супершаги (model + tools). На каждый шаг модели
+        приходится до одного узла инструментов, поэтому лимит берём с запасом:
+        иначе длинный автономный прогон падает по recursion_limit раньше бюджета.
+        """
         return {
             "configurable": {"thread_id": thread_id},
-            "recursion_limit": max(50, self.harness.budget_steps * 2),
+            "recursion_limit": max(50, self.harness.budget_steps * 3 + 20),
         }
 
     @beartype
@@ -401,6 +406,7 @@ async def build_harness(
         margin_ratio=hs.estimation_margin_ratio,
         static_context_tokens=static_context_tokens,
         summary_chunk_tokens=hs.summary_chunk_tokens,
+        tracer_event=tracer.event if tracer is not None else None,
     )
     budget = BudgetMiddleware(
         ledger,

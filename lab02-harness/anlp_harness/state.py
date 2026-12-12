@@ -107,8 +107,12 @@ class StateStore:
         self.db_path = db_path
         db_path.parent.mkdir(parents=True, exist_ok=True)
         # check_same_thread=False: инструменты графа исполняются в рабочем потоке,
-        # а StateStore создаётся в главном. Соединение разделяется между потоками.
-        self._conn = sqlite3.connect(str(db_path), check_same_thread=False)
+        # а StateStore создаётся в главном. isolation_level=None (autocommit) убирает
+        # общую транзакцию: параллельные tool-вызовы одного шага пишут по одному
+        # statement, поэтому «cannot commit - no transaction is active» не возникает.
+        self._conn = sqlite3.connect(
+            str(db_path), check_same_thread=False, isolation_level=None
+        )
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._init_schema()
 
