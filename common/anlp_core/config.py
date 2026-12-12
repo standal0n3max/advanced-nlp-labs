@@ -1,7 +1,11 @@
-"""Конфигурация окружения: единая точка чтения .env и настроек лабораторных.
+"""Конфигурация окружения: единая точка чтения `.env` и настроек лабораторных.
 
 Все настройки читаются из переменных окружения (файл `.env` в корне репозитория).
 Секреты (ключ OpenRouter) не хранятся в коде и не коммитятся.
+
+`Settings` — lab-агностичен: пути (`workspace_root`, `skills_dir`, `traces_dir`)
+вычисляются от `lab_root` (папка конкретной лабы). Это позволяет Lab 02-04 иметь
+собственные рабочие пространства и навыки, не форкая конфиг.
 """
 
 from __future__ import annotations
@@ -16,16 +20,28 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # Корень репозитория advanced-nlp-labs/ (common/anlp_core/config.py -> ../../..)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+# Лаба по умолчанию (обратная совместимость с Lab 01).
+DEFAULT_LAB = "lab01-agent"
+
 
 class Settings(BaseSettings):
-    """Настройки, читаемые из переменных окружения (или `.env`)."""
+    """Настройки, читаемые из переменных окружения (или `.env`).
+
+    `lab_root` задаёт папку лабы (по умолчанию — корень репозитория). От неё
+    считаются `workspace_root`, `skills_dir`, `traces_dir`.
+    """
 
     model_config = SettingsConfigDict(
         env_file=REPO_ROOT / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
+        populate_by_name=True,
     )
+
+    # Папка лабы: от неё вычисляются рабочие пути (env ANLP_LAB_ROOT).
+    # По умолчанию — папка Lab 01 (обратная совместимость).
+    lab_root: Path = Field(default=REPO_ROOT / DEFAULT_LAB, alias="ANLP_LAB_ROOT")
 
     # LLM (OpenAI-совместимый клиент -> OpenRouter)
     openrouter_api_key: str = Field(default="", alias="OPENROUTER_API_KEY")
@@ -53,8 +69,8 @@ class Settings(BaseSettings):
 
     @property
     def workspace_root(self) -> Path:
-        """Корень рабочего пространства Lab 01 (workspace/)."""
-        return REPO_ROOT / "lab01-agent" / "workspace"
+        """Корень рабочего пространства лабы (`<lab_root>/workspace`)."""
+        return self.lab_root / "workspace"
 
     @property
     def input_dir(self) -> Path:
@@ -74,21 +90,36 @@ class Settings(BaseSettings):
     @property
     def skills_dir(self) -> Path:
         """Папка skills лабы."""
-        return REPO_ROOT / "lab01-agent" / "skills"
+        return self.lab_root / "skills"
 
     @property
     def traces_dir(self) -> Path:
         """Папка трейсов лабы."""
-        return REPO_ROOT / "lab01-agent" / "traces"
+        return self.lab_root / "traces"
 
     @property
     def runtime_dir(self) -> Path:
-        """Локальное состояние (SQLite checkpoints)."""
-        return REPO_ROOT / "runtime"
+        """Локальное состояние (SQLite checkpoints), отдельное для каждой лабы."""
+        return REPO_ROOT / "runtime" / self.lab_root.name
+
+
+@beartype
+@lru_cache(maxsize=None)
+def settings_for_lab(lab_name: str = DEFAULT_LAB) -> Settings:
+    """Вернуть настройки для конкретной лабы (папки репозитория).
+
+    Кэшируется по имени лабы. Явно заданный `ANLP_LAB_ROOT` (в окружении/.env)
+    имеет приоритет и перенаправляет пути (используется в тестах).
+    """
+    base = Settings()
+    # Если ANLP_LAB_ROOT задан явно (не дефолт Lab 01) — уважаем его.
+    if base.lab_root != REPO_ROOT / DEFAULT_LAB:
+        return base
+    return Settings(ANLP_LAB_ROOT=REPO_ROOT / lab_name)
 
 
 @beartype
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    """Вернуть кэшированные настройки окружения."""
-    return Settings()
+    """Настройки Lab 01 (обратная совместимость)."""
+    return settings_for_lab(DEFAULT_LAB)

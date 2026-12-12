@@ -1,4 +1,4 @@
-"""Подключение MCP-инструментов Elasticsearch к агенту.
+"""Подключение MCP-инструментов (общая инфраструктура).
 
 Используем готовый сервер AeaZer/mcp-elasticsearch (нативный бинарь, stdio).
 Он даёт запись (`es_document_index`, `es_bulk`, `es_document_update`) и поиск
@@ -8,6 +8,9 @@
 контент — только «Search executed successfully». Адаптер отдаёт модели лишь текст,
 поэтому интерцептор добавляет JSON со `structuredContent` в контент, чтобы модель
 видела реальные результаты поиска.
+
+Модуль параметризован именем сервера (`server`), чтобы Lab 03 мог подключить
+дополнительные MCP-серверы, не дублируя клиент.
 """
 
 from __future__ import annotations
@@ -33,7 +36,7 @@ ToolCallHandler = Callable[[MCPToolCallRequest], Awaitable[ToolCallResult]]
 
 
 @beartype
-def mcp_connection(settings: Settings | None = None) -> dict[str, Any]:
+def es_mcp_connection(settings: Settings | None = None) -> dict[str, Any]:
     """Описание stdio-подключения к MCP-серверу Elasticsearch."""
     cfg = settings if settings is not None else get_settings()
     return {
@@ -67,11 +70,23 @@ async def _expose_structured_content(
 
 
 @beartype
-async def load_es_tools(settings: Settings | None = None) -> list[BaseTool]:
-    """Загрузить MCP-инструменты Elasticsearch для передачи в агент."""
-    cfg = settings if settings is not None else get_settings()
+async def load_mcp_tools(
+    connections: dict[str, Any],
+) -> list[BaseTool]:
+    """Загрузить инструменты произвольных MCP-подключений.
+
+    `connections` — словарь в формате `MultiServerMCPClient` (имя сервера ->
+    описание транспорта). Для Elasticsearch используйте `es_mcp_connection()`.
+    """
     client = MultiServerMCPClient(
-        mcp_connection(cfg),
+        connections,
         tool_interceptors=[_expose_structured_content],
     )
     return await client.get_tools()
+
+
+@beartype
+async def load_es_tools(settings: Settings | None = None) -> list[BaseTool]:
+    """Загрузить MCP-инструменты Elasticsearch для передачи в агент."""
+    cfg = settings if settings is not None else get_settings()
+    return await load_mcp_tools(es_mcp_connection(cfg))

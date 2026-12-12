@@ -71,7 +71,13 @@ name = "anlp-core"
 version = "0.1.0"
 source = { editable = "common" }
 dependencies = [
+    { name = "beartype" },
+    { name = "elasticsearch" },
     { name = "httpx" },
+    { name = "langchain" },
+    { name = "langchain-mcp-adapters" },
+    { name = "langchain-openai" },
+    { name = "langgraph" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "python-dotenv" },
@@ -79,7 +85,13 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "beartype", specifier = ">=0.19,<1" },
+    { name = "elasticsearch", specifier = ">=8,<9" },
     { name = "httpx", specifier = ">=0.28,<1" },
+    { name = "langchain", specifier = ">=1,<2" },
+    { name = "langchain-mcp-adapters", specifier = ">=0.1,<1" },
+    { name = "langchain-openai", specifier = ">=1,<2" },
+    { name = "langgraph", specifier = ">=1,<2" },
     { name = "pydantic", specifier = ">=2.9,<3" },
     { name = "pydantic-settings", specifier = ">=2.5,<3" },
     { name = "python-dotenv", specifier = ">=1,<2" },

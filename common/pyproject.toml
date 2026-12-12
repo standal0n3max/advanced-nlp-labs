@@ -1,13 +1,19 @@
 [project]
 name = "anlp-core"
 version = "0.1.0"
-description = "Общий фундамент лабораторных Advanced NLP: конфиг, LLM, безопасные пути, схемы, трейсы"
+description = "Общий фундамент лабораторных Advanced NLP: конфиг, LLM, пути, схемы, трейсы, ES, MCP, skills, сборка агента"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "pydantic>=2.9,<3",
     "pydantic-settings>=2.5,<3",
     "python-dotenv>=1,<2",
     "httpx>=0.28,<1",
+    "langchain>=1,<2",
+    "langchain-openai>=1,<2",
+    "langgraph>=1,<2",
+    "langchain-mcp-adapters>=0.1,<1",
+    "elasticsearch>=8,<9",
+    "beartype>=0.19,<1",
 ]
 
 [build-system]
