@@ -1,8 +1,9 @@
 """Bootstrap индекса Elasticsearch для выдержек Lab 01.
 
-Создаёт индекс с явным mapping. Идемпотентно: повторный запуск не меняет существующий
-индекс. Используется клиентом напрямую (не через MCP) — это разовая подготовка
-инфраструктуры; сами операции записи/поиска в лабе идут через MCP.
+Тонкая обёртка над общей инфраструктурой (`anlp_core.es`): здесь остаётся только
+lab-специфичный mapping индекса выдержек. Создаётся клиентом напрямую (не через
+MCP) — это разовая подготовка инфраструктуры; сами операции записи/поиска в лабе
+идут через MCP.
 """
 
 from __future__ import annotations
@@ -10,9 +11,10 @@ from __future__ import annotations
 from typing import Any
 
 from beartype import beartype
-from elasticsearch import Elasticsearch
 
 from anlp_core.config import Settings, get_settings
+from anlp_core.config import Settings, get_settings
+from anlp_core.es import ensure_index
 
 
 @beartype
@@ -35,22 +37,12 @@ def excerpts_mapping() -> dict[str, Any]:
 
 
 @beartype
-def es_client(settings: Settings | None = None) -> Elasticsearch:
-    """Клиент Elasticsearch по настройкам окружения."""
-    cfg = settings if settings is not None else get_settings()
-    return Elasticsearch(cfg.es_url)
-
-
-@beartype
-def ensure_index(settings: Settings | None = None) -> str:
+def ensure_excerpts_index(settings: Settings | None = None) -> str:
     """Создать индекс выдержек, если его ещё нет. Вернуть имя индекса."""
     cfg = settings if settings is not None else get_settings()
-    client = es_client(cfg)
-    if not client.indices.exists(index=cfg.es_index_excerpts):
-        client.indices.create(index=cfg.es_index_excerpts, mappings=excerpts_mapping())
-    return cfg.es_index_excerpts
+    return ensure_index(cfg.es_index_excerpts, excerpts_mapping(), cfg)
 
 
 if __name__ == "__main__":
-    name = ensure_index()
+    name = ensure_excerpts_index()
     print(f"Индекс выдержек готов: {name}")

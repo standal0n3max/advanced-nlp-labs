@@ -150,17 +150,20 @@ class Catalog:
             self.save(documents)
 
 
-def build_catalog_tools(settings: Settings | None = None) -> list[Any]:
+def build_catalog_tools(
+    settings: Settings | None = None, root_override: Path | None = None
+) -> list[Any]:
     """Собрать инструменты управления каталогом для агента.
 
     Каталог ведётся детерминированно (UUID + content_hash), чтобы `document_id`
-    не выводился из пути и переживал перемещения.
+    не выводился из пути и переживал перемещения. `root_override` позволяет
+    привязать инструменты к рабочему пространству другой лабы (Lab 02/03).
     """
     from langchain_core.tools import tool
 
     cfg = settings if settings is not None else get_settings()
-    catalog = Catalog(cfg)
-    root = cfg.workspace_root
+    catalog = Catalog(cfg, root_override=root_override)
+    root = root_override if root_override is not None else cfg.workspace_root
 
     @tool
     def catalog_upsert(path: str, title: str, category: str) -> str:

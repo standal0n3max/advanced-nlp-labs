@@ -154,7 +154,7 @@ async def test_agent_survives_unavailable_mcp(tmp_path: Path) -> None:
     """Недоступный MCP не роняет сборку: агент создаётся, факт пишется в трейс."""
     from anlp_core.config import Settings
     from anlp_core.trace import Tracer
-    from anlp_agent.agent import build_agent
+    from anlp_agent.agent import build_organizer_agent
 
     (tmp_path / "input").mkdir()
     (tmp_path / "data").mkdir()
@@ -162,8 +162,12 @@ async def test_agent_survives_unavailable_mcp(tmp_path: Path) -> None:
     tracer = Tracer(tmp_path, label="mcp-down")
     model = ScriptedModel(replies=[AIMessage(content="ок")])
 
-    agent = await build_agent(
-        settings=cfg, chat_model=model, tracer=tracer, include_mcp=True
+    agent = await build_organizer_agent(
+        settings=cfg,
+        chat_model=model,
+        tracer=tracer,
+        include_mcp=True,
+        workspace_root=tmp_path,
     )
     assert agent is not None
     events = tracer.path.read_text(encoding="utf-8")

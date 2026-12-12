@@ -17,10 +17,10 @@ from typing import Any, cast
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
-from anlp_core.config import Settings, get_settings
+from anlp_core.config import Settings, settings_for_lab
 from anlp_core.trace import Tracer
 
-from .agent import build_agent
+from .agent import build_organizer_agent
 
 EXIT_WORDS = {"/quit", "/exit", "exit", "quit"}
 
@@ -73,7 +73,7 @@ async def _run_turn(
 
 async def _async_main(args: argparse.Namespace) -> None:
     """Основная асинхронная логика CLI."""
-    cfg: Settings = get_settings()
+    cfg: Settings = settings_for_lab("lab01-agent")
     cfg.runtime_dir.mkdir(parents=True, exist_ok=True)
     db_path = cfg.runtime_dir / "agent.sqlite"
 
@@ -88,7 +88,7 @@ async def _async_main(args: argparse.Namespace) -> None:
 
     async with AsyncSqliteSaver.from_conn_string(str(db_path)) as saver:
         await saver.setup()
-        agent = await build_agent(
+        agent = await build_organizer_agent(
             settings=cfg,
             checkpointer=saver,
             tracer=tracer,

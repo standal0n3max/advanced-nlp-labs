@@ -17,8 +17,8 @@
 |---|---|---|
 | Prebuilt ReAct (`create_agent`), системный промпт, история CLI, понимание графа | `anlp_agent/agent.py`, `prompt.py`, `cli.py` | 20 |
 | Восемь типизированных инструментов, организация и перемещения | `anlp_agent/tools.py` | 25 |
-| Elasticsearch через MCP: запись + поиск, метаданные, дедупликация | `anlp_agent/mcp.py`, `bootstrap_es.py` | 25 |
-| Два навыка с ленивой загрузкой | `anlp_agent/skills.py`, `skills/*/SKILL.md` | 15 |
+| Elasticsearch через MCP: запись + поиск, метаданные, дедупликация | `anlp_core/mcp.py`, `bootstrap_es.py` | 25 |
+| Два навыка с ленивой загрузкой | `anlp_core/skills.py`, `skills/*/SKILL.md` | 15 |
 | Каталог для навигации, проверки, воспроизводимость | `anlp_agent/catalog.py`, `workspace/catalog.json` | 15 |
 
 Дополнительно: детерминированные инструменты каталога и подготовки выдержек
@@ -228,7 +228,7 @@ model → tools → model → … → end.
   контент ответа (по умолчанию сервер отдаёт только «Search executed successfully»).
 - **Обновление пути после move**: `es_search` по `document_id` →
   `es_document_update`/`es_bulk` меняет `current_path`.
-- **Отказ MCP/Elasticsearch**: если MCP-сервер не поднимается, `build_agent`
+- **Отказ MCP/Elasticsearch**: если MCP-сервер не поднимается, `build_organizer_agent`
   логирует предупреждение и пишет событие `mcp_unavailable` в трейс, но агент
   всё равно собирается — организация файлов продолжается. Системный промпт
   запрещает помечать индексацию успешной в этом случае (статус `pending`/`error`,
@@ -339,15 +339,14 @@ tool_result | graph | mcp_unavailable`. Секреты в трейсы не по
 
 ```
 advanced-nlp-labs/
-├── common/anlp_core/        # config, llm, paths, schemas, trace
+├── common/anlp_core/        # config, llm(+embeddings), paths, schemas, trace,
+│                            # es, mcp, skills, agent (общий каркас, lab-агностичен)
 └── lab01-agent/
     ├── anlp_agent/
-    │   ├── agent.py         # create_agent + лимиты + TraceMiddleware
+    │   ├── agent.py         # build_organizer_agent (поверх anlp_core.agent)
     │   ├── tools.py         # 8 инструментов
     │   ├── catalog.py       # UUID, hash, catalog.json + инструменты каталога
-    │   ├── mcp.py           # MultiServerMCPClient (AeaZer) + интерцептор
-    │   ├── bootstrap_es.py  # создание индекса anlp_excerpts
-    │   ├── skills.py        # load_skill (ленивая загрузка)
+    │   ├── bootstrap_es.py  # mapping индекса anlp_excerpts (обёртка над anlp_core.es)
     │   ├── prompt.py        # системная инструкция
     │   └── cli.py           # async CLI (ask/chat/state/history/graph)
     ├── skills/{organize_files,index_excerpts}/SKILL.md
@@ -355,6 +354,12 @@ advanced-nlp-labs/
     ├── tests/               # test_tools, test_catalog, test_graph, scenario_run, seed_workspace
     └── traces/*.jsonl
 ```
+
+Общая инфраструктура (`common/anlp_core/`): `config` (lab-агностичные пути через
+`lab_root`), `llm` (`build_chat_model` + `build_embeddings`), `paths`, `schemas`,
+`trace`, `es` (клиент + создание индекса), `mcp` (MCP-подключения), `skills`
+(ленивая загрузка по списку каталогов), `agent` (`build_agent` + `TraceMiddleware`).
+Lab 02-04 переиспользуют эти модули и `build_organizer_agent`.
 
 ---
 

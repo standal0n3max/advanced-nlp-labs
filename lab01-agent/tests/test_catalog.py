@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from anlp_agent.catalog import Catalog, content_hash, excerpt_id
-from anlp_agent.skills import build_skill_tool, skills_metadata
+from anlp_core.skills import build_skill_tool, skills_metadata
 
 
 def _prepare_workspace(tmp_path: Path) -> Path:
