@@ -346,12 +346,14 @@ async def build_harness(
     extra_tools: list[BaseTool] | None = None,
     state: StateStore | None = None,
     web: WebStack | None = None,
+    system_prompt: str | None = None,
 ) -> Harness:
     """Собрать харнесс: Lab 01 агент + harness middleware.
 
     Явно передаём `settings=settings_for_lab("lab02-harness")`, чтобы пути не уехали
     в Lab 01. `extra_tools` дополняют встроенные инструменты харнесса (веб-стек,
     ranges и т.п.). `state`/`web` можно передать готовыми (рестарт в новом процессе).
+    `system_prompt` — своя системная инструкция лабы-потребителя (Lab 03).
     """
     cfg = settings if settings is not None else settings_for_lab(HARNESS_LAB)
     hs = harness if harness is not None else harness_settings()
@@ -394,7 +396,8 @@ async def build_harness(
         extra_tools_list.extend(extra_tools)
 
     # Фиксированная надбавка: системный промпт + метаданные skills + схемы инструментов.
-    system_prompt = build_system_prompt(cfg, skills_metadata=skills_metadata(skills_dirs, cfg))
+    base_prompt = build_system_prompt(cfg, skills_metadata=skills_metadata(skills_dirs, cfg))
+    system_prompt = system_prompt if system_prompt is not None else base_prompt
     static_context_tokens = count_text_tokens(system_prompt)
 
     compaction = CompactionMiddleware(
@@ -428,6 +431,7 @@ async def build_harness(
         skills_dirs=skills_dirs,
         workspace_root=root,
         include_mcp=include_mcp,
+        system_prompt=system_prompt,
     )
     # Уточняем надбавку по фактическим схемам инструментов графа.
     tools = tools_from_agent(agent)
