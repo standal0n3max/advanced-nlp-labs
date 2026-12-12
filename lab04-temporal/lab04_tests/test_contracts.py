@@ -1,4 +1,4 @@
-"""M0: контракты Workflow — sandbox-safe (без langchain/ES) и стабильные ключи."""
+"""M0–M3: контракты Workflow — sandbox-safe (без langchain/ES) и стабильные ключи."""
 
 from __future__ import annotations
 
@@ -9,11 +9,18 @@ import pytest
 from pydantic import ValidationError
 
 from anlp_temporal.contracts import (
+    ANALYZE_ACTIVITY_NAME,
+    FREEZE_SCOPE_ACTIVITY_NAME,
     INGEST_ACTIVITY_NAME,
+    PUBLISH_REPORT_ACTIVITY_NAME,
     ActivityPolicy,
+    AnalyzeRequest,
     IngestRequest,
     IngestSummary,
+    ReportDraft,
     ReportRef,
+    ReportRequest,
+    ReportScope,
     ingest_batch_key,
     report_period_key,
 )
@@ -80,3 +87,50 @@ def test_activity_name_and_policy_bounds() -> None:
         ActivityPolicy(heartbeat_seconds=0)
     policy = ActivityPolicy(maximum_attempts=5, heartbeat_seconds=10, start_to_close_seconds=120)
     assert policy.maximum_attempts == 5
+
+
+def test_report_activity_names_stable() -> None:
+    """Имена Activity отчёта стабильны (Workflow вызывает их по строке)."""
+    assert FREEZE_SCOPE_ACTIVITY_NAME == "freeze_scope"
+    assert ANALYZE_ACTIVITY_NAME == "analyze_activity"
+    assert PUBLISH_REPORT_ACTIVITY_NAME == "publish_report"
+
+
+def test_report_scope_roundtrip() -> None:
+    """`ReportScope` сериализуется как JSON (границы payload — только ID и хэш)."""
+    scope = ReportScope(document_ids=("a", "b"), corpus_hash="deadbeef")
+    assert scope.document_ids == ("a", "b")
+    dumped = scope.model_dump()
+    assert set(dumped) == {"document_ids", "corpus_hash"}
+    assert ReportScope.model_validate(dumped) == scope
+
+
+def test_analyze_request_and_draft_roundtrip() -> None:
+    """`AnalyzeRequest`/`ReportDraft` ходят как pydantic-модели, текст — в файле."""
+    request = AnalyzeRequest(
+        period="2026-12-13T02:00",
+        scope=ReportScope(document_ids=(), corpus_hash="h"),
+    )
+    assert AnalyzeRequest.model_validate(request.model_dump()) == request
+    draft = ReportDraft(
+        report_id="deadbeef",
+        period="2026-12-13T02:00",
+        title="Темы",
+        draft_path="_reports/draft_2026-12-13T02:00.md",
+        corpus_hash="h",
+        documents_covered=1,
+        documents_total=2,
+        status="partial",
+    )
+    assert draft.status == "partial"
+    # В history уходит только путь к черновику, не сам текст.
+    assert "text" not in draft.model_dump()
+    assert ReportDraft.model_validate(draft.model_dump()) == draft
+
+
+def test_report_request_defaults() -> None:
+    """`ReportRequest` по умолчанию с пустым периодом и политикой Activity."""
+    request = ReportRequest()
+    assert request.period == ""
+    assert request.policy.maximum_attempts == 3
+    assert set(request.model_dump()) == {"period", "policy"}

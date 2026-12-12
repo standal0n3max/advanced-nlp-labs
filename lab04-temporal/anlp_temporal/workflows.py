@@ -1,17 +1,20 @@
-"""M2 — Workflow авто-ингеста (`IngestWorkflow`).
+"""Workflows Lab 04: авто-ингест (`IngestWorkflow`) и отчёты по темам (`TopicReportWorkflow`).
 
-Workflow **только координирует**: он не пишет на диск, не ходит в LLM/ES и не
-импортирует `anlp_*` (иначе sandbox Temporal сломает детерминизм). Весь I/O живёт в
-`activities.py`; через Temporal history идут лишь `IngestRequest`/`IngestSummary`
-(мелкие pydantic-контракты из `contracts.py`).
+Workflow **только координирует**: они не пишут на диск, не ходят в LLM/ES и не
+импортируют `anlp_*` (иначе sandbox Temporal сломает детерминизм). Весь I/O живёт в
+`activities.py`; через Temporal history идут лишь мелкие pydantic-контракты из
+`contracts.py`.
 
-Политика Activity (retries/timeouts/heartbeat) приходит в самом `IngestRequest` —
-Workflow детерминирован и не читает окружение. Вызов идёт **по имени-строке**
-(`INGEST_ACTIVITY_NAME`), чтобы не тянуть `activities.py` внутрь sandbox.
+Политика Activity (retries/timeouts/heartbeat) приходит в самом запросе —
+Workflow детерминирован и не читает окружение. Вызовы идут **по имени-строке**
+(`INGEST_ACTIVITY_NAME`/`FREEZE_SCOPE_ACTIVITY_NAME`/`ANALYZE_ACTIVITY_NAME`/
+`PUBLISH_REPORT_ACTIVITY_NAME`), чтобы не тянуть `activities.py` внутрь sandbox.
 
 Дедуп — на уровне клиента (`client.py`): `USE_EXISTING` (running) + `REJECT_DUPLICATE`
 (закрытый успешный run); повторная обработка закрытого упавшего run — через rescan
-детектора (durable-ключ ставит Activity после успеха).
+детектора (durable-ключ ставит Activity после успеха). `TopicReportWorkflow`
+дополнительно не вычисляет период через `datetime.now()`: период приходит входным
+аргументом (Schedule/CLI), иначе берётся детерминированный `workflow.now()`.
 """
 
 from __future__ import annotations
@@ -24,9 +27,18 @@ from temporalio import workflow
 from temporalio.common import RetryPolicy
 
 from anlp_temporal.contracts import (
+    ANALYZE_ACTIVITY_NAME,
+    FREEZE_SCOPE_ACTIVITY_NAME,
     INGEST_ACTIVITY_NAME,
+    PUBLISH_REPORT_ACTIVITY_NAME,
+    ActivityPolicy,
+    AnalyzeRequest,
     IngestRequest,
     IngestSummary,
+    ReportDraft,
+    ReportRef,
+    ReportRequest,
+    ReportScope,
 )
 
 
@@ -55,4 +67,66 @@ class IngestWorkflow:
         return cast(IngestSummary, summary)
 
 
-__all__ = ["IngestWorkflow"]
+@beartype
+def _start_to_close(policy: ActivityPolicy) -> timedelta:
+    """Таймаут одного запуска Activity из политики запроса."""
+    return timedelta(seconds=policy.start_to_close_seconds)
+
+
+@beartype
+def _heartbeat_timeout(policy: ActivityPolicy) -> timedelta:
+    """Таймаут heartbeat Activity из политики запроса."""
+    return timedelta(seconds=policy.heartbeat_seconds)
+
+
+@beartype
+def _retry_policy(policy: ActivityPolicy) -> RetryPolicy:
+    """Конечная политика ретраев Activity из политики запроса."""
+    return RetryPolicy(maximum_attempts=policy.maximum_attempts)
+
+
+@workflow.defn
+class TopicReportWorkflow:
+    """Отчёт по темам: заморозка scope → анализ → публикация (Task 2).
+
+    `period` приходит входным аргументом (Schedule/CLI). Если он пуст, Workflow берёт
+    детерминированный fallback `workflow.now()` — **не** `datetime.now()`, иначе retry
+    дал бы другой период и второй отчёт. Цепочка из трёх Activity:
+    `freeze_scope_activity` → `analyze_activity` → `publish_report_activity`; между
+    шагами идут только ID и лёгкие ссылки (черновик отчёта — в файле).
+    """
+
+    @workflow.run
+    @beartype
+    async def run(self, request: ReportRequest) -> ReportRef:
+        """Заморозить scope, проанализировать темы и опубликовать отчёт."""
+        period = request.period or workflow.now().strftime("%Y-%m-%dT%H:%M")
+        policy = request.policy
+        scope = await workflow.execute_activity(
+            FREEZE_SCOPE_ACTIVITY_NAME,
+            period,
+            result_type=ReportScope,
+            start_to_close_timeout=_start_to_close(policy),
+            heartbeat_timeout=_heartbeat_timeout(policy),
+            retry_policy=_retry_policy(policy),
+        )
+        draft = await workflow.execute_activity(
+            ANALYZE_ACTIVITY_NAME,
+            AnalyzeRequest(period=period, scope=scope, policy=policy),
+            result_type=ReportDraft,
+            start_to_close_timeout=_start_to_close(policy),
+            heartbeat_timeout=_heartbeat_timeout(policy),
+            retry_policy=_retry_policy(policy),
+        )
+        ref = await workflow.execute_activity(
+            PUBLISH_REPORT_ACTIVITY_NAME,
+            args=[ReportRequest(period=period, policy=policy), draft],
+            result_type=ReportRef,
+            start_to_close_timeout=_start_to_close(policy),
+            heartbeat_timeout=_heartbeat_timeout(policy),
+            retry_policy=_retry_policy(policy),
+        )
+        return cast(ReportRef, ref)
+
+
+__all__ = ["IngestWorkflow", "TopicReportWorkflow"]

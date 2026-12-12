@@ -1,20 +1,22 @@
-"""M2 — Worker Temporal: Workflows + Activities + исполнитель Activity.
+"""Worker Temporal: Workflows + Activities + исполнитель Activity.
 
 Worker поднимает один task queue (`TEMPORAL_TASK_QUEUE`) и регистрирует:
 
-- Workflow `IngestWorkflow` (координация, sandbox-safe);
-- Activity `ingest_activity` (весь I/O Task 1).
+- Workflows `IngestWorkflow` (Task 1) и `TopicReportWorkflow` (Task 2) — координация,
+  sandbox-safe;
+- Activities `ingest_activity`, `freeze_scope_activity`, `analyze_activity`,
+  `publish_report_activity` (весь I/O).
 
-Activity синхронная/асинхронная смешанного типа: Lab 03 ingestion — `async`, но
-внутри ходят синхронные ES/FS-вызовы, поэтому задаём `activity_executor`
+Activity синхронная/асинхронная смешанного типа: Lab 03 ingestion/анализ — `async`,
+но внутри ходят синхронные ES/FS-вызовы, поэтому задаём `activity_executor`
 (`ThreadPoolExecutor`). `max_concurrent_activities` ограничиваем (1–2): общий
 чекпоинтер/`StateStore` — SQLite, параллельные Activity ловят lock (грабля Lab 02/03).
 `max_workers` executor'а берём не меньше `max_concurrent_activities`, иначе SDK
 предупреждает о нехватке потоков для многопоточных Activity.
 
 Запуск: `run_worker` подключается (`client.connect_temporal`) и крутит `worker.run()`
-до отмены. Политика retries/timeouts/heartbeat задаётся в `IngestRequest.policy`
-(см. `client.py`), а не здесь.
+до отмены. Политика retries/timeouts/heartbeat задаётся в контракте запроса
+(см. `client.py`/`schedules.py`), а не здесь.
 """
 
 from __future__ import annotations
@@ -25,10 +27,15 @@ from beartype import beartype
 from temporalio.client import Client
 from temporalio.worker import Worker
 
-from anlp_temporal.activities import ingest_activity
+from anlp_temporal.activities import (
+    analyze_activity,
+    freeze_scope_activity,
+    ingest_activity,
+    publish_report_activity,
+)
 from anlp_temporal.client import connect_temporal
 from anlp_temporal.config import TemporalSettings, temporal_settings
-from anlp_temporal.workflows import IngestWorkflow
+from anlp_temporal.workflows import IngestWorkflow, TopicReportWorkflow
 
 # Ограничение параллельных Activity: общий SQLite (чекпоинтер/StateStore).
 DEFAULT_MAX_CONCURRENT_ACTIVITIES = 2
@@ -54,8 +61,13 @@ def build_worker(
     return Worker(
         client,
         task_queue=cfg.task_queue,
-        workflows=[IngestWorkflow],
-        activities=[ingest_activity],
+        workflows=[IngestWorkflow, TopicReportWorkflow],
+        activities=[
+            ingest_activity,
+            freeze_scope_activity,
+            analyze_activity,
+            publish_report_activity,
+        ],
         activity_executor=executor,
         max_concurrent_activities=max_concurrent_activities,
     )

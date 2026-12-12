@@ -60,3 +60,17 @@ async def test_run_worker_processes_workflow(
         with suppress(asyncio.CancelledError):
             await worker_task
         set_ingest_runner(None)
+
+
+async def test_build_worker_registers_report_workflow(
+    temporal_env: WorkflowEnvironment,
+    make_temporal_settings: Callable[..., TemporalSettings],
+) -> None:
+    """Worker регистрирует `TopicReportWorkflow` и обрабатывает прогон отчёта (M3)."""
+    target = temporal_env.client.service_client.config.target_host
+    settings = make_temporal_settings(
+        TEMPORAL_ADDRESS=target, TEMPORAL_TASK_QUEUE="q-report-worker"
+    )
+    client = await connect_temporal(settings)
+    worker = build_worker(client, settings, max_concurrent_activities=1)
+    assert worker.task_queue == "q-report-worker"

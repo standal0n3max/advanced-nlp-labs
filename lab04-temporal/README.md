@@ -95,7 +95,7 @@ Lab 04-специфичные переменные `.env` (см. `.env.example`)
 |---|---|---|
 | **1** | Каркас пакета (M0) + детектор новых файлов (M1) | **готово** |
 | **2** | Task 1: `IngestWorkflow` + `ingest_activity` + Worker/Client (M2) | **готово** |
-| 3 | Task 2: `TopicReportWorkflow` + Schedule + отчёты (M3) | план |
+| **3** | Task 2: `TopicReportWorkflow` + Schedule + отчёты (M3) | **готово** |
 | 4 | Реальные прогоны, трейсы, README, данные (M4) | план |
 
 ---
@@ -220,11 +220,88 @@ Durable-ключи: `ingest:<batch_id>` (Task 1), `report:<period>` (Task 2) —
 
 ---
 
-## 6. Тесты и проверка
+## 6. Schedule и отчёты по темам (M3, Task 2)
+
+Task 2 — цепочка «Temporal Schedule → Workflow анализа тем → публикация отчёта на L0»:
+
+```
+Schedule (schedules.py, interval, overlap=SKIP)
+  → TopicReportWorkflow (workflows.py, только temporalio + contracts)
+      period = request.period or workflow.now()  (детерминированный fallback)
+    → freeze_scope_activity  (reports.py: список document_id из L0 anlp_l0)
+    → analyze_activity       (Lab 03 main agent в харнессе Lab 02; черновик → файл)
+    → publish_report_activity (reports.py: файл + anlp_l0_reports + _reports/index.json)
+        → durable-ключ report:<period> (после успешной публикации)
+```
+
+- **`reports.py`** — `freeze_scope()` (заморозка `document_id` из L0 через
+  `elastic_backend` Lab 03), `publish_report(...)` (файл
+  `workspace/data/_reports/topics_<period>.md`, upsert в `anlp_l0_reports` по
+  `report_id = sha1(period)`, обновление `_reports/index.json` с историей и `latest`),
+  `reports_list()` / `reports_open()`.
+- **`bootstrap_es.py`** — mapping `anlp_l0_reports` через `anlp_core.es.ensure_index`
+  (идемпотентно; векторов нет — отчёт открывается по `report_id`).
+- **`prompt.py`** — системный промпт **corpus-level cross-document review**: обойти L1
+  всех документов scope, объединить связанные темы, подтвердить по L2
+  (`document_id`/`fragment_id`), пометить непрочитанные/`partial`, блок `DATA_SAFETY`.
+- **`activities.py`** — `freeze_scope_activity`, `analyze_activity` (собирает
+  `NavStack` + `build_main_agent` Lab 03 внутри `build_harness` Lab 02,
+  `settings=settings_for_lab("lab04-temporal")`, `thread_id=f"report:{period}"`,
+  периодический `activity.heartbeat()`, пишет markdown-черновик в файл и возвращает
+  лёгкий `ReportDraft`), `publish_report_activity` (ставит durable-ключ после
+  публикации). Тестовый хук `LAB04_FAIL_ANALYZE_ONCE=1` — воспроизводимый трейс
+  «Activity failed → retry → `partial` без дубля отчёта».
+- **`workflows.py`** — `TopicReportWorkflow`: `period` — входной аргумент; при пустом
+  периоде — детерминированный `workflow.now().strftime("%Y-%m-%dT%H:%M")` (не
+  `datetime.now()`). Импорты — только `temporalio` + `contracts`.
+- **`schedules.py`** — `create_schedule(TEMPORAL_SCHEDULE_ID, Schedule(...))`
+  **позиционно**, `ScheduleSpec(intervals=[ScheduleIntervalSpec(every=...)])`,
+  `SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP)`; `list_schedules`,
+  `trigger_schedule`, `pause_schedule` (`ScheduleHandle.pause`), `stop_schedule`
+  (`ScheduleHandle.delete`).
+
+### Почему отчёт — отдельный индекс, а не `anlp_l0`
+
+Отчёт **не** кладём в `anlp_l0`: он стал бы входным документом анализа и нарушил бы
+ТЗ Lab 04:509 («отчёты исключены из входных данных»). Вместо этого —
+`anlp_l0_reports` + `_reports/index.json` («entry in corpus structure», ТЗ:536), а
+ингест дополнительно исключает `_reports/` аддитивным `exclude_dirs=("_reports",)`.
+Анализ читает scope из `anlp_l0`, где отчётов нет.
+
+### Двухуровневая идемпотентность отчёта
+
+1. **`report_id = sha1(period)`** — `_id` записи в `anlp_l0_reports` и ключ в
+   `_reports/index.json`: повтор публикации перезаписывает ту же запись.
+2. **Durable-ключ `report:<period>`** в `StateStore` — ставится `publish_report_activity`
+   **после** успешной записи файла + индекса + `index.json`.
+
+`LAB04_FAIL_ANALYZE_ONCE` даёт один ретрай `analyze_activity`; публикация всё равно
+одна (ключ и `report_id` не дают дубля).
+
+### CLI
+
+```bash
+uv run python -m anlp_temporal.bootstrap_es            # создать anlp_l0_reports
+uv run anlp-temporal schedule-create --interval 60     # расписание отчётов
+uv run anlp-temporal schedule-trigger                  # немедленный прогон (демо)
+uv run anlp-temporal schedule-list                     # id, интервал, пауза
+uv run anlp-temporal reports                           # реестр _reports/index.json
+uv run anlp-temporal reports-open <report_id>          # markdown отчёта
+uv run anlp-temporal status                            # отчёты + расписания
+uv run anlp-temporal schedule-pause && uv run anlp-temporal schedule-stop
+```
+
+> Период отчёта формируется при срабатывании (`workflow.now()`), поэтому
+> `schedule-trigger` в разные минуты даёт разные отчёты, а повторный триггер в ту же
+> минуту переиспользует run (дедуп по `report_id`/`report:<period>`).
+
+---
+
+## 7. Тесты и проверка
 
 ```bash
 uv sync --all-packages
-uv run pytest lab04-temporal -q     # 54 passed
+uv run pytest lab04-temporal -q     # 104 passed
 uv run mypy --strict common lab01-agent lab02-harness lab03-navigation lab04-temporal
 uv run pyright
 ```
@@ -245,6 +322,15 @@ uv run pyright
 - **M2 (интеграция):** сквозной путь Activity с реальным `ingest_folder` Lab 03
   (fake ES + детерминированные эмбеддинги, без LLM/MCP) — L0/L1/L2 по стабильным `_id`,
   идемпотентность повторного ингеста;
+- **M3 (отчёты):** `freeze_scope` (порядок/хэш), `publish_report` (файл + индекс +
+  реестр, идемпотентность по `report_id`, история/`latest`), `reports_list`/`reports_open`,
+  mapping `anlp_l0_reports` и идемпотентный bootstrap, промпт (corpus-level, `DATA_SAFETY`);
+- **M3 (Activity):** `freeze_scope_activity`/`analyze_activity` (черновик в файле,
+  лёгкий `ReportDraft`), `LAB04_FAIL_ANALYZE_ONCE` (падает один раз, затем проходит),
+  `publish_report_activity` (durable-ключ после публикации);
+- **M3 (Workflow/Schedule/Client):** реальный dev-server — публикация отчёта
+  (`completed`), `partial` при `LAB04_FAIL_ANALYZE_ONCE` без дубля, детерминированный
+  fallback периода, жизненный цикл Schedule (create/list/trigger/pause/stop);
 - **sandbox-safety:** `contracts` и `workflows` не тянут `langchain`/`elasticsearch`/
   `anlp_*` (проверка в чистом подпроцессе).
 
@@ -256,12 +342,15 @@ uv run pyright
 
 ---
 
-## 7. Ограничения (прогон 2)
+## 8. Ограничения (прогон 3)
 
-- `TopicReportWorkflow`, Schedule, `reports.py`, `prompt.py`, `bootstrap_es.py` —
-  **не** реализованы (M3). CLI умеет `detect-once`/`detect-watch`/`worker`/`start-ingest`.
-- Lab 01–03 не изменяются; аддитивный `exclude_dirs` для `run_ingestion` — это M3
-  (без него отчёты `_reports/` попадут в `anlp_l0`).
-- Детектор не ставит durable-ключи — это осознанно (ключ ставит Activity после успеха).
-- Полный отчёт лабы (трейсы реальных прогонов, схема `anlp_l0_reports`, правила
-  публикации отчётов) — M4.
+- Реальные прогоны анализа тем (LLM + ES) — **M4**; в тестах и гейтах M3 анализ
+  подменяется лёгким runner'ом (fake-LLM), а заморозка scope и публикация отчёта идут
+  по-настоящему.
+- `traces/*.jsonl` реальных Schedule-прогонов, тег `lab04`, обновление корневого
+  `README`/`docs` — **M4**.
+- Lab 01–03 не изменяются сверх аддитивного `exclude_dirs` в
+  `iter_corpus_files`/`build_corpus_levels`/`ingest_folder`/`run_ingestion`.
+- `anlp_l0_reports` создаётся через `bootstrap_es` (идемпотентно); для чистого прогона
+  индекс удаляется (`curl -X DELETE`), т.к. `ensure_index` существующий не трогает.
+- Полный отчёт лабы (трейсы реальных прогонов, `temporal workflow describe`) — M4.
