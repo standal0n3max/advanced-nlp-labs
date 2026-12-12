@@ -1,0 +1,41 @@
+[project]
+name = "anlp-temporal"
+version = "0.1.0"
+description = "Lab 04 — Temporal: авто-ингест новых файлов и периодические отчёты по темам"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "anlp-core",
+    "anlp-agent",
+    "anlp-harness",
+    "anlp-nav",
+    "temporalio>=1.7,<2",
+    "beartype>=0.19,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",
+    "pytest-asyncio>=0.24,<2",
+    "mypy>=1.13,<2",
+    "pyright>=1.1.390",
+]
+
+[project.scripts]
+anlp-temporal = "anlp_temporal.cli:main"
+
+[tool.uv.sources]
+anlp-core = { workspace = true }
+anlp-agent = { workspace = true }
+anlp-harness = { workspace = true }
+anlp-nav = { workspace = true }
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["anlp_temporal*"]
+
+[tool.pytest.ini_options]
+testpaths = ["lab04_tests"]
+asyncio_mode = "auto"
