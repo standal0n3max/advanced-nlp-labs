@@ -94,7 +94,7 @@ Lab 04-специфичные переменные `.env` (см. `.env.example`)
 | Прогон | Содержание | Статус |
 |---|---|---|
 | **1** | Каркас пакета (M0) + детектор новых файлов (M1) | **готово** |
-| 2 | Task 1: `IngestWorkflow` + `ingest_activity` + Worker/Client (M2) | план |
+| **2** | Task 1: `IngestWorkflow` + `ingest_activity` + Worker/Client (M2) | **готово** |
 | 3 | Task 2: `TopicReportWorkflow` + Schedule + отчёты (M3) | план |
 | 4 | Реальные прогоны, трейсы, README, данные (M4) | план |
 
@@ -146,18 +146,77 @@ uv run anlp-temporal detect-watch --interval 2   # свой интервал с�
 
 ---
 
-## 5. Контракты данных (M0)
+## 5. Workflow авто-ингеста (M2, Task 1)
+
+Task 1 целиком — цепочка «детектор → Temporal Workflow → Activity → ingestion Lab 03»:
+
+```
+detect.py (скан + стабильность + чтение durable-ключа)
+  → client.start_ingest(id="ingest-<batch_id>", USE_EXISTING + REJECT_DUPLICATE)
+    → IngestWorkflow (workflows.py, только temporalio + contracts)
+      → ingest_activity (activities.py, весь I/O)
+        → anlp_nav.ingest.run_ingestion (Lab 03) → L0/L1/L2 в ES
+        → catalog.json: indexed/error
+        → durable-ключ ingest:<batch_id> (после успеха)
+```
+
+- **`workflows.py`** — `IngestWorkflow`: вызывает Activity **по имени-строке**
+  (`INGEST_ACTIVITY_NAME`), чтобы не импортировать `activities.py` в sandbox. Политика
+  Activity (`maximum_attempts`, `heartbeat_seconds`, `start_to_close_seconds`) приходит
+  в `IngestRequest.policy` (Workflow детерминирован и не читает окружение).
+- **`activities.py`** — `ingest_activity`: разрешает папку (`safe_path`), **организует**
+  файлы `input → data` (конфликт имён → суффикс `-N`), запускает `run_ingestion` Lab 03
+  (путь **относительно** workspace) с `settings=settings_for_lab("lab04-temporal")` и
+  `thread_id=f"ingest:{batch_id}"`, регистрирует файлы в `catalog.json` со статусом
+  `indexed`/`error` (ТЗ:493), **в конце** ставит durable-ключ `ingest:<batch_id>` и
+  периодически шлёт `activity.heartbeat()`. Тяжёлый runner ингеста заменяем через
+  `set_ingest_runner` (тесты — без LLM/ES).
+- **`worker.py`** — `Worker(task_queue=…, workflows=[IngestWorkflow],
+  activities=[ingest_activity], activity_executor=ThreadPoolExecutor(...),
+  max_concurrent_activities=1–2)`. Лимит параллелизма — общий SQLite
+  (чекпоинтер/`StateStore`) ловит lock (грабля Lab 02/03).
+- **`client.py`** — `connect_temporal` (pydantic-конвертер) и `start_ingest`:
+  `id=f"ingest-<batch_id>"`, `id_conflict_policy=USE_EXISTING`,
+  `id_reuse_policy=REJECT_DUPLICATE`.
+
+### Двухуровневая идемпотентность
+
+1. **Temporal ID** (первичный дедуп): повторный сигнал при *running* run переиспользует
+   его (`USE_EXISTING`); после *закрытого успешного* run новый старт отклоняется
+   (`REJECT_DUPLICATE`) — второго документа не будет.
+2. **Durable-ключ** `ingest:<batch_id>` в `StateStore` (ставит Activity **после**
+   успешной записи L0/L1/L2 и статуса). Повторное событие видит ключ и пропускает батч.
+
+**Закрытый упавший run** `USE_EXISTING`/`REJECT_DUPLICATE` не переигрывают: ключ не
+поставлен, поэтому файлы остаются во входе/корпусе и **rescan детектора** подхватывает
+батч заново (ТЗ:523 «No lost files»).
+
+### CLI
+
+```bash
+uv run anlp-temporal worker                        # Worker до Ctrl+C
+uv run anlp-temporal start-ingest --folder workspace/input   # ручной запуск (демо)
+```
+
+`start-ingest` собирает batch готовых файлов папки (принимает и `input`, и
+`workspace/input`), пропускает батч при установленном durable-ключе и иначе стартует
+`IngestWorkflow` с дедупом, дожидаясь `IngestSummary`.
+
+### Контракты данных (M0/M2)
 
 `anlp_temporal/contracts.py` — pydantic-модели входа/выхода Workflow, **sandbox-safe**
 (импортируют только `pydantic`; никаких `langchain`/`elasticsearch`/`anlp_*`), потому
 что их читают и `workflows.py` в sandbox Temporal, и `activities.py`:
 
-- `IngestRequest` = `{folder, batch_id}`; `IngestSummary` = `{documents, fragments, batch_id, status}`;
+- `IngestRequest` = `{folder, batch_id, policy}`;
+  `ActivityPolicy` = `{maximum_attempts, heartbeat_seconds, start_to_close_seconds}`;
+  `IngestSummary` = `{documents, fragments, batch_id, status}`;
 - `ReportRef` = `{report_id, path, period, documents_covered, documents_total, status}`
   (текст отчёта — в файле, не в Temporal history).
 
 Durable-ключи: `ingest:<batch_id>` (Task 1), `report:<period>` (Task 2) — помощники
-`ingest_batch_key` / `report_period_key`.
+`ingest_batch_key` / `report_period_key`. `STATE_TASK_ID = "lab04-temporal"` —
+общий `task_id`: детектор читает ключ, Activity ставит его с тем же `task_id`.
 
 ---
 
@@ -165,15 +224,29 @@ Durable-ключи: `ingest:<batch_id>` (Task 1), `report:<period>` (Task 2) —
 
 ```bash
 uv sync --all-packages
-uv run pytest lab04-temporal -q     # 25 passed
+uv run pytest lab04-temporal -q     # 54 passed
 uv run mypy --strict common lab01-agent lab02-harness lab03-navigation lab04-temporal
 uv run pyright
 ```
 
-Детерминированные тесты (без Temporal, LLM и сети) покрывают: фильтрацию файлов
-(расширения/временные имена), окно стабильности и его перезапуск при изменении,
-`batch_id` (детерминизм и зависимость от набора), дедуп по durable-ключу,
-rescan-on-restart (с ключом и без), CLI-парсер и вывод `detect-once`.
+Детерминированные тесты (без LLM и сети) покрывают:
+
+- **M1 (детектор):** фильтрацию файлов (расширения/временные имена), окно стабильности
+  и его перезапуск при изменении, `batch_id` (детерминизм и зависимость от набора),
+  дедуп по durable-ключу, rescan-on-restart (с ключом и без), CLI-парсер и вывод
+  `detect-once`;
+- **M2 (Activity):** организацию `input → data` и конфликт имён, `safe_path` (побег
+  отклоняется), идемпотентную регистрацию каталога, статус `indexed`/`error` и
+  постановку durable-ключа **только** после успеха, `heartbeat` (`ActivityEnvironment`);
+- **M2 (Workflow/Client/Worker):** реальный локальный dev-server
+  (`WorkflowEnvironment.start_local`, pydantic-конвертер) — успешный прогон, ретраи
+  Activity, дедуп `USE_EXISTING` (running) и `REJECT_DUPLICATE` (закрытый успешный),
+  rescan после упавшего run, `start-ingest`;
+- **M2 (интеграция):** сквозной путь Activity с реальным `ingest_folder` Lab 03
+  (fake ES + детерминированные эмбеддинги, без LLM/MCP) — L0/L1/L2 по стабильным `_id`,
+  идемпотентность повторного ингеста;
+- **sandbox-safety:** `contracts` и `workflows` не тянут `langchain`/`elasticsearch`/
+  `anlp_*` (проверка в чистом подпроцессе).
 
 > **Пакет тестов назван `lab04_tests`, а не `tests`.** План предлагал
 > `tests/__init__.py`, чтобы избежать граблей Lab 03 (`Duplicate module named
@@ -183,11 +256,12 @@ rescan-on-restart (с ключом и без), CLI-парсер и вывод `d
 
 ---
 
-## 7. Ограничения (прогон 1)
+## 7. Ограничения (прогон 2)
 
-- Workflows, Activities, Worker, Client, Schedule, отчёты, `prompt.py`,
-  `bootstrap_es.py` — **не** реализованы (M2/M3). CLI сейчас умеет только
-  `detect-once`/`detect-watch`.
-- Temporal Service/Worker не поднимаются; сеть, OpenRouter и ES не используются.
-- Lab 01–03 не изменяются; аддитивный `exclude_dirs` для `run_ingestion` — это M3.
-- Детектор не ставит durable-ключи — это осознанно (ключ ставит Activity в M2).
+- `TopicReportWorkflow`, Schedule, `reports.py`, `prompt.py`, `bootstrap_es.py` —
+  **не** реализованы (M3). CLI умеет `detect-once`/`detect-watch`/`worker`/`start-ingest`.
+- Lab 01–03 не изменяются; аддитивный `exclude_dirs` для `run_ingestion` — это M3
+  (без него отчёты `_reports/` попадут в `anlp_l0`).
+- Детектор не ставит durable-ключи — это осознанно (ключ ставит Activity после успеха).
+- Полный отчёт лабы (трейсы реальных прогонов, схема `anlp_l0_reports`, правила
+  публикации отчётов) — M4.

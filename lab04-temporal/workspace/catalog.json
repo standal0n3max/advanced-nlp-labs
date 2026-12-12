@@ -1,0 +1,20 @@
+{
+  "bbdef3fad8b341239d45bfc066957639": {
+    "document_id": "bbdef3fad8b341239d45bfc066957639",
+    "original_path": "data/storage-replication.md",
+    "current_path": "data/storage-replication.md",
+    "title": "storage-replication",
+    "category": "root",
+    "content_hash": "bc9e38272fff2103fa8f6aaf0643ea24bd087f807c5be0884cfb835ebea331ca",
+    "indexing_status": "indexed"
+  },
+  "820e35f2fb4443c7b8ef713837596788": {
+    "document_id": "820e35f2fb4443c7b8ef713837596788",
+    "original_path": "data/vector-search.md",
+    "current_path": "data/vector-search.md",
+    "title": "vector-search",
+    "category": "root",
+    "content_hash": "306ed1abfa1e075899d97c43a4267c1fef3af9815b8c7c333588cf9dedbdf130",
+    "indexing_status": "indexed"
+  }
+}
