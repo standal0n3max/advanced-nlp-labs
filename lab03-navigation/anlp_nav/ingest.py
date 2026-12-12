@@ -72,14 +72,18 @@ def ingest_folder(
     embed_fn: EmbeddingFn | None = None,
     with_embeddings: bool = True,
     refresh: bool = True,
+    exclude_dirs: tuple[str, ...] = (),
 ) -> IngestionResult:
     """Детерминированно построить L0/L1/L2 по корпусу и записать в ES.
 
     `folder` — корень корпуса (`workspace/data`). Уже организованные файлы
     переиндексируются идемпотентно; неизменённые документы дают те же ID.
+
+    `exclude_dirs` (по умолчанию пусто) — аддитивный фильтр каталогов корпуса: Lab 04
+    исключает служебную папку отчётов `_reports/` из входных данных анализа.
     """
     cfg = settings if settings is not None else nav_settings()
-    levels = build_corpus_levels(folder, CORPUS_ID)
+    levels = build_corpus_levels(folder, CORPUS_ID, exclude_dirs=exclude_dirs)
     validate_levels(levels)
     counts = index_levels(
         levels,
@@ -132,10 +136,15 @@ async def run_ingestion(
     chat_model: Any | None = None,
     tracer: Any | None = None,
     thread_id: str = "ingest",
+    exclude_dirs: tuple[str, ...] = (),
 ) -> IngestionResult:
     """Agentic ingestion: агент организует папку, затем код строит уровни и пишет в ES.
 
     Папка должна лежать внутри `workspace` (проверяется через `safe_path`).
+
+    `exclude_dirs` (по умолчанию пусто) пробрасывается в `ingest_folder`: Lab 04
+    исключает служебную папку отчётов `_reports/`, чтобы отчёты не попадали в
+    `anlp_l0` и не становились входными данными анализа (ТЗ Lab 04:509).
     """
     cfg = settings if settings is not None else nav_settings().base
     root = cfg.workspace_root
@@ -146,7 +155,7 @@ async def run_ingestion(
     # Агент организовал файлы в `workspace/data/<тема>/`; индексируем организованный
     # корпус (идемпотентно — уже проиндексированные документы не дублируются).
     nav_cfg = nav_settings(base=cfg)
-    return ingest_folder(nav_cfg.data_dir, nav_cfg)
+    return ingest_folder(nav_cfg.data_dir, nav_cfg, exclude_dirs=exclude_dirs)
 
 
 @beartype

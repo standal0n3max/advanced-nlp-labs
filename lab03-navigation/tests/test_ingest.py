@@ -95,3 +95,23 @@ def test_new_files_lists_corpus(tmp_path: Path) -> None:
     files = new_files(data_dir)
     assert len(files) >= 40
     assert all(path.suffix == ".md" for path in files)
+
+
+def test_ingest_folder_exclude_dirs_skips_reports(tmp_path: Path) -> None:
+    """`ingest_folder(exclude_dirs=...)` не пишет исключённые каталоги в ES (Lab 04)."""
+    data_dir = tmp_path / "data"
+    seed_corpus.seed(data_dir)
+    reports = data_dir / "_reports"
+    reports.mkdir(parents=True, exist_ok=True)
+    (reports / "topics_2026.md").write_text("# Отчёт\n\nТема.\n", encoding="utf-8")
+    settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
+    client = _fake()
+
+    result = ingest_folder(
+        data_dir, settings, client=client, with_embeddings=False, exclude_dirs=("_reports",)
+    )
+
+    assert all(doc.path != "_reports/topics_2026.md" for doc in result.levels.l0)
+    report_id = document_id_for("_reports/topics_2026.md")
+    assert (settings.index_l0, report_id) not in client.docs
+    assert len([key for key in client.docs if key[0] == settings.index_l0]) == len(result.levels.l0)
