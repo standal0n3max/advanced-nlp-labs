@@ -9,8 +9,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from anlp_core.config import get_settings
 
 FILES: dict[str, str] = {
