@@ -1,0 +1,58 @@
+# advanced-nlp-labs
+
+Монорепозиторий лабораторных **Advanced NLP — Agent Systems Engineering** (ИТМО).
+Четыре последовательные лабы образуют одну систему: харнесс для LLM со встроенными
+агентами.
+
+## Лабораторные
+
+| Лаба | Пакет | Тема | README |
+|---|---|---|---|
+| Lab 01 | `anlp-agent` | Agent: LangGraph ReAct, 8 tools, MCP, skills | [lab01-agent/README.md](lab01-agent/README.md) |
+| Lab 02 | `anlp-harness` | Harness: контекст, guardrails, восстановление | `lab02-harness/README.md` |
+| Lab 03 | `anlp-nav` | Hybrid navigational search (L0/L1/L2) | `lab03-navigation/README.md` |
+| Lab 04 | `anlp-temporal` | Temporal: авто-ингест и отчёты по темам | `lab04-temporal/README.md` |
+
+Lab 01 сдана (тег `lab01`). Остальные — в работе.
+
+## Структура
+
+```
+advanced-nlp-labs/
+├── common/anlp_core/     # общий lab-агностичный фундамент
+├── lab01-agent/          # anlp-agent
+├── lab02-harness/        # anlp-harness
+├── lab03-navigation/     # anlp-nav
+├── lab04-temporal/       # anlp-temporal
+├── docs/                 # архитектура и контракты данных
+├── docker-compose.yml    # Elasticsearch (+ Temporal dev, Langfuse)
+└── pyproject.toml        # uv workspace
+```
+
+Зависимости пакетов линейные: `anlp-core` → `anlp-agent` → `anlp-harness` →
+`anlp-nav` → `anlp-temporal`. Архитектура — [docs/architecture.md](docs/architecture.md),
+контракты данных — [docs/data-contracts.md](docs/data-contracts.md).
+
+## Быстрый старт (Lab 01)
+
+```bash
+cp .env.example .env          # вписать OPENROUTER_API_KEY
+uv sync --all-packages
+docker compose up -d          # Elasticsearch 8.x
+uv run python -m anlp_agent.bootstrap_es
+uv run anlp-agent chat        # интерактивный CLI
+```
+
+Подробности по каждой лабе — в её `README.md`.
+
+## Разработка
+
+```bash
+uv run pytest lab01-agent/tests -q   # тесты лабы
+uv run mypy common lab01-agent       # строгая типизация
+uv run pyright                       # строгая типизация
+```
+
+Стиль: Python 3.11, `from __future__ import annotations`, `@beartype`,
+`mypy --strict`/`pyright --strict`. Git: conventional commits на русском,
+ветка и тег на каждую лабу.

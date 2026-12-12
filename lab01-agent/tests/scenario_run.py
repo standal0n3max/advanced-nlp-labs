@@ -13,20 +13,20 @@ from typing import Any, cast
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
-from anlp_core.config import get_settings
+from anlp_core.config import settings_for_lab
 from anlp_core.trace import Tracer
-from anlp_agent.agent import build_agent
+from anlp_agent.agent import build_organizer_agent
 
 
 async def run(prompts: list[str], *, thread: str, label: str, no_mcp: bool = False) -> None:
     """Прогнать последовательность запросов в одном диалоге."""
-    cfg = get_settings()
+    cfg = settings_for_lab("lab01-agent")
     cfg.runtime_dir.mkdir(parents=True, exist_ok=True)
     tracer = Tracer(cfg.traces_dir, label=label)
     config: dict[str, Any] = {"configurable": {"thread_id": thread}, "recursion_limit": 80}
     async with AsyncSqliteSaver.from_conn_string(str(cfg.runtime_dir / "agent.sqlite")) as saver:
         await saver.setup()
-        agent: Any = await build_agent(
+        agent: Any = await build_organizer_agent(
             settings=cfg, checkpointer=saver, tracer=tracer, include_mcp=not no_mcp
         )
         for prompt in prompts:
