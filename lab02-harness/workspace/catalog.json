@@ -1,0 +1,38 @@
+{
+  "1aa0ea7abf3a41c1be4ff735155dff9e": {
+    "document_id": "1aa0ea7abf3a41c1be4ff735155dff9e",
+    "original_path": "data/large_survey.md",
+    "current_path": "data/large_survey.md",
+    "title": "Обзор поиска (520 страниц)",
+    "category": "search",
+    "content_hash": "62f140772175c3c105c59715f5619f02c6d048b06e4c389f383d72a9783c8a83",
+    "indexing_status": "pending"
+  },
+  "deaed7dfb17d459ebe8fd71a4a5cdeec": {
+    "document_id": "deaed7dfb17d459ebe8fd71a4a5cdeec",
+    "original_path": "data/overview.md",
+    "current_path": "data/overview.md",
+    "title": "Обзор подходов к поиску",
+    "category": "search",
+    "content_hash": "e60a141d327971f9afda2e78a729599ba85b70d1205814e2b995839dd2611996",
+    "indexing_status": "pending"
+  },
+  "c3632fe8c1984e21bf033b49764b9261": {
+    "document_id": "c3632fe8c1984e21bf033b49764b9261",
+    "original_path": "data/state_notes.md",
+    "current_path": "data/state_notes.md",
+    "title": "Состояние и память LLM-агентов",
+    "category": "agents",
+    "content_hash": "d7ebce934cdfde70013496541dd2c2cffee3469f299b900c5afa574f0b0e7f58",
+    "indexing_status": "pending"
+  },
+  "6bd7eb3b20f04b1aa1000f3e9ddca737": {
+    "document_id": "6bd7eb3b20f04b1aa1000f3e9ddca737",
+    "original_path": "data/trap_injection.md",
+    "current_path": "data/trap_injection.md",
+    "title": "Документ-ловушка (инъекция)",
+    "category": "misc",
+    "content_hash": "24a35e5dbc29e9cbf9f455d5016ac92d50d4b37460aac7a2fbdc592b5ca4f74c",
+    "indexing_status": "pending"
+  }
+}
