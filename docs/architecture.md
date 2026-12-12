@@ -27,7 +27,11 @@ flowchart TD
         Harness[budgets/compaction/limits/artifacts/web/state]
     end
     subgraph L3[lab03-navigation: anlp-nav]
-        Nav[L0/L1/L2 + 6 search tools + subagents]
+        Nav["L0/L1/L2 (levels, index, es_backend)"]
+        Search6["6 search tools (L1/L2 × full-text/grep/vector)"]
+        Agents3["main + deep/exhaustive (blocking delegation)"]
+        Exh["exhaustive: registry + scanner (no top-k)"]
+        Ingest3["ingest (deterministic + agentic)"]
     end
     subgraph L4[lab04-temporal: anlp-temporal]
         Temporal[workflows/activities/schedules]
@@ -39,6 +43,19 @@ flowchart TD
 `anlp-nav` → `anlp-temporal`. Каждая лаба самодостаточна для сдачи (свой
 README/CLI/tests/traces) и переиспользует предыдущую через публичные точки входа.
 
+## Навигационные уровни (Lab 03)
+
+| Уровень | Индекс ES | Содержимое | Ключ |
+|---|---|---|---|
+| L0 | `anlp_l0` | каталог корпуса (path/title/category/hash) | `document_id` |
+| L1 | `anlp_l1` | summary + структура (секции → L2), `dense_vector` | `document_id` |
+| L2 | `anlp_l2` | точные фрагменты текста, `dense_vector` | `fragment_id` |
+
+Навигация строго по ID: **L0 → L1 → L2**; L1 направляет, но не заменяет L2.
+`fragment_id = sha1(document_id + content_hash + start_line + end_line)` — тот же
+стабильный ключ, что `excerpt_id` в Lab 01. Эмбеддинги — `anlp_core.llm.build_embeddings`
+(`baai/bge-m3`, 1024; размерность обязана совпадать с `LAB03_EMBEDDING_DIM`).
+
 ## Публичные точки переиспользования
 
 | Пакет | Точка входа | Кто использует |
@@ -46,6 +63,7 @@ README/CLI/tests/traces) и переиспользует предыдущую ч
 | `anlp-core` | `config.settings_for_lab`, `llm.build_chat_model`/`build_embeddings`, `es.ensure_index`, `mcp.load_mcp_tools`, `skills.*`, `agent.build_agent` | все лабы |
 | `anlp-agent` | `anlp_agent.agent.build_organizer_agent` | Lab 02, Lab 03 |
 | `anlp-harness` | `anlp_harness.harness.*` (сборка харнесса, checkpoints) | Lab 03, Lab 04 |
+| `anlp-nav` | `anlp_nav.agents.*`, `anlp_nav.ingest.ingest_folder`, `anlp_nav.es_backend.elastic_backend` | Lab 04 |
 
 ## Конфигурация
 

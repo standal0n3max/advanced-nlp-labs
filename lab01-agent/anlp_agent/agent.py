@@ -37,12 +37,15 @@ async def build_organizer_agent(
     skills_dirs: Sequence[Path] | None = None,
     workspace_root: Path | None = None,
     include_mcp: bool = True,
+    system_prompt: str | None = None,
 ) -> Any:
     """Собрать ReAct-агента-организатора Lab 01.
 
     - `extra_tools` / `extra_middleware` — вклад лабы-потребителя (Lab 02/03).
     - `skills_dirs` — каталоги навыков; по умолчанию навыки этой лабы.
     - `workspace_root` — корень рабочего пространства (для Lab 02 со своим корпусом).
+    - `system_prompt` — своя системная инструкция лабы-потребителя (Lab 03); по
+      умолчанию собирается промпт организатора Lab 01.
     """
     cfg = settings if settings is not None else get_settings()
     dirs = list(skills_dirs) if skills_dirs is not None else [cfg.skills_dir]
@@ -54,8 +57,10 @@ async def build_organizer_agent(
         tools.extend(extra_tools)
 
     return await build_agent(
-        system_prompt=build_system_prompt(
-            cfg, skills_metadata=skills_metadata(dirs, cfg)
+        system_prompt=(
+            system_prompt
+            if system_prompt is not None
+            else build_system_prompt(cfg, skills_metadata=skills_metadata(dirs, cfg))
         ),
         tools=tools,
         settings=cfg,

@@ -1,0 +1,226 @@
+"""M3: 6 комбинаций поиска и навигация L0 → L1 → L2 (на MemoryBackend)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, cast
+
+from langchain_core.tools import BaseTool
+
+from anlp_nav.config import CORPUS_ID, NavSettings, nav_settings
+from anlp_core.config import Settings
+from anlp_nav.levels import build_corpus_levels
+from anlp_nav.search_tools import (
+    EXHAUSTIVE_TOOL_NAMES,
+    MemoryBackend,
+    build_exhaustive_tools,
+    build_search_tools,
+)
+
+from . import seed_corpus
+
+
+def _embed(texts: list[str]) -> list[list[float]]:
+    """Простая детерминированная псевдо-эмбеддинг-функция (без сети)."""
+    vectors: list[list[float]] = []
+    for text in texts:
+        lowered = text.lower()
+        vectors.append(
+            [
+                float(lowered.count("поиск")),
+                float(lowered.count("индекс")),
+                float(lowered.count("агент")),
+                float(len(lowered) % 7),
+            ]
+        )
+    return vectors
+
+
+def _setup(tmp_path: Path) -> tuple[MemoryBackend, NavSettings]:
+    """Построить корпус, MemoryBackend и настройки для теста."""
+    data_dir = tmp_path / "data"
+    seed_corpus.seed(data_dir)
+    levels = build_corpus_levels(data_dir, CORPUS_ID)
+    settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
+    return MemoryBackend(levels, embed_fn=_embed), settings
+
+
+def _tool(tools: list[BaseTool], name: str) -> BaseTool:
+    """Найти инструмент по имени."""
+    for item in tools:
+        if item.name == name:
+            return item
+    raise AssertionError(f"Инструмент не найден: {name}")
+
+
+def _call(tool: BaseTool, **kwargs: Any) -> dict[str, Any]:
+    """Вызвать инструмент и распарсить JSON-ответ."""
+    return cast(dict[str, Any], json.loads(tool.invoke(kwargs)))
+
+
+def test_all_six_combinations_are_present(tmp_path: Path) -> None:
+    """Есть все 6 комбинаций: full-text/grep/vector × l1/l2, плюс навигация."""
+    backend, settings = _setup(tmp_path)
+    tools = build_search_tools(backend, settings)
+    names = {tool.name for tool in tools}
+    assert {
+        "full_text_search",
+        "grep_search",
+        "vector_search",
+        "l0_list",
+        "l1_structure",
+        "l2_read",
+        "l2_list_sections",
+    } <= names
+    # 6 комбинаций достижимы через level-параметр.
+    for mode in ("full_text_search", "grep_search", "vector_search"):
+        for level in ("l1", "l2"):
+            if mode == "grep_search":
+                result = _call(_tool(tools, mode), level=level, substring="индекс")
+            else:
+                result = _call(_tool(tools, mode), level=level, query="поиск")
+            assert result["ok"] is True, (mode, level, result)
+
+
+def test_full_text_l1_and_l2(tmp_path: Path) -> None:
+    """Full-text находит документы на L1 и фрагменты на L2."""
+    backend, settings = _setup(tmp_path)
+    tools = build_search_tools(backend, settings)
+    l1 = _call(_tool(tools, "full_text_search"), level="l1", query="гибрид")
+    assert l1["ok"] is True and l1["total"] >= 1
+    l2 = _call(_tool(tools, "full_text_search"), level="l2", query="гибрид")
+    assert l2["ok"] is True and l2["total"] >= 1
+    assert all(hit["level"] == "l2" for hit in l2["hits"])
+
+
+def test_grep_is_literal_not_ranked(tmp_path: Path) -> None:
+    """grep — литеральная подстрока с точным совпадением, не ранжированная выдача."""
+    backend, settings = _setup(tmp_path)
+    tools = build_search_tools(backend, settings)
+    hit = _call(_tool(tools, "grep_search"), level="l2", substring="FACT-CONTROL")
+    assert hit["ok"] is True and hit["total"] >= 1
+    # Подстрока реально присутствует в сниппете.
+    assert all("fact-control" in item["snippet"].lower() for item in hit["hits"])
+    # Несуществующая подстрока не даёт ложных совпадений.
+    empty = _call(_tool(tools, "grep_search"), level="l2", substring="неттакойподстроки")
+    assert empty["total"] == 0
+
+
+def test_vector_search_requires_embeddings(tmp_path: Path) -> None:
+    """Векторный поиск без эмбеддингов возвращает понятную ошибку."""
+    data_dir = tmp_path / "data"
+    seed_corpus.seed(data_dir)
+    levels = build_corpus_levels(data_dir, CORPUS_ID)
+    settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
+    backend = MemoryBackend(levels, embed_fn=None)
+    tools = build_search_tools(backend, settings)
+    result = _call(_tool(tools, "vector_search"), level="l2", query="поиск")
+    assert result["ok"] is False
+    assert "эмбеддинг" in str(result["error"]).lower()
+
+
+def test_vector_search_works_with_embeddings(tmp_path: Path) -> None:
+    """Векторный поиск возвращает ранжированные по косинусу результаты."""
+    backend, settings = _setup(tmp_path)
+    tools = build_search_tools(backend, settings)
+    result = _call(_tool(tools, "vector_search"), level="l2", query="векторный поиск")
+    assert result["ok"] is True and result["total"] >= 1
+    scores = [hit["score"] for hit in result["hits"]]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_pagination_limits_response_not_total(tmp_path: Path) -> None:
+    """Page size ограничивает один ответ, но total и курсор позволяют вычитать всё."""
+    backend, settings = _setup(tmp_path)
+    tools = build_search_tools(backend, settings)
+    first = _call(_tool(tools, "full_text_search"), level="l2", query="раздел")
+    assert first["ok"] is True
+    assert first["returned"] <= settings.page_size
+    assert first["total"] >= first["returned"]
+    if first["next_cursor"] is not None:
+        second = _call(
+            _tool(tools, "full_text_search"), level="l2", query="раздел",
+            cursor=first["next_cursor"],
+        )
+        assert second["returned"] >= 1
+
+
+def test_complete_mode_returns_full_set(tmp_path: Path) -> None:
+    """complete=True отключает top-k и возвращает весь набор."""
+    backend, settings = _setup(tmp_path)
+    tools = build_search_tools(backend, settings)
+    paged = _call(_tool(tools, "grep_search"), level="l2", substring="темы")
+    full = _call(_tool(tools, "grep_search"), level="l2", substring="темы", complete=True)
+    assert full["complete"] is True
+    assert full["total"] == paged["total"]
+    assert full["returned"] == full["total"]
+
+
+def test_vector_complete_is_rejected(tmp_path: Path) -> None:
+    """Векторный поиск в режиме complete=True запрещён (полный перебор без top-k)."""
+    backend, settings = _setup(tmp_path)
+    tools = build_search_tools(backend, settings)
+    result = _call(_tool(tools, "vector_search"), level="l2", query="поиск", complete=True)
+    assert result["ok"] is False
+
+
+def test_scope_filters_by_folder(tmp_path: Path) -> None:
+    """scope ограничивает поиск папкой (scope='storage')."""
+    backend, settings = _setup(tmp_path)
+    tools = build_search_tools(backend, settings)
+    scoped = _call(_tool(tools, "grep_search"), level="l2", substring="FACT-CONTROL", scope="storage")
+    assert scoped["ok"] is True
+    assert all(hit["path"].startswith("storage/") for hit in scoped["hits"])
+
+
+def test_l0_list_pagination(tmp_path: Path) -> None:
+    """L0-листинг пагинируется и покрывает весь корпус."""
+    backend, settings = _setup(tmp_path)
+    tools = build_search_tools(backend, settings)
+    first = _call(_tool(tools, "l0_list"))
+    assert first["ok"] is True
+    assert first["returned"] <= settings.page_size
+    assert first["total"] >= 40
+    full = _call(_tool(tools, "l0_list"), complete=True)
+    assert full["returned"] == full["total"] >= 40
+
+
+def test_navigation_l1_structure_and_l2_read(tmp_path: Path) -> None:
+    """Навигация L1 → L2: структура документа и чтение фрагмента с соседями."""
+    backend, settings = _setup(tmp_path)
+    tools = build_search_tools(backend, settings)
+    documents = _call(_tool(tools, "l0_list"), complete=True)["documents"]
+    document_id = documents[0]["document_id"]
+    structure = _call(_tool(tools, "l1_structure"), document_id=document_id)
+    assert structure["ok"] is True
+    assert structure["structure"]
+    sections = _call(_tool(tools, "l2_list_sections"), document_id=document_id)
+    assert sections["ok"] is True
+    with_fragments = [s for s in sections["sections"] if s["fragment_ids"]]
+    assert with_fragments
+    fragment_id = with_fragments[0]["fragment_ids"][0]
+    read = _call(_tool(tools, "l2_read"), fragment_id=fragment_id)
+    assert read["ok"] is True
+    assert read["fragment"]["fragment_id"] == fragment_id
+    assert read["neighbors"]
+
+
+def test_exhaustive_tools_exclude_vector(tmp_path: Path) -> None:
+    """Набор exhaustive не содержит векторного поиска (без top-k)."""
+    backend, settings = _setup(tmp_path)
+    names = {tool.name for tool in build_exhaustive_tools(backend, settings)}
+    assert names == set(EXHAUSTIVE_TOOL_NAMES)
+    assert "vector_search" not in names
+
+
+def test_exhaustive_full_text_and_grep_are_untruncated(tmp_path: Path) -> None:
+    """В exhaustive-наборе full-text/grep доступны в режиме complete (без top-k)."""
+    backend, settings = _setup(tmp_path)
+    tools = build_exhaustive_tools(backend, settings)
+    full = _call(_tool(tools, "full_text_search"), level="l2", query="раздел", complete=True)
+    assert full["ok"] is True and full["complete"] is True
+    assert full["returned"] == full["total"]
+    grep = _call(_tool(tools, "grep_search"), level="l2", substring="раздел", complete=True)
+    assert grep["ok"] is True and grep["complete"] is True
+    assert grep["returned"] == grep["total"]
