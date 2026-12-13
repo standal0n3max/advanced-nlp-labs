@@ -262,12 +262,16 @@ OpenRouter (`baai/bge-m3`, dim 1024).
 
 ### 7.1 Data
 
-The corpus is generated deterministically by [`seed_lab04_corpus.py`](seed_lab04_corpus.py): **12 documents**
-in 4 topics ([`agents`](workspace/data/agents), [`reliability`](workspace/data/reliability), [`search`](workspace/data/search), [`storage`](workspace/data/storage)) + Lab 01-compatible
-[`workspace/manifest.json`](workspace/manifest.json) and [`workspace/catalog.json`](workspace/catalog.json), compatible with Lab 03's
+The base corpus is generated deterministically by [`seed_lab04_corpus.py`](seed_lab04_corpus.py): **12 documents**
+in 4 topics ([`agents`](workspace/data/agents), [`reliability`](workspace/data/reliability), [`search`](workspace/data/search), [`storage`](workspace/data/storage)), compatible with Lab 03's
 `seed_corpus.py` (`build_corpus_levels`), so `document_id`/`fragment_id` are deterministic.
-[`workspace/input/`](workspace/input) starts with 2 files for auto-ingest and a new-topic file; the final
-corpus is **16 documents / 119 fragments**.
+[`workspace/input/`](workspace/input) starts with 2 files for auto-ingest and new-topic files for the
+growth periods. The final corpus is **16 documents / 122 fragments**: the 12 base documents plus
+`agent-delegation.md` and `inverted-index.md` (first batch), `tracing.md` (new `observability` theme,
+second batch) and `caching.md` (third batch). [`workspace/manifest.json`](workspace/manifest.json) and
+[`workspace/catalog.json`](workspace/catalog.json) are regenerated over that final corpus, so
+`document_id`/`fragment_id` match Elasticsearch; the `_reports/` folder is excluded from the analysis
+input (the additive `exclude_dirs`).
 
 ### 7.2 Auto-ingest (Task 1)
 
@@ -278,8 +282,8 @@ detect-watch → start_ingest → IngestWorkflow → ingest_activity → run_ing
 | Batch | Files | Result | Traces |
 |---|---|---|---|
 | `9b859389e0a83fd8` | 14 (base corpus + 2) | `{documents:14, fragments:109}` | `ingest-9b859389e0a83fd8-….jsonl` |
-| `b9181175cf4fa5ff` | 1 (`tracing.md`) | `{documents:15, fragments:114}` | `ingest-b9181175cf4fa5ff-….jsonl` |
-| `810a2cfd36e1752e` | 1 (`caching.md`) | `{documents:16, fragments:119}` | `ingest-810a2cfd36e1752e-….jsonl` |
+| `b9181175cf4fa5ff` | 1 (`tracing.md`) | `{documents:15, fragments:117}` | `ingest-b9181175cf4fa5ff-….jsonl` |
+| `810a2cfd36e1752e` | 1 (`caching.md`) | `{documents:16, fragments:122}` | `ingest-810a2cfd36e1752e-….jsonl` |
 
 The `detect-watch` detector **itself** starts `IngestWorkflow` for a stable batch
 (`action: "ingest"`) — no manual command is needed. All three Workflows are `COMPLETED` with
@@ -289,18 +293,22 @@ The `detect-watch` detector **itself** starts `IngestWorkflow` for a stable batc
 
 | Period | Result | File |
 |---|---|---|
-| `2026-12-13T00:55` | 15/15, `completed` | [`_reports/topics_2026-12-13T00:55.md`](workspace/data/_reports/topics_2026-12-13T00:55.md) |
-| `2026-12-13T00:56` | 15/15, `completed` | [`_reports/topics_2026-12-13T00:56.md`](workspace/data/_reports/topics_2026-12-13T00:56.md) |
-| `2026-12-13T00:58` | 15/15, `completed` | [`_reports/topics_2026-12-13T00:58.md`](workspace/data/_reports/topics_2026-12-13T00:58.md) |
-| `2026-12-13T01:00` | 15/15, `completed` | [`_reports/topics_2026-12-13T01:00.md`](workspace/data/_reports/topics_2026-12-13T01:00.md) |
-| `2026-12-13T01:04` | **16/16**, `completed` | [`_reports/topics_2026-12-13T01:04.md`](workspace/data/_reports/topics_2026-12-13T01:04.md) |
+| `2026-12-13T08:21` | 15/15, `completed` | [`_reports/topics_2026-12-13T08:21.md`](workspace/data/_reports/topics_2026-12-13T08:21.md) |
+| `2026-12-13T08:26` | 15/15, `completed` (Worker restart) | [`_reports/topics_2026-12-13T08:26.md`](workspace/data/_reports/topics_2026-12-13T08:26.md) |
+| `2026-12-13T08:35` | **16/16**, `completed` | [`_reports/topics_2026-12-13T08:35.md`](workspace/data/_reports/topics_2026-12-13T08:35.md) |
+| `2026-12-13T08:38` | **16/16**, `completed` (fail-once retry) | [`_reports/topics_2026-12-13T08:38.md`](workspace/data/_reports/topics_2026-12-13T08:38.md) |
 
 Each run produces **exactly one** report (a markdown file + a record in `anlp_l0_reports` +
 a record in [`_reports/index.json`](workspace/data/_reports/index.json)); reports open "from L0" via
 `uv run anlp-temporal reports-open <report_id>`. A Worker restart in the middle of one run
-(`2026-12-13T00:58`) was recovered from the saved harness task (`thread_id=f"report:<period>"`,
-`AsyncSqliteSaver`) and published the report **once**; the `LAB04_FAIL_ANALYZE_ONCE` hook
-gives one failed attempt and a retry, still without a duplicate.
+(`2026-12-13T08:26`) was recovered from the saved harness task (`thread_id=f"report:<period>"`,
+`AsyncSqliteSaver`) and published the report **once** — two traces of the same period
+(`report-2026-12-13T08:26-ee10f4c6….jsonl`, 19 tool calls, the killed Worker;
+`report-2026-12-13T08:26-282e9578….jsonl`, 44 tool calls, the resuming Worker) record the
+interruption and the continuation. The `LAB04_FAIL_ANALYZE_ONCE` hook (`2026-12-13T08:38`)
+gives one failed `analyze_activity` attempt and a retry, still without a duplicate: the durable
+key `analyze-fail:<period>` fires once, `report:<period>` is set only after the successful
+publication, and `_reports/index.json` holds a single `08:38` record.
 
 ---
 
@@ -327,3 +335,35 @@ advanced-nlp-labs/
     ├── lab04_tests/           # deterministic tests (no LLM/network)
     └── traces/*.jsonl
 ```
+
+## 9. Limitations
+
+- Labs 01–03 are not changed beyond the additive `exclude_dirs` in
+  `iter_corpus_files`/`build_corpus_levels`/`ingest_folder`/`run_ingestion`.
+- `anlp_l0_reports` is created via `bootstrap_es` (idempotently); for a clean run the index
+  is deleted (`curl -X DELETE`), since `ensure_index` does not touch an existing one.
+- The files `_reports/draft_<period>.md` are analysis drafts (large text outside Temporal
+  history); after publication they match `topics_<period>.md` and serve as an artifact.
+- dev-server in-memory: history is lost on stop — to demonstrate the Worker restart the
+  server was not stopped; the Schedule is recreated after a clean start.
+- Repeated real runs spawn `*-N.md` copies in the corpus and append records of the catalog —
+  before the final state, clean `workspace/data`, `catalog.json`, `runtime/`,
+  `traces/` and delete the Lab 04 documents from ES by `document_id`.
+
+---
+
+## 10. Before submission
+
+- [x] Runs from the README from scratch (`uv sync` → `docker compose` → `seed_lab04_corpus.py`
+      → Temporal dev-server → Worker → CLI).
+- [x] Real Temporal Service and Worker; all I/O and LLM calls happen only in Activities
+      (the Workflow stays deterministic).
+- [x] Auto-ingest (Task 1): new files are detected and ingested without a manual command.
+- [x] Schedule (Task 2): ≥2 runs produce separate reports on L0 (`anlp_l0_reports`).
+- [x] Report artifacts are excluded from the analysis input (no self-feeding loop).
+- [x] Idempotent publication via `report_id`/the durable key (no duplicate reports).
+- [x] Retries, overlap, and Worker restart handled without losses or duplicates.
+- [x] Failure/limit → `partial` report without a duplicate.
+- [x] Scenario traces (8) and deterministic tests (112) green.
+- [x] `mypy --strict` and `pyright --strict` with no errors; no secrets in traces.
+- [x] Lab output (`_reports/*`, `index.json`) is documented and reproducible.
