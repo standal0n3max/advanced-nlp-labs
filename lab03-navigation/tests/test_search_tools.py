@@ -28,9 +28,9 @@ def _embed(texts: list[str]) -> list[list[float]]:
         lowered = text.lower()
         vectors.append(
             [
-                float(lowered.count("поиск")),
-                float(lowered.count("индекс")),
-                float(lowered.count("агент")),
+                float(lowered.count("search")),
+                float(lowered.count("index")),
+                float(lowered.count("agent")),
                 float(len(lowered) % 7),
             ]
         )
@@ -77,9 +77,9 @@ def test_all_six_combinations_are_present(tmp_path: Path) -> None:
     for mode in ("full_text_search", "grep_search", "vector_search"):
         for level in ("l1", "l2"):
             if mode == "grep_search":
-                result = _call(_tool(tools, mode), level=level, substring="индекс")
+                result = _call(_tool(tools, mode), level=level, substring="index")
             else:
-                result = _call(_tool(tools, mode), level=level, query="поиск")
+                result = _call(_tool(tools, mode), level=level, query="search")
             assert result["ok"] is True, (mode, level, result)
 
 
@@ -87,9 +87,9 @@ def test_full_text_l1_and_l2(tmp_path: Path) -> None:
     """Full-text finds documents on L1 and fragments on L2."""
     backend, settings = _setup(tmp_path)
     tools = build_search_tools(backend, settings)
-    l1 = _call(_tool(tools, "full_text_search"), level="l1", query="гибрид")
+    l1 = _call(_tool(tools, "full_text_search"), level="l1", query="hybrid")
     assert l1["ok"] is True and l1["total"] >= 1
-    l2 = _call(_tool(tools, "full_text_search"), level="l2", query="гибрид")
+    l2 = _call(_tool(tools, "full_text_search"), level="l2", query="hybrid")
     assert l2["ok"] is True and l2["total"] >= 1
     assert all(hit["level"] == "l2" for hit in l2["hits"])
 
@@ -103,7 +103,7 @@ def test_grep_is_literal_not_ranked(tmp_path: Path) -> None:
     # The substring really is present in the snippet.
     assert all("fact-control" in item["snippet"].lower() for item in hit["hits"])
     # A nonexistent substring yields no false matches.
-    empty = _call(_tool(tools, "grep_search"), level="l2", substring="неттакойподстроки")
+    empty = _call(_tool(tools, "grep_search"), level="l2", substring="nosuchsubstring")
     assert empty["total"] == 0
 
 
@@ -115,7 +115,7 @@ def test_vector_search_requires_embeddings(tmp_path: Path) -> None:
     settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
     backend = MemoryBackend(levels, embed_fn=None)
     tools = build_search_tools(backend, settings)
-    result = _call(_tool(tools, "vector_search"), level="l2", query="поиск")
+    result = _call(_tool(tools, "vector_search"), level="l2", query="search")
     assert result["ok"] is False
     assert "embedding" in str(result["error"]).lower()
 
@@ -124,7 +124,7 @@ def test_vector_search_works_with_embeddings(tmp_path: Path) -> None:
     """Vector search returns results ranked by cosine similarity."""
     backend, settings = _setup(tmp_path)
     tools = build_search_tools(backend, settings)
-    result = _call(_tool(tools, "vector_search"), level="l2", query="векторный поиск")
+    result = _call(_tool(tools, "vector_search"), level="l2", query="vector search")
     assert result["ok"] is True and result["total"] >= 1
     scores = [hit["score"] for hit in result["hits"]]
     assert scores == sorted(scores, reverse=True)
@@ -134,13 +134,13 @@ def test_pagination_limits_response_not_total(tmp_path: Path) -> None:
     """Page size bounds one response, but total and the cursor let you read everything."""
     backend, settings = _setup(tmp_path)
     tools = build_search_tools(backend, settings)
-    first = _call(_tool(tools, "full_text_search"), level="l2", query="раздел")
+    first = _call(_tool(tools, "full_text_search"), level="l2", query="section")
     assert first["ok"] is True
     assert first["returned"] <= settings.page_size
     assert first["total"] >= first["returned"]
     if first["next_cursor"] is not None:
         second = _call(
-            _tool(tools, "full_text_search"), level="l2", query="раздел",
+            _tool(tools, "full_text_search"), level="l2", query="section",
             cursor=first["next_cursor"],
         )
         assert second["returned"] >= 1
@@ -150,8 +150,8 @@ def test_complete_mode_returns_full_set(tmp_path: Path) -> None:
     """complete=True disables top-k and returns the whole set."""
     backend, settings = _setup(tmp_path)
     tools = build_search_tools(backend, settings)
-    paged = _call(_tool(tools, "grep_search"), level="l2", substring="темы")
-    full = _call(_tool(tools, "grep_search"), level="l2", substring="темы", complete=True)
+    paged = _call(_tool(tools, "grep_search"), level="l2", substring="topic")
+    full = _call(_tool(tools, "grep_search"), level="l2", substring="topic", complete=True)
     assert full["complete"] is True
     assert full["total"] == paged["total"]
     assert full["returned"] == full["total"]
@@ -161,7 +161,7 @@ def test_vector_complete_is_rejected(tmp_path: Path) -> None:
     """Vector search in complete=True mode is forbidden (a full scan without top-k)."""
     backend, settings = _setup(tmp_path)
     tools = build_search_tools(backend, settings)
-    result = _call(_tool(tools, "vector_search"), level="l2", query="поиск", complete=True)
+    result = _call(_tool(tools, "vector_search"), level="l2", query="search", complete=True)
     assert result["ok"] is False
 
 
@@ -218,9 +218,9 @@ def test_exhaustive_full_text_and_grep_are_untruncated(tmp_path: Path) -> None:
     """In the exhaustive set, full-text/grep are available in complete mode (no top-k)."""
     backend, settings = _setup(tmp_path)
     tools = build_exhaustive_tools(backend, settings)
-    full = _call(_tool(tools, "full_text_search"), level="l2", query="раздел", complete=True)
+    full = _call(_tool(tools, "full_text_search"), level="l2", query="section", complete=True)
     assert full["ok"] is True and full["complete"] is True
     assert full["returned"] == full["total"]
-    grep = _call(_tool(tools, "grep_search"), level="l2", substring="раздел", complete=True)
+    grep = _call(_tool(tools, "grep_search"), level="l2", substring="section", complete=True)
     assert grep["ok"] is True and grep["complete"] is True
     assert grep["returned"] == grep["total"]

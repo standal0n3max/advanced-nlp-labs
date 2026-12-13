@@ -104,10 +104,10 @@ def _setup(tmp_path: Path) -> tuple[ElasticBackend, NavSettings, FakeSearchClien
 def test_full_text_query_targets_level_field(tmp_path: Path) -> None:
     """Full-text builds a `match` on the level field (summary for L1, text for L2)."""
     backend, _settings, fake = _setup(tmp_path)
-    backend.full_text("l1", "поиск", scope=None, page=1, page_size=5, complete=False, cursor=None)
+    backend.full_text("l1", "search", scope=None, page=1, page_size=5, complete=False, cursor=None)
     assert "match" in fake.last_body["query"]
     assert "summary" in fake.last_body["query"]["match"]
-    backend.full_text("l2", "поиск", scope=None, page=1, page_size=5, complete=False, cursor=None)
+    backend.full_text("l2", "search", scope=None, page=1, page_size=5, complete=False, cursor=None)
     assert "text" in fake.last_body["query"]["match"]
 
 
@@ -124,7 +124,7 @@ def test_grep_confirms_substring(tmp_path: Path) -> None:
 def test_scope_builds_bool_filter(tmp_path: Path) -> None:
     """scope wraps the query in a bool with a prefix filter on path."""
     backend, _settings, fake = _setup(tmp_path)
-    backend.full_text("l2", "поиск", scope="storage", page=1, page_size=5, complete=False, cursor=None)
+    backend.full_text("l2", "search", scope="storage", page=1, page_size=5, complete=False, cursor=None)
     query = fake.last_body["query"]
     assert "bool" in query
     assert query["bool"]["filter"][0]["prefix"]["path"].startswith("storage")

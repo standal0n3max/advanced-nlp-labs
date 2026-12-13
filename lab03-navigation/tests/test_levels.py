@@ -25,19 +25,19 @@ def _write(root: Path, relative_path: str, text: str) -> Path:
     return target
 
 
-DOC = """# Заголовок документа
+DOC = """# Document title
 
-Вводный абзац без заголовка.
+Introductory paragraph without a heading.
 
-## Первый раздел
+## First section
 
-Абзац первый раздела.
+First paragraph of the section.
 
-Абзац второй раздела.
+Second paragraph of the section.
 
-## Второй раздел
+## Second section
 
-Ещё один абзац.
+One more paragraph.
 """
 
 
@@ -60,7 +60,7 @@ def test_build_levels_from_single_document(tmp_path: Path) -> None:
     assert isinstance(levels.l1, DocSummary)
     assert all(isinstance(fragment, Fragment) for fragment in levels.l2)
 
-    assert levels.l0.title == "Заголовок документа"
+    assert levels.l0.title == "Document title"
     assert levels.l0.category == "topic"
     assert levels.l0.l1_pointer == levels.l0.document_id
     assert levels.l0.path == "topic/doc.md"
@@ -68,9 +68,9 @@ def test_build_levels_from_single_document(tmp_path: Path) -> None:
     # Sections: 3 headings (the document starts with a heading — no preamble).
     assert len(levels.l1.structure) == 3
     assert [section.title for section in levels.l1.structure] == [
-        "Заголовок документа",
-        "Первый раздел",
-        "Второй раздел",
+        "Document title",
+        "First section",
+        "Second section",
     ]
 
     # 4 paragraphs -> 4 fragments at positions 1..4.
@@ -102,8 +102,8 @@ def test_rebuild_is_stable(tmp_path: Path) -> None:
 
 def test_long_paragraph_is_split(tmp_path: Path) -> None:
     """A long paragraph is split into fragments no longer than the limit."""
-    body = "\n".join(f"строка {index}" for index in range(1, 101))
-    file_path = _write(tmp_path, "long.md", f"# Док\n\n{body}\n")
+    body = "\n".join(f"line {index}" for index in range(1, 101))
+    file_path = _write(tmp_path, "long.md", f"# Doc\n\n{body}\n")
     levels = build_document_levels(file_path, tmp_path, CORPUS_ID, max_fragment_lines=40)
     assert len(levels.l2) == 3
     assert all(fragment.end_line - fragment.start_line + 1 <= 40 for fragment in levels.l2)
@@ -113,10 +113,10 @@ def test_long_paragraph_is_split(tmp_path: Path) -> None:
 
 def test_document_without_headings(tmp_path: Path) -> None:
     """A document without headings yields a single section for the whole text."""
-    file_path = _write(tmp_path, "plain.md", "Просто текст.\n\nВторой абзац.\n")
+    file_path = _write(tmp_path, "plain.md", "Just text.\n\nSecond paragraph.\n")
     levels = build_document_levels(file_path, tmp_path, CORPUS_ID)
     assert len(levels.l1.structure) == 1
-    assert levels.l1.structure[0].title == "(без заголовка)"
+    assert levels.l1.structure[0].title == "(no title)"
     assert len(levels.l2) == 2
 
 
@@ -127,7 +127,7 @@ def test_exclude_dirs_filters_corpus(tmp_path: Path) -> None:
     files never reach L0/L1/L2 — Lab 04 keeps reports outside the analysis inputs.
     """
     _write(tmp_path, "topic/doc.md", DOC)
-    _write(tmp_path, "_reports/topics_2026.md", "# Отчёт\n\nТема.\n")
+    _write(tmp_path, "_reports/topics_2026.md", "# Report\n\nTopic.\n")
 
     with_reports = build_corpus_levels(tmp_path, CORPUS_ID)
     assert {doc.path for doc in with_reports.l0} == {"topic/doc.md", "_reports/topics_2026.md"}
@@ -154,7 +154,7 @@ def test_empty_document(tmp_path: Path) -> None:
     levels = build_document_levels(file_path, tmp_path, CORPUS_ID)
     assert levels.l2 == []
     assert levels.l0.title == "empty"
-    assert "0 фрагментов" in levels.l1.summary
+    assert "0 L2 fragments" in levels.l1.summary
 
 
 def test_validate_levels_accepts_corpus(corpus_dir: Path) -> None:

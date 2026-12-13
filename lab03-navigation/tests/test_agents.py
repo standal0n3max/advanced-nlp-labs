@@ -113,26 +113,26 @@ async def test_delegate_deep_uses_separate_context(tmp_path: Path) -> None:
     model = DispatchModel(
         routes={
             MAIN_MARKER: [
-                tool_call("delegate_deep", {"task": "исследуй кворум репликации"}, "d1"),
-                AIMessage(content="Итог: кворум требует большинства."),
+                tool_call("delegate_deep", {"task": "research the replication quorum"}, "d1"),
+                AIMessage(content="Result: the quorum requires a majority."),
             ],
             DEEP_MARKER: [
                 tool_call("grep_search", {"level": "l2", "substring": "FACT-CONTROL"}, "g1"),
-                AIMessage(content="Кворум требует строгого большинства. fragment_id: abc"),
+                AIMessage(content="The quorum requires a strict majority. fragment_id: abc"),
             ],
         }
     )
     stack = _stack(tmp_path, model)
     main = await build_main_agent(stack)
-    result = await main.run_turn("сложный вопрос про кворум", thread_id="main-thread")
+    result = await main.run_turn("a complex question about the quorum", thread_id="main-thread")
 
     deep_context = _deep_context(model)
     # The task text reached the delegate; the main user context did NOT leak inside.
-    assert "исследуй кворум репликации" in deep_context
-    assert "сложный вопрос про кворум" not in deep_context
+    assert "research the replication quorum" in deep_context
+    assert "a complex question about the quorum" not in deep_context
     # The main agent's final message builds on the subagent's output.
     last = result["messages"][-1]
-    assert "кворум" in str(last.content).lower()
+    assert "quorum" in str(last.content).lower()
     # The subagent's spend is charged to the parent budget (one shared ledger).
     assert stack.ledger is not None
     assert stack.ledger.spent("steps") > 0
@@ -144,18 +144,18 @@ async def test_delegate_deep_returns_structured_payload(tmp_path: Path) -> None:
     model = DispatchModel(
         routes={
             MAIN_MARKER: [
-                tool_call("delegate_deep", {"task": "исследуй кворум"}, "d1"),
-                AIMessage(content="готово"),
+                tool_call("delegate_deep", {"task": "research the quorum"}, "d1"),
+                AIMessage(content="done"),
             ],
             DEEP_MARKER: [
                 tool_call("l2_read", {"fragment_id": "probe", "radius": 0}, "g1"),
-                AIMessage(content='Вывод со ссылкой {"fragment_id": "frag-1"}'),
+                AIMessage(content='Conclusion with a reference {"fragment_id": "frag-1"}'),
             ],
         }
     )
     stack = _stack(tmp_path, model)
     main = await build_main_agent(stack)
-    result = await main.run_turn("вопрос", thread_id="t-payload")
+    result = await main.run_turn("question", thread_id="t-payload")
 
     tool_messages = [m for m in result["messages"] if getattr(m, "type", "") == "tool"]
     payload = json.loads(str(tool_messages[0].content))
@@ -175,10 +175,10 @@ async def test_delegate_exhaustive_covers_scope(tmp_path: Path) -> None:
             MAIN_MARKER: [
                 tool_call(
                     "delegate_exhaustive",
-                    {"task": "перебери все документы про storage", "scope": "storage"},
+                    {"task": "scan all documents about storage", "scope": "storage"},
                     "e1",
                 ),
-                AIMessage(content="Готово: обойден storage."),
+                AIMessage(content="Done: storage covered."),
             ],
             EXHAUSTIVE_MARKER: [
                 tool_call(
@@ -186,13 +186,13 @@ async def test_delegate_exhaustive_covers_scope(tmp_path: Path) -> None:
                     {"query": "FACT-CONTROL", "scope": "storage"},
                     "s1",
                 ),
-                AIMessage(content="Найдены контрольные факты storage."),
+                AIMessage(content="Storage control facts found."),
             ],
         }
     )
     stack = _stack(tmp_path, model, tracer=tracer)
     main = await build_main_agent(stack)
-    result = await main.run_turn("найди все факты про storage", thread_id="t-exh")
+    result = await main.run_turn("find all facts about storage", thread_id="t-exh")
 
     tool_messages = [m for m in result["messages"] if getattr(m, "type", "") == "tool"]
     payload = json.loads(str(tool_messages[0].content))
@@ -215,23 +215,23 @@ async def test_delegate_exhaustive_records_task_text_in_trace(tmp_path: Path) ->
             MAIN_MARKER: [
                 tool_call(
                     "delegate_exhaustive",
-                    {"task": "перечисли ограничения хранилищ", "scope": "storage"},
+                    {"task": "list the storage limitations", "scope": "storage"},
                     "e1",
                 ),
-                AIMessage(content="ок"),
+                AIMessage(content="ok"),
             ],
             EXHAUSTIVE_MARKER: [
                 tool_call("exhaustive_scan", {"query": "FACT-CONTROL", "scope": "storage"}, "s1"),
-                AIMessage(content="готово"),
+                AIMessage(content="done"),
             ],
         }
     )
     stack = _stack(tmp_path, model, tracer=tracer)
     main = await build_main_agent(stack)
-    await main.run_turn("перечисли ограничения", thread_id="t-task")
+    await main.run_turn("list the limitations", thread_id="t-task")
 
     events = tracer.path.read_text(encoding="utf-8")
-    assert "перечисли ограничения хранилищ" in events
+    assert "list the storage limitations" in events
     assert "delegate_exhaustive" in events
 
 
@@ -242,15 +242,15 @@ async def test_delegate_exhaustive_partial_then_resume(tmp_path: Path) -> None:
             MAIN_MARKER: [
                 tool_call(
                     "delegate_exhaustive",
-                    {"task": "обойди storage", "scope": "storage", "max_fragments": 5},
+                    {"task": "scan storage", "scope": "storage", "max_fragments": 5},
                     "e1",
                 ),
                 tool_call(
                     "delegate_exhaustive",
-                    {"task": "продолжи обход storage", "scope": "storage", "resume": True},
+                    {"task": "continue the storage scan", "scope": "storage", "resume": True},
                     "e2",
                 ),
-                AIMessage(content="готово"),
+                AIMessage(content="done"),
             ],
             EXHAUSTIVE_MARKER: [
                 tool_call(
@@ -258,19 +258,19 @@ async def test_delegate_exhaustive_partial_then_resume(tmp_path: Path) -> None:
                     {"query": "FACT-CONTROL", "scope": "storage", "max_fragments": 5},
                     "s1",
                 ),
-                AIMessage(content="частично"),
+                AIMessage(content="partial"),
                 tool_call(
                     "exhaustive_scan",
                     {"query": "FACT-CONTROL", "scope": "storage", "resume": True},
                     "s2",
                 ),
-                AIMessage(content="полностью"),
+                AIMessage(content="complete"),
             ],
         }
     )
     stack = _stack(tmp_path, model)
     main = await build_main_agent(stack)
-    result = await main.run_turn("найди все факты про storage", thread_id="t-resume")
+    result = await main.run_turn("find all facts about storage", thread_id="t-resume")
 
     tool_messages = [m for m in result["messages"] if getattr(m, "type", "") == "tool"]
     first = json.loads(str(tool_messages[0].content))

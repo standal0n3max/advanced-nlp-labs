@@ -85,4 +85,4 @@ def test_cross_document_links(tmp_path: Path) -> None:
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     text = (data_dir / "storage" / "01-replication.md").read_text(encoding="utf-8")
-    assert "пересекается с документом" in text
+    assert "intersects with the document" in text

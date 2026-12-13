@@ -27,8 +27,8 @@ def test_parser_has_all_commands() -> None:
 def test_parser_accepts_ask_and_limits() -> None:
     """`ask` takes text; `limits` takes numeric limits."""
     parser = build_parser()
-    ask = parser.parse_args(["ask", "что такое кворум?"])
-    assert ask.cmd == "ask" and ask.text == "что такое кворум?"
+    ask = parser.parse_args(["ask", "what is a quorum?"])
+    assert ask.cmd == "ask" and ask.text == "what is a quorum?"
     limits = parser.parse_args(["limits", "--steps", "120"])
     assert limits.steps == 120
 

@@ -75,10 +75,10 @@ def test_registry_findings_keep_source(tmp_path: Path) -> None:
     """Found facts are stored with a source reference (document/fragment)."""
     registry = CoverageRegistry(tmp_path / "coverage.sqlite")
     registry.init_run("t4")
-    registry.add_finding("t4", "факт 1", document_id="doc-a", fragment_id="frag-a1")
-    registry.add_finding("t4", "факт 2", document_id="doc-a", fragment_id="frag-a2")
+    registry.add_finding("t4", "fact 1", document_id="doc-a", fragment_id="frag-a1")
+    registry.add_finding("t4", "fact 2", document_id="doc-a", fragment_id="frag-a2")
     findings = registry.findings("t4")
-    assert [item.text for item in findings] == ["факт 1", "факт 2"]
+    assert [item.text for item in findings] == ["fact 1", "fact 2"]
     assert findings[0].fragment_id == "frag-a1"
     registry.close()
 

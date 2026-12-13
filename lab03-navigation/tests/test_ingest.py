@@ -103,7 +103,7 @@ def test_ingest_folder_exclude_dirs_skips_reports(tmp_path: Path) -> None:
     seed_corpus.seed(data_dir)
     reports = data_dir / "_reports"
     reports.mkdir(parents=True, exist_ok=True)
-    (reports / "topics_2026.md").write_text("# Отчёт\n\nТема.\n", encoding="utf-8")
+    (reports / "topics_2026.md").write_text("# Report\n\nTopic.\n", encoding="utf-8")
     settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
     client = _fake()
 

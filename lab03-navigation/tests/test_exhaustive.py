@@ -14,7 +14,7 @@ from anlp_nav.search_tools import MemoryBackend
 from . import seed_corpus
 
 # A control fact beyond the first L0 page (in the storage/ folder).
-FACT = "FACT-CONTROL: кворум репликации требует строгого большинства узлов"
+FACT = "FACT-CONTROL: replication quorum requires a strict majority of nodes"
 FACT_PATH = "storage/07-quorum.md"
 
 
@@ -126,5 +126,5 @@ def test_scanner_uses_nav_settings(tmp_path: Path) -> None:
     settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
     assert settings.page_size >= 1
     scanner, _registry, _backend = _scanner(tmp_path)
-    result = scanner.scan("t7", "раздел", scope="networking")
+    result = scanner.scan("t7", "section", scope="networking")
     assert result.status == "completed"
