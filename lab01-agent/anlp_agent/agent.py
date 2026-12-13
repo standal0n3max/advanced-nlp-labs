@@ -1,8 +1,8 @@
-"""Сборка агента-организатора Lab 01 поверх общего каркаса `anlp_core.agent`.
+"""Assemble the Lab 01 organizer agent on top of the shared `anlp_core.agent` frame.
 
-Это публичная точка переиспользования лабы: Lab 02/03 вызывают
-`build_organizer_agent`, добавляя свои инструменты и middleware, а не собирают
-`create_agent` заново. Свой цикл модели/инструментов не пишем.
+This is the lab's public reuse point: Lab 02/03 call `build_organizer_agent` to add
+their own tools and middleware rather than rebuilding `create_agent`. We do not
+write our own model/tool loop.
 """
 
 from __future__ import annotations
@@ -39,13 +39,14 @@ async def build_organizer_agent(
     include_mcp: bool = True,
     system_prompt: str | None = None,
 ) -> Any:
-    """Собрать ReAct-агента-организатора Lab 01.
+    """Build the Lab 01 ReAct organizer agent.
 
-    - `extra_tools` / `extra_middleware` — вклад лабы-потребителя (Lab 02/03).
-    - `skills_dirs` — каталоги навыков; по умолчанию навыки этой лабы.
-    - `workspace_root` — корень рабочего пространства (для Lab 02 со своим корпусом).
-    - `system_prompt` — своя системная инструкция лабы-потребителя (Lab 03); по
-      умолчанию собирается промпт организатора Lab 01.
+    - `extra_tools` / `extra_middleware` are the contribution of a consuming lab
+      (Lab 02/03).
+    - `skills_dirs` is the list of skill directories; defaults to this lab's skills.
+    - `workspace_root` is the workspace root (for Lab 02 with its own corpus).
+    - `system_prompt` is a consuming lab's own instruction (Lab 03); by default the
+      Lab 01 organizer prompt is built.
     """
     cfg = settings if settings is not None else get_settings()
     dirs = list(skills_dirs) if skills_dirs is not None else [cfg.skills_dir]

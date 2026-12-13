@@ -1,10 +1,10 @@
-"""Восстановление исходного набора тестовых данных Lab 01.
+"""Restore the original Lab 01 test-data set.
 
-Создаёт `workspace/input/` (13 файлов, ≥3 темы, пустой и неоднозначный документы,
-два одноимённых readme) и `workspace/incoming/` (два файла для добавления в ходе
-сессии). Используется для воспроизводимости прогонов.
+Creates `workspace/input/` (13 files, ≥3 topics, an empty and an ambiguous document,
+two same-named readmes) and `workspace/incoming/` (two files to add during a
+session). Used to make the runs reproducible.
 
-Запуск: uv run python tests/seed_workspace.py
+Run: uv run python tests/seed_workspace.py
 """
 
 from __future__ import annotations
@@ -111,14 +111,14 @@ FILES: dict[str, str] = {
 
 
 def seed() -> None:
-    """Создать исходные файлы и пустой файл-маркер."""
+    """Create the source files and the empty marker file."""
     root = get_settings().workspace_root
     for rel, content in FILES.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
     (root / "input" / "empty_note.md").write_text("", encoding="utf-8")
-    print(f"Исходные данные созданы в {root}")
+    print(f"Source data created in {root}")
 
 
 if __name__ == "__main__":

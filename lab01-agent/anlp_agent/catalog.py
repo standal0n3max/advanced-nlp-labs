@@ -1,8 +1,8 @@
-"""Сервисный каталог документов: стабильные ID, хэши содержимого, статус индексации.
+"""Service document catalog: stable IDs, content hashes, indexing status.
 
-Каталог лежит отдельно от `data/` (`workspace/catalog.json`) и хранит текущие пути.
-`document_id` — UUID, не выводится из пути и переживает `move`; `content_hash` —
-хэш содержимого (не имени/пути).
+The catalog lives separately from `data/` (`workspace/catalog.json`) and stores the
+current paths. `document_id` is a UUID, not derived from the path, and survives a
+`move`; `content_hash` is the hash of the content (not of the name or path).
 """
 
 from __future__ import annotations
@@ -20,32 +20,32 @@ from anlp_core.config import Settings, get_settings
 from anlp_core.paths import PathEscapeError, relative_to_root, safe_path
 from anlp_core.schemas import CatalogDocument, IndexingStatus
 
-# Агент может вызывать инструменты каталога параллельно: без блокировки
-# load-modify-save теряет обновления. Один общий замок на процесс достаточен.
+# The agent may call catalog tools concurrently: without a lock, load-modify-save
+# loses updates. One process-wide lock is enough.
 _CATALOG_LOCK = threading.RLock()
 
 
 @beartype
 def content_hash(data: bytes) -> str:
-    """SHA-256 содержимого файла."""
+    """SHA-256 of the file content."""
     return hashlib.sha256(data).hexdigest()
 
 
 @beartype
 def excerpt_id(document_id: str, digest: str, start_line: int, end_line: int) -> str:
-    """Стабильный ключ выдержки внутри версии документа (дедупликация)."""
+    """Stable key for an excerpt within a document version (deduplication)."""
     raw = f"{document_id}:{digest}:{start_line}:{end_line}".encode()
     return hashlib.sha1(raw).hexdigest()
 
 
 @beartype
 def new_document_id() -> str:
-    """Новый стабильный идентификатор документа."""
+    """A new stable document identifier."""
     return uuid4().hex
 
 
 class Catalog:
-    """Чтение и запись `workspace/catalog.json`."""
+    """Reads and writes `workspace/catalog.json`."""
 
     def __init__(self, settings: Settings | None = None, root_override: Path | None = None) -> None:
         self.settings = settings if settings is not None else get_settings()
@@ -58,10 +58,11 @@ class Catalog:
 
     @beartype
     def load(self) -> dict[str, CatalogDocument]:
-        """Загрузить каталог как словарь document_id -> запись.
+        """Load the catalog as a dict of document_id -> entry.
 
-        Пустой или отсутствующий файл — пустой каталог. Битый JSON не роняет
-        инструменты: возвращаем пустой каталог (данные восстановимы переиндексацией).
+        An empty or missing file yields an empty catalog. Corrupt JSON does not
+        break the tools: we return an empty catalog (the data is recoverable by
+        re-indexing).
         """
         with _CATALOG_LOCK:
             if not self.path.exists():
@@ -77,7 +78,7 @@ class Catalog:
 
     @beartype
     def save(self, documents: dict[str, CatalogDocument]) -> None:
-        """Записать каталог на диск атомарно (через временный файл)."""
+        """Write the catalog to disk atomically (through a temporary file)."""
         with _CATALOG_LOCK:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             payload = {doc_id: doc.model_dump() for doc_id, doc in documents.items()}
@@ -97,13 +98,13 @@ class Catalog:
         original_path: str | None = None,
         status: IndexingStatus = "pending",
     ) -> CatalogDocument:
-        """Добавить или обновить запись для файла (по текущему пути)."""
+        """Add or update the entry for a file (by current path)."""
         with _CATALOG_LOCK:
             documents = self.load()
             current = relative_to_root(self.root, file_path)
             data = file_path.read_bytes()
             digest = content_hash(data)
-            # Ищем существующую запись по текущему пути (сохраняем document_id).
+            # Find an existing entry by current path (preserving document_id).
             existing = next(
                 (doc for doc in documents.values() if doc.current_path == current), None
             )
@@ -125,7 +126,7 @@ class Catalog:
     def update_path_after_move(
         self, document_id: str, new_path: Path
     ) -> CatalogDocument | None:
-        """Обновить `current_path` после перемещения (ID и hash сохраняются)."""
+        """Update `current_path` after a move (ID and hash are preserved)."""
         with _CATALOG_LOCK:
             documents = self.load()
             doc = documents.get(document_id)
@@ -140,7 +141,7 @@ class Catalog:
 
     @beartype
     def set_status(self, document_id: str, status: IndexingStatus) -> None:
-        """Обновить статус индексации документа."""
+        """Update the document's indexing status."""
         with _CATALOG_LOCK:
             documents = self.load()
             doc = documents.get(document_id)
@@ -153,11 +154,11 @@ class Catalog:
 def build_catalog_tools(
     settings: Settings | None = None, root_override: Path | None = None
 ) -> list[Any]:
-    """Собрать инструменты управления каталогом для агента.
+    """Build the catalog-management tools for the agent.
 
-    Каталог ведётся детерминированно (UUID + content_hash), чтобы `document_id`
-    не выводился из пути и переживал перемещения. `root_override` позволяет
-    привязать инструменты к рабочему пространству другой лабы (Lab 02/03).
+    The catalog is maintained deterministically (UUID + content_hash), so
+    `document_id` is not derived from the path and survives moves. `root_override`
+    binds the tools to another lab's workspace (Lab 02/03).
     """
     from langchain_core.tools import tool
 
@@ -167,7 +168,7 @@ def build_catalog_tools(
 
     @tool
     def catalog_upsert(path: str, title: str, category: str) -> str:
-        """Зарегистрировать/обновить документ в каталоге. Вернуть document_id, content_hash, статус."""
+        """Register/update a document in the catalog. Return document_id, content_hash, status."""
         try:
             target = safe_path(root, path, must_exist=True)
         except (PathEscapeError, FileNotFoundError, OSError) as exc:
@@ -177,7 +178,7 @@ def build_catalog_tools(
 
     @tool
     def catalog_update_path(document_id: str, new_path: str) -> str:
-        """Обновить current_path документа после перемещения (ID и hash сохраняются)."""
+        """Update a document's current_path after a move (ID and hash are preserved)."""
         try:
             target = safe_path(root, new_path, must_exist=True)
         except (PathEscapeError, FileNotFoundError, OSError) as exc:
@@ -185,24 +186,24 @@ def build_catalog_tools(
         doc = catalog.update_path_after_move(document_id, target)
         if doc is None:
             return json.dumps(
-                {"ok": False, "error": f"document_id не найден: {document_id}"},
+                {"ok": False, "error": f"document_id not found: {document_id}"},
                 ensure_ascii=False,
             )
         return json.dumps({"ok": True, **doc.model_dump()}, ensure_ascii=False)
 
     @tool
     def catalog_set_status(document_id: str, status: str) -> str:
-        """Обновить статус индексации: indexed | pending | error | empty."""
+        """Update the indexing status: indexed | pending | error | empty."""
         if status not in ("indexed", "pending", "error", "empty"):
             return json.dumps(
-                {"ok": False, "error": "Недопустимый статус"}, ensure_ascii=False
+                {"ok": False, "error": "invalid status"}, ensure_ascii=False
             )
         catalog.set_status(document_id, status)  # type: ignore[arg-type]
         return json.dumps({"ok": True, "document_id": document_id, "status": status}, ensure_ascii=False)
 
     @tool
     def catalog_list() -> str:
-        """Показать все записи каталога (document_id, пути, hash, статус)."""
+        """Show all catalog entries (document_id, paths, hash, status)."""
         documents = catalog.load()
         return json.dumps(
             {"ok": True, "documents": [doc.model_dump() for doc in documents.values()]},
@@ -211,7 +212,7 @@ def build_catalog_tools(
 
     @tool
     def file_hash(path: str) -> str:
-        """Вернуть sha256 содержимого файла (для поля content_hash)."""
+        """Return the sha256 of the file content (for the content_hash field)."""
         try:
             target = safe_path(root, path, must_exist=True)
         except (PathEscapeError, FileNotFoundError, OSError) as exc:
@@ -221,15 +222,15 @@ def build_catalog_tools(
 
     @tool
     def excerpt_key(document_id: str, content_hash_value: str, start_line: int, end_line: int) -> str:
-        """Стабильный excerpt_id = sha1(document_id + content_hash + start_line + end_line)."""
+        """Stable excerpt_id = sha1(document_id + content_hash + start_line + end_line)."""
         key = excerpt_id(document_id, content_hash_value, start_line, end_line)
         return json.dumps({"ok": True, "excerpt_id": key}, ensure_ascii=False)
 
     @tool
     def read_lines(path: str, start_line: int, end_line: int) -> str:
-        """Прочитать строки [start_line..end_line] включительно (1-based) для выдержки."""
+        """Read lines [start_line..end_line] inclusive (1-based) for an excerpt."""
         if start_line < 1 or end_line < start_line:
-            return json.dumps({"ok": False, "error": "Неверный диапазон строк"}, ensure_ascii=False)
+            return json.dumps({"ok": False, "error": "invalid line range"}, ensure_ascii=False)
         try:
             target = safe_path(root, path, must_exist=True)
         except (PathEscapeError, FileNotFoundError, OSError) as exc:

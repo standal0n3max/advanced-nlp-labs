@@ -1,4 +1,4 @@
-"""Контракты каталога, дедупликации выдержек и ленивой загрузки навыков."""
+"""Catalog contracts, excerpt deduplication, and lazy skill loading."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from anlp_core.skills import build_skill_tool, skills_metadata
 
 
 def _prepare_workspace(tmp_path: Path) -> Path:
-    """Создать workspace с input/data и одним документом."""
+    """Create a workspace with input/data and one document."""
     (tmp_path / "input").mkdir()
     (tmp_path / "data").mkdir()
     (tmp_path / "input" / "note.md").write_text("hello\nworld\n", encoding="utf-8")
@@ -17,7 +17,7 @@ def _prepare_workspace(tmp_path: Path) -> Path:
 
 
 def test_content_hash_stable_and_content_based(tmp_path: Path) -> None:
-    """Хэш зависит от содержимого, а не от пути/имени."""
+    """The hash depends on the content, not on the path or name."""
     file_a = tmp_path / "a.md"
     file_b = tmp_path / "b.md"
     file_a.write_text("same", encoding="utf-8")
@@ -28,7 +28,7 @@ def test_content_hash_stable_and_content_based(tmp_path: Path) -> None:
 
 
 def test_excerpt_id_dedup_key() -> None:
-    """Одинаковые диапазоны одной версии документа дают один ключ."""
+    """The same ranges of one document version yield one key."""
     first = excerpt_id("doc", "hash", 1, 3)
     second = excerpt_id("doc", "hash", 1, 3)
     other_range = excerpt_id("doc", "hash", 1, 4)
@@ -37,7 +37,7 @@ def test_excerpt_id_dedup_key() -> None:
 
 
 def test_catalog_register_and_move_preserves_identity(tmp_path: Path) -> None:
-    """document_id и content_hash переживают move; current_path обновляется."""
+    """document_id and content_hash survive a move; current_path is updated."""
     root = _prepare_workspace(tmp_path)
     catalog = Catalog(root_override=root)
     original = root / "input" / "note.md"
@@ -57,7 +57,7 @@ def test_catalog_register_and_move_preserves_identity(tmp_path: Path) -> None:
 
 
 def test_catalog_empty_file_status(tmp_path: Path) -> None:
-    """Пустой файл регистрируется со статусом empty."""
+    """An empty file is registered with the empty status."""
     root = _prepare_workspace(tmp_path)
     empty = root / "input" / "empty.md"
     empty.write_text("", encoding="utf-8")
@@ -67,7 +67,7 @@ def test_catalog_empty_file_status(tmp_path: Path) -> None:
 
 
 def test_catalog_set_status(tmp_path: Path) -> None:
-    """Статус индексации обновляется по document_id."""
+    """The indexing status is updated by document_id."""
     root = _prepare_workspace(tmp_path)
     catalog = Catalog(root_override=root)
     doc = catalog.register(root / "input" / "note.md", title="N", category="notes")
@@ -77,7 +77,7 @@ def test_catalog_set_status(tmp_path: Path) -> None:
 
 
 def test_catalog_survives_corrupt_file(tmp_path: Path) -> None:
-    """Битый catalog.json не роняет инструменты (возвращается пустой каталог)."""
+    """A corrupt catalog.json does not break the tools (an empty catalog is returned)."""
     root = _prepare_workspace(tmp_path)
     catalog = Catalog(root_override=root)
     catalog.path.write_text("{ not json", encoding="utf-8")
@@ -85,7 +85,7 @@ def test_catalog_survives_corrupt_file(tmp_path: Path) -> None:
 
 
 def test_skills_metadata_and_lazy_load() -> None:
-    """Метаданные навыков содержат description; load_skill отдаёт полный текст."""
+    """Skill metadata carries a description; load_skill returns the full text."""
     metadata = dict(skills_metadata())
     assert "organize_files" in metadata
     assert "index_excerpts" in metadata

@@ -1,8 +1,8 @@
-"""Восемь типизированных файловых инструментов Lab 01.
+"""Eight typed file tools for Lab 01.
 
-Все пути ограничены рабочим пространством (`workspace/`): абсолютные пути вне корня,
-`../` и symlink-побег отклоняются. Каждый инструмент возвращает согласованный
-результат success/error и ограничивает размер вывода.
+All paths are confined to the workspace (`workspace/`): absolute paths outside the
+root, `../`, and symlink escapes are rejected. Every tool returns a consistent
+success/error result and caps the output size.
 """
 
 from __future__ import annotations
@@ -20,18 +20,18 @@ from anlp_core.paths import PathEscapeError, relative_to_root, safe_path
 
 
 def _ok(**fields: Any) -> str:
-    """Собрать JSON-ответ об успехе."""
+    """Build a JSON success response."""
     return json.dumps({"ok": True, **fields}, ensure_ascii=False)
 
 
 def _err(message: str, **fields: Any) -> str:
-    """Собрать JSON-ответ об ошибке."""
+    """Build a JSON error response."""
     return json.dumps({"ok": False, "error": message, **fields}, ensure_ascii=False)
 
 
 @beartype
 def _truncate(text: str, limit: int) -> tuple[str, bool]:
-    """Обрезать текст до `limit` символов; вернуть текст и флаг обрезки."""
+    """Truncate `text` to `limit` characters; return the text and the truncation flag."""
     if len(text) <= limit:
         return text, False
     return text[:limit], True
@@ -39,13 +39,13 @@ def _truncate(text: str, limit: int) -> tuple[str, bool]:
 
 @beartype
 def _resolve(root: Path, path: str, *, must_exist: bool) -> Path:
-    """Обёртка над safe_path: превращает PathEscapeError в читаемый вид."""
+    """Wrapper over safe_path: turns PathEscapeError into a readable form."""
     return safe_path(root, path, must_exist=must_exist)
 
 
 @beartype
 def _workspace() -> tuple[Settings, Path]:
-    """Вернуть настройки и корень рабочего пространства."""
+    """Return the settings and the workspace root."""
     settings = get_settings()
     root = settings.workspace_root
     root.mkdir(parents=True, exist_ok=True)
@@ -55,10 +55,10 @@ def _workspace() -> tuple[Settings, Path]:
 def build_tools(
     settings: Settings | None = None, root_override: Path | None = None
 ) -> list[Any]:
-    """Собрать список из восьми файловых инструментов, привязанных к workspace.
+    """Build the eight file tools bound to the workspace.
 
-    `root_override` позволяет явно задать корень (используется в тестах);
-    по умолчанию — `settings.workspace_root`.
+    `root_override` sets the root explicitly (used in tests); by default it is
+    `settings.workspace_root`.
     """
     cfg = settings if settings is not None else get_settings()
     root = root_override if root_override is not None else cfg.workspace_root
@@ -67,11 +67,11 @@ def build_tools(
 
     @tool
     def read(path: str) -> str:
-        """Прочитать текстовый файл целиком. Возвращает путь, текст и флаг обрезки."""
+        """Read a whole text file. Returns the path, text, and truncation flag."""
         try:
             target = _resolve(root, path, must_exist=True)
             if not target.is_file():
-                return _err("Это не файл", path=path)
+                return _err("not a file", path=path)
             text, truncated = _truncate(target.read_text(encoding="utf-8"), limit)
             return _ok(path=relative_to_root(root, target), text=text, truncated=truncated)
         except (PathEscapeError, FileNotFoundError, UnicodeDecodeError, OSError) as exc:
@@ -79,9 +79,9 @@ def build_tools(
 
     @tool
     def head(path: str, n: int = 10) -> str:
-        """Вернуть первые n строк файла. Для коротких файлов — все строки."""
+        """Return the first n lines of a file. For short files, all lines."""
         if n <= 0:
-            return _err("n должно быть положительным целым", path=path, n=n)
+            return _err("n must be a positive integer", path=path, n=n)
         try:
             target = _resolve(root, path, must_exist=True)
             lines = target.read_text(encoding="utf-8").splitlines()
@@ -99,9 +99,9 @@ def build_tools(
 
     @tool
     def tail(path: str, n: int = 10) -> str:
-        """Вернуть последние n строк файла в исходном порядке. Пустой файл — пустой результат."""
+        """Return the last n lines of a file in original order. An empty file yields an empty result."""
         if n <= 0:
-            return _err("n должно быть положительным целым", path=path, n=n)
+            return _err("n must be a positive integer", path=path, n=n)
         try:
             target = _resolve(root, path, must_exist=True)
             lines = target.read_text(encoding="utf-8").splitlines()
@@ -119,11 +119,11 @@ def build_tools(
 
     @tool
     def grep(pattern: str, path: str, recursive: bool = False, max_matches: int = 100) -> str:
-        """Найти литеральную подстроку в файле или папке. Возвращает путь, номер строки (1-based) и текст."""
+        """Find a literal substring in a file or folder. Returns path, 1-based line number, and text."""
         if max_matches <= 0:
-            return _err("max_matches должно быть положительным", path=path)
+            return _err("max_matches must be positive", path=path)
         if pattern == "":
-            return _err("Пустой шаблон поиска", path=path)
+            return _err("empty search pattern", path=path)
         try:
             target = _resolve(root, path, must_exist=True)
         except (PathEscapeError, FileNotFoundError, OSError) as exc:
@@ -160,11 +160,11 @@ def build_tools(
 
     @tool
     def ls(path: str = ".") -> str:
-        """Список содержимого одного уровня папки: имя, тип, размер, стабильный порядок."""
+        """List one folder level: name, type, size, in a stable order."""
         try:
             target = _resolve(root, path, must_exist=True)
             if not target.is_dir():
-                return _err("Это не папка", path=path)
+                return _err("not a folder", path=path)
             entries: list[dict[str, Any]] = []
             for child in sorted(target.iterdir(), key=lambda item: item.name):
                 if child.is_dir():
@@ -179,7 +179,7 @@ def build_tools(
 
     @tool
     def write(path: str, content: str, mode: Literal["overwrite", "append"] = "overwrite") -> str:
-        """Записать UTF-8 текст (overwrite/append), создавая родительские папки внутри workspace."""
+        """Write UTF-8 text (overwrite/append), creating parent folders inside the workspace."""
         try:
             target = _resolve(root, path, must_exist=False)
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -195,15 +195,15 @@ def build_tools(
 
     @tool
     def move(source: str, destination: str) -> str:
-        """Переместить файл (input -> data или между папками data). Не перезаписывает молча."""
+        """Move a file (input -> data or between data folders). Never overwrites silently."""
         try:
             src = _resolve(root, source, must_exist=True)
             dst = _resolve(root, destination, must_exist=False)
             if not src.is_file():
-                return _err("Источник не файл", source=source)
+                return _err("source is not a file", source=source)
             if dst.exists():
                 return _err(
-                    "Конфликт имён: назначение уже существует",
+                    "name conflict: the destination already exists",
                     source=source,
                     destination=destination,
                 )
@@ -218,9 +218,9 @@ def build_tools(
 
     @tool
     def web_fetch(url: str) -> str:
-        """Загрузить текстовый/HTML URL с таймаутом и лимитом размера. Возвращает URL, статус, текст, обрезку."""
+        """Fetch a text/HTML URL with a timeout and size limit. Returns URL, status, text, truncation."""
         if not url.startswith(("http://", "https://")):
-            return _err("Поддерживаются только http/https URL", url=url)
+            return _err("only http/https URLs are supported", url=url)
         try:
             response = httpx.get(
                 url,
@@ -229,9 +229,9 @@ def build_tools(
                 headers={"User-Agent": "anlp-agent-lab01/0.1"},
             )
         except httpx.TimeoutException:
-            return _err("Таймаут запроса", url=url)
+            return _err("request timed out", url=url)
         except httpx.HTTPError as exc:
-            return _err(f"Ошибка HTTP: {exc}", url=url)
+            return _err(f"HTTP error: {exc}", url=url)
 
         body = response.content[: cfg.web_fetch_max_bytes]
         text, truncated = _truncate(body.decode("utf-8", errors="replace"), limit)

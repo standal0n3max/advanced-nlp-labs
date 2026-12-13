@@ -1,7 +1,7 @@
-"""Тест графа агента с детерминированной fake-LLM (без сети).
+"""Test the agent graph with a deterministic fake LLM (no network).
 
-Проверяем реальный граф LangGraph, реальные инструменты и чекпоинтер: модель
-подменяется скриптованным `BaseChatModel`, который выдаёт заранее заданные ходы.
+We exercise the real LangGraph graph, the real tools, and the checkpointer: the
+model is replaced by a scripted `BaseChatModel` that returns pre-set turns.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from anlp_agent.tools import build_tools
 
 
 class ScriptedModel(BaseChatModel):
-    """Модель, отдающая заранее заданные сообщения по очереди."""
+    """A model that returns pre-set messages in order."""
 
     replies: list[BaseMessage]
     cursor: int = 0
@@ -30,7 +30,7 @@ class ScriptedModel(BaseChatModel):
         return "scripted-test-model"
 
     def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> BaseChatModel:
-        """Игнорировать привязку инструментов (модель уже знает, что вызвать)."""
+        """Ignore tool binding (the model already knows what to call)."""
         return self
 
     def _generate(
@@ -41,19 +41,19 @@ class ScriptedModel(BaseChatModel):
         **kwargs: Any,
     ) -> ChatResult:
         if self.cursor >= len(self.replies):
-            raise AssertionError("Неожиданный вызов модели")
+            raise AssertionError("unexpected model call")
         message = self.replies[self.cursor]
         self.cursor += 1
         return ChatResult(generations=[ChatGeneration(message=message)])
 
 
 def _tool_call(name: str, args: dict[str, Any], call_id: str = "call-1") -> AIMessage:
-    """Сообщение модели с вызовом инструмента."""
+    """A model message with a tool call."""
     return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": call_id}])
 
 
 class LoopingModel(BaseChatModel):
-    """Модель, которая всегда просит вызвать инструмент (имитация зацикливания)."""
+    """A model that always asks to call a tool (simulating a loop)."""
 
     calls: int = 0
 
@@ -62,7 +62,7 @@ class LoopingModel(BaseChatModel):
         return "looping-test-model"
 
     def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> BaseChatModel:
-        """Игнорировать привязку инструментов."""
+        """Ignore tool binding."""
         return self
 
     def _generate(
@@ -83,7 +83,7 @@ class LoopingModel(BaseChatModel):
 
 
 def test_graph_runs_tool_then_finishes(tmp_path: Path) -> None:
-    """Граф: модель -> tools -> модель -> конец; результат инструмента в истории."""
+    """Graph: model -> tools -> model -> end; the tool result is in the history."""
     (tmp_path / "input").mkdir()
     (tmp_path / "data").mkdir()
     (tmp_path / "input" / "a.md").write_text("hello\n", encoding="utf-8")
@@ -91,44 +91,44 @@ def test_graph_runs_tool_then_finishes(tmp_path: Path) -> None:
     model = ScriptedModel(
         replies=[
             _tool_call("ls", {"path": "input"}),
-            AIMessage(content="Готово: нашёл файл a.md"),
+            AIMessage(content="Done: found file a.md"),
         ]
     )
     graph = build_agent_for_test(model, tmp_path)
     cfg = {"configurable": {"thread_id": "t1"}}
-    result = graph.invoke({"messages": [HumanMessage("что в input?")]}, cfg)
+    result = graph.invoke({"messages": [HumanMessage("what is in input?")]}, cfg)
 
     types = [getattr(m, "type", "") for m in result["messages"]]
     assert types[0] == "human"
     assert "tool" in types
-    assert result["messages"][-1].content == "Готово: нашёл файл a.md"
+    assert result["messages"][-1].content == "Done: found file a.md"
     tool_msg = next(m for m in result["messages"] if getattr(m, "type", "") == "tool")
     assert "a.md" in str(tool_msg.content)
 
 
 def test_graph_history_persists_across_invocations(tmp_path: Path) -> None:
-    """История сохраняется между вызовами в рамках одного thread_id."""
+    """History persists across invocations within one thread_id."""
     (tmp_path / "input").mkdir()
     (tmp_path / "data").mkdir()
     (tmp_path / "input" / "a.md").write_text("x\n", encoding="utf-8")
     model = ScriptedModel(
         replies=[
             _tool_call("ls", {"path": "input"}),
-            AIMessage(content="Первый ответ"),
-            AIMessage(content="Второй ответ"),
+            AIMessage(content="First answer"),
+            AIMessage(content="Second answer"),
         ]
     )
     graph = build_agent_for_test(model, tmp_path)
     cfg = {"configurable": {"thread_id": "t2"}}
-    graph.invoke({"messages": [HumanMessage("первый")]}, cfg)
-    result = graph.invoke({"messages": [HumanMessage("второй")]}, cfg)
+    graph.invoke({"messages": [HumanMessage("first")]}, cfg)
+    result = graph.invoke({"messages": [HumanMessage("second")]}, cfg)
     humans = [m for m in result["messages"] if getattr(m, "type", "") == "human"]
     assert len(humans) == 2
-    assert result["messages"][-1].content == "Второй ответ"
+    assert result["messages"][-1].content == "Second answer"
 
 
 def test_graph_model_limit_stops_loop(tmp_path: Path) -> None:
-    """Зацикленный агент останавливается лимитом вызовов модели (не зависает)."""
+    """A looping agent stops at the model call limit (does not hang)."""
     from langchain.agents.middleware import ModelCallLimitMiddleware
 
     (tmp_path / "input").mkdir()
@@ -142,16 +142,16 @@ def test_graph_model_limit_stops_loop(tmp_path: Path) -> None:
         middleware=[ModelCallLimitMiddleware(run_limit=3, exit_behavior="end")],
     )
     cfg = {"configurable": {"thread_id": "t3"}}
-    result = graph.invoke({"messages": [HumanMessage("зацикли меня")]}, cfg)
+    result = graph.invoke({"messages": [HumanMessage("loop me")]}, cfg)
 
-    # Модель вызвана ровно столько раз, сколько разрешил лимит, и граф завершился.
+    # The model is called exactly as many times as the limit allows, and the graph ends.
     assert model.calls == 3
     last = result["messages"][-1]
     assert "limit" in str(last.content).lower()
 
 
 async def test_agent_survives_unavailable_mcp(tmp_path: Path) -> None:
-    """Недоступный MCP не роняет сборку: агент создаётся, факт пишется в трейс."""
+    """An unavailable MCP does not break the assembly: the agent is created, the fact is traced."""
     from anlp_core.config import Settings
     from anlp_core.trace import Tracer
     from anlp_agent.agent import build_organizer_agent
@@ -160,7 +160,7 @@ async def test_agent_survives_unavailable_mcp(tmp_path: Path) -> None:
     (tmp_path / "data").mkdir()
     cfg = Settings(MCP_ES_COMMAND="/nonexistent/mcp-elasticsearch-xyz")
     tracer = Tracer(tmp_path, label="mcp-down")
-    model = ScriptedModel(replies=[AIMessage(content="ок")])
+    model = ScriptedModel(replies=[AIMessage(content="ok")])
 
     agent = await build_organizer_agent(
         settings=cfg,
@@ -179,7 +179,7 @@ def build_agent_for_test(
     root: Path,
     middleware: list[Any] | None = None,
 ) -> Any:
-    """Собрать граф на fake-модели и инструментах во временном workspace."""
+    """Build a graph on a fake model and tools in a temporary workspace."""
     from langchain.agents import create_agent  # pyright: ignore[reportUnknownVariableType]
 
     from anlp_agent.catalog import build_catalog_tools
@@ -189,7 +189,7 @@ def build_agent_for_test(
     return create_agent(  # pyright: ignore[reportUnknownVariableType]
         model=model,
         tools=tools,
-        system_prompt="Тестовая инструкция",
+        system_prompt="Test instruction",
         checkpointer=InMemorySaver(),
         middleware=middleware or [],
     )

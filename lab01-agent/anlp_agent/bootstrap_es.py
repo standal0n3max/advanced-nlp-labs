@@ -1,9 +1,9 @@
-"""Bootstrap индекса Elasticsearch для выдержек Lab 01.
+"""Bootstrap the Elasticsearch index for Lab 01 excerpts.
 
-Тонкая обёртка над общей инфраструктурой (`anlp_core.es`): здесь остаётся только
-lab-специфичный mapping индекса выдержек. Создаётся клиентом напрямую (не через
-MCP) — это разовая подготовка инфраструктуры; сами операции записи/поиска в лабе
-идут через MCP.
+A thin wrapper over the shared infrastructure (`anlp_core.es`): only the
+lab-specific excerpt index mapping lives here. It is created directly by the client
+(not through MCP) — a one-time infrastructure setup; the lab's own write/search
+operations go through MCP.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from anlp_core.es import ensure_index
 
 @beartype
 def excerpts_mapping() -> dict[str, Any]:
-    """Mapping индекса выдержек (контракт Lab 01 → Lab 03)."""
+    """Mapping of the excerpt index (the Lab 01 -> Lab 03 contract)."""
     return {
         "properties": {
             "excerpt_id": {"type": "keyword"},
@@ -38,11 +38,11 @@ def excerpts_mapping() -> dict[str, Any]:
 
 @beartype
 def ensure_excerpts_index(settings: Settings | None = None) -> str:
-    """Создать индекс выдержек, если его ещё нет. Вернуть имя индекса."""
+    """Create the excerpt index if it does not exist yet. Return the index name."""
     cfg = settings if settings is not None else get_settings()
     return ensure_index(cfg.es_index_excerpts, excerpts_mapping(), cfg)
 
 
 if __name__ == "__main__":
     name = ensure_excerpts_index()
-    print(f"Индекс выдержек готов: {name}")
+    print(f"Excerpt index ready: {name}")

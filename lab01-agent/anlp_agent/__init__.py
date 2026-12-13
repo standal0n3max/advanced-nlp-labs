@@ -1,4 +1,4 @@
-"""Lab 01 — разговорный агент-организатор файлов (LangGraph ReAct + MCP + skills)."""
+"""Lab 01 — a conversational file-organizer agent (LangGraph ReAct + MCP + skills)."""
 
 from __future__ import annotations
 
