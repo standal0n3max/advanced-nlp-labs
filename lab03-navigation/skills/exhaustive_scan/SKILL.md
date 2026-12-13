@@ -1,33 +1,33 @@
 ---
 name: exhaustive_scan
-description: Полный перебор scope без top-k — обход всех документов и всех L2-фрагментов, durable-реестр покрытия (covered/uncovered), partial при исчерпании бюджета и resume с курсора.
+description: Full scan of a scope without top-k — visit every document and every L2 fragment, keep a durable coverage registry (covered/uncovered), return partial when the budget runs out, and resume from a cursor.
 ---
 
-# Навык: полный перебор без top-k (exhaustive)
+# Skill: full scan without top-k (exhaustive)
 
-Задача этого режима — **не найти «топ-несколько», а проверить всё**. Ранжирование,
-векторная фильтрация и `k` как лимит общего результата запрещены.
+This mode's job is **not to find the "top few", but to check everything**. Ranking, vector
+filtering, and `k` as a limit on the overall result are forbidden.
 
-## Порядок работы
+## Workflow
 
-1. Зафиксируй **scope** из L0 (папка или весь корпус) — он конечен и известен.
-2. Обойди **все** документы scope и **все** L2-части каждого документа. L1 (summary)
-   направляет чтение, но **не даёт права пропустить** ни одну L2-часть.
-3. Читай full-text/grep в режиме `complete=True` — это полная выдача без top-k.
-4. Веди **durable-реестр покрытия**: какие документы и фрагменты проверены. Он
-   переживает рестарт процесса, поэтому обход можно продолжить.
-5. Каждый найденный факт сохраняй со ссылкой на источник
-   (`document_id`/`fragment_id`/строки).
+1. Fix the **scope** from L0 (a folder or the whole corpus) — it is finite and known.
+2. Visit **all** documents in the scope and **all** L2 parts of each document. L1 (summary)
+   guides reading but gives **no right to skip** any L2 part.
+3. Read full-text/grep with `complete=True` — this is the full result without top-k.
+4. Keep a **durable coverage registry**: which documents and fragments are checked. It
+   survives a process restart, so the scan can continue.
+5. Save every found fact with a source reference
+   (`document_id`/`fragment_id`/lines).
 
-## Статусы и resume
+## Statuses and resume
 
-- **completed** — только когда покрыт **весь** scope (все документы и все фрагменты).
-- **partial** — бюджет исчерпан до конца: верни остаток (processed/remaining
-  документы и диапазоны). Прогресс не теряется.
-- **resume** — продолжает обход с непокрытых фрагментов, **не сбрасывая** покрытие.
+- **completed** — only when **all** of the scope is covered (every document and fragment).
+- **partial** — the budget ran out early: return the remainder (processed/remaining documents
+  and ranges). Progress is not lost.
+- **resume** — continues the scan from uncovered fragments **without resetting** coverage.
 
-## Контроль
+## Control
 
-- В трейсе не должно быть `vector_search` и ранжированного top-k.
-- coverage-статистика **не заменяет** полную пагинацию: обход доказывается
-  посещением всех частей, а не сводкой.
+- The trace must contain no `vector_search` and no ranked top-k.
+- Coverage statistics **do not replace** full pagination: the scan is proven by visiting all
+  parts, not by a summary.
