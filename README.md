@@ -14,19 +14,13 @@ labs form one system: a harness for LLMs with built-in agents.
 
 Labs 01–04 are submitted (tags `lab01`, `lab02`, `lab03`, `lab04`).
 
-![System: four labs as a pipeline over a shared foundation](docs/diagrams/pipeline.svg)
+![System overview: corpus → four layers → grounded answers and topic reports](docs/diagrams/system.svg)
 
-*The four labs form a single "raw files → reports" pipeline; all build on the shared
-`common/anlp_core`.*
-
-### Target use: the action chain
-
-![Target use: new files → indexed corpus → search or scheduled report](docs/diagrams/usage-chain.svg)
-
-*The intended path in one pass: new files are detected and ingested into the L0/L1/L2 corpus;
-the corpus then serves either an on-demand question (with L2 citations) or a scheduled topic
-report published on L0. Both write paths are idempotent — a durable `ingest:<batch>` key and
-an upsert by `report_id`.*
+*One system in four layers, each built by one lab: **Agent** does the work, **Harness** keeps
+it reliable, **Navigation** makes it findable, **Temporal** makes it autonomous. The corpus
+becomes a searchable multi-level knowledge base (L0/L1/L2); the two outputs are a grounded
+answer with citations and scheduled topic reports, and the reports feed back into a separate
+report index. Details are in each lab's `README.md`.*
 
 ## Structure
 

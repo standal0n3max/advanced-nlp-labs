@@ -18,7 +18,7 @@ Implementation — `anlp_core.schemas.CatalogDocument`.
 
 ## Elasticsearch excerpt (index `anlp_excerpts`)
 
-Implementation — `anlp_core.schemas.Excerpt`. Mapping — `lab01-agent/anlp_agent/bootstrap_es.py`.
+Implementation — `anlp_core.schemas.Excerpt`. Mapping — [`lab01-agent/anlp_agent/bootstrap_es.py`](../lab01-agent/anlp_agent/bootstrap_es.py).
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -89,10 +89,10 @@ Invariants:
 
 ## Temporal contracts and reports (Lab 04)
 
-Implementation — `lab04-temporal/anlp_temporal/contracts.py` (sandbox-safe pydantic, imports
-only `pydantic`), registry — `anlp_temporal/reports.py`.
+Implementation — [`lab04-temporal/anlp_temporal/contracts.py`](../lab04-temporal/anlp_temporal/contracts.py) (sandbox-safe pydantic, imports
+only `pydantic`), registry — [`anlp_temporal/reports.py`](../lab04-temporal/anlp_temporal/reports.py).
 
-### Workflow input/output (`contracts.py`)
+### Workflow input/output ([`contracts.py`](../lab04-temporal/anlp_temporal/contracts.py))
 
 | Model | Fields | Role |
 |---|---|---|
@@ -120,11 +120,11 @@ lives in `_reports/topics_<period>.md`, and the analysis draft in `_reports/draf
 | `status` | keyword | `completed` \| `partial` |
 | `corpus_hash` | keyword | `sha1` of the sorted `document_id` list of the frozen scope |
 
-A separate index (**not** `anlp_l0`) so that reports never become analysis input
-(assignment Lab 04:509). The "entry in corpus structure" (assignment:536) is the record in
-`anlp_l0_reports` plus `_reports/index.json`.
+A separate index (**not** `anlp_l0`) so that reports never become analysis input. The
+report's entry in the corpus structure is the record in `anlp_l0_reports` plus
+[`_reports/index.json`](../lab04-temporal/workspace/data/_reports/index.json).
 
-### `_reports/index.json`
+### [`_reports/index.json`](../lab04-temporal/workspace/data/_reports/index.json)
 
 ```json
 {"latest": "<report_id>", "reports": [
@@ -143,4 +143,4 @@ Idempotency: the record is updated by `report_id` (a repeat creates no duplicate
 "lab04-temporal"`. The key is set **inside the Activity after a successful write** (L0/L1/L2 +
 status for ingestion; after publication for a report), so a failed run loses neither the
 file nor the report, and a repeat creates no duplicate. The corpus `indexing_status`
-(`indexed`/`error`) is confirmed in `catalog.json` (assignment:493).
+(`indexed`/`error`) is confirmed in `catalog.json`.

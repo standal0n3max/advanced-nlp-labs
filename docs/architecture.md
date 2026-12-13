@@ -1,12 +1,7 @@
 # `advanced-nlp-labs` architecture
 
 A monorepo of four sequential "Agent Systems Engineering" labs. Flat directories
-`lab01-agent … lab04-temporal` plus a shared foundation `common/anlp_core`.
-
-![Components: shared foundation and four labs](diagrams/components.svg)
-
-*The shared `anlp_core` foundation at the bottom; the four labs above it; a linear dependency
-chain.*
+`lab01-agent … lab04-temporal` plus a shared foundation [`common/anlp_core`](../common/anlp_core).
 
 ## Package layers and dependencies
 
@@ -59,11 +54,11 @@ I/O runs in Activities.
 
 | Flow | Chain |
 |---|---|
-| Task 1 (auto-ingest) | `detect.py` (scan `input` + stability + read durable key) → `client.start_ingest(id="ingest-<batch>", USE_EXISTING + REJECT_DUPLICATE)` → `IngestWorkflow` → `ingest_activity` → `anlp_nav.ingest.run_ingestion` (Lab 03) → L0/L1/L2 + ES |
-| Task 2 (reports) | `Schedule` (interval, `overlap=SKIP`) → `TopicReportWorkflow` → `freeze_scope_activity` (scope from `anlp_l0`) → `analyze_activity` (Lab 03 agent inside the Lab 02 harness) → `publish_report_activity` (file + `anlp_l0_reports` + `_reports/index.json`) |
+| Task 1 (auto-ingest) | [`detect.py`](../lab04-temporal/anlp_temporal/detect.py) (scan `input` + stability + read durable key) → `client.start_ingest(id="ingest-<batch>", USE_EXISTING + REJECT_DUPLICATE)` → `IngestWorkflow` → `ingest_activity` → `anlp_nav.ingest.run_ingestion` (Lab 03) → L0/L1/L2 + ES |
+| Task 2 (reports) | `Schedule` (interval, `overlap=SKIP`) → `TopicReportWorkflow` → `freeze_scope_activity` (scope from `anlp_l0`) → `analyze_activity` (Lab 03 agent inside the Lab 02 harness) → `publish_report_activity` (file + `anlp_l0_reports` + [`_reports/index.json`](../lab04-temporal/workspace/data/_reports/index.json)) |
 
-Boundaries: `workflows.py` imports only `temporalio` + `contracts.py` (sandbox);
-`langchain`/`elasticsearch`/`anlp_*` appear only in `activities.py`. Only IDs and
+Boundaries: [`workflows.py`](../lab04-temporal/anlp_temporal/workflows.py) imports only `temporalio` + [`contracts.py`](../lab04-temporal/anlp_temporal/contracts.py) (sandbox);
+`langchain`/`elasticsearch`/`anlp_*` appear only in [`activities.py`](../lab04-temporal/anlp_temporal/activities.py). Only IDs and
 lightweight pydantic contracts travel through Temporal history; large texts live in
 files/artifacts. Idempotency is two-level: the Temporal ID
 (`USE_EXISTING`/`REJECT_DUPLICATE`) plus durable keys
@@ -99,7 +94,7 @@ key as `excerpt_id` in Lab 01. Embeddings come from `anlp_core.llm.build_embeddi
 and `traces_dir` derive from it; `runtime_dir = runtime/<lab>`. `settings_for_lab("<folder-name>")`
 caches settings per lab.
 
-## Freeze points (do not change after M0.5)
+## Freeze points (stable public contracts)
 
 - Signatures of `anlp_core.agent.build_agent` and `anlp_agent.agent.build_organizer_agent`.
 - The `CatalogDocument` / `Excerpt` contracts (see [data-contracts.md](data-contracts.md)).
