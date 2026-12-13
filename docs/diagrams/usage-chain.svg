@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="567" viewBox="0 0 1040 567">
+
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g transform="translate(0.00,-30.00)">
+<path d="M40.64 68.76 L198.09 68.19 L200.62 128.67 L41.26 128.97" stroke="none" fill="#e8f5e9"/>
+<path d="M38.63 70.69 C74.25 70.53,104.75 67.61,201.65 68.91 M39.13 70.15 C76.87 69.14,111.93 68.31,199.75 69.68 M199.11 71.04 C201.09 85.61,199.70 101.86,201.01 127.24 M200.92 70.77 C200.48 85.97,199.41 101.94,200.29 128.59 M201.77 127.79 C143.08 125.42,87.72 125.85,39.08 127.41 M199.68 127.13 C137.42 127.81,75.48 128.17,40.05 127.22 M38.65 129.30 C39.24 116.80,40.90 102.63,40.04 70.52 M40.50 128.10 C40.74 115.14,39.31 100.83,39.46 70.93" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="120.00" y="104.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#43a047" text-anchor="middle"><tspan x="120.00" dy="0">New files in input/</tspan></text>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M238.24 68.66 L420.73 69.55 L420.18 127.95 L238.21 126.42" stroke="none" fill="#e8f5e9"/>
+<path d="M238.63 68.18 C277.83 68.76,313.02 69.33,418.54 70.41 M240.05 69.86 C299.34 68.27,355.77 67.47,419.62 70.22 M420.62 70.55 C420.21 89.45,420.50 108.12,420.48 127.07 M419.09 69.58 C420.10 83.46,419.36 97.40,419.98 127.52 M420.51 128.80 C355.09 126.36,287.32 127.18,240.79 129.76 M420.47 127.12 C375.14 126.79,330.51 127.36,239.19 127.80 M240.57 129.36 C240.80 114.51,238.20 103.37,240.33 69.63 M239.56 128.07 C239.52 108.61,239.18 91.47,239.63 70.76" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="330.00" y="104.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#43a047" text-anchor="middle"><tspan x="330.00" dy="0">Detector: scan + stability</tspan></text>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M459.83 68.57 L639.37 70.90 L639.73 127.23 L459.17 127.88" stroke="none" fill="#e3f2fd"/>
+<path d="M458.64 69.68 C497.36 67.54,533.20 67.60,639.43 71.90 M460.96 69.56 C499.29 67.59,540.59 68.81,639.50 70.76 M638.14 70.05 C640.48 89.28,642.45 110.37,639.94 126.90 M639.26 70.39 C639.73 92.56,639.32 116.05,639.68 128.45 M639.25 129.81 C570.02 127.39,500.76 128.60,458.50 128.11 M639.27 127.10 C584.61 125.77,527.06 126.53,460.34 128.39 M458.48 129.41 C458.35 112.22,459.50 100.11,460.61 68.75 M460.61 128.05 C461.47 115.68,460.21 103.30,459.80 70.60" stroke="#1e88e5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="550.00" y="104.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1e88e5" text-anchor="middle"><tspan x="550.00" dy="0">IngestWorkflow</tspan></text>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M681.43 68.47 L878.01 68.26 L879.28 126.51 L680.13 129.33" stroke="none" fill="#e3f2fd"/>
+<path d="M678.77 71.06 C720.90 70.06,761.43 69.66,880.28 69.45 M679.89 69.34 C743.77 72.43,808.36 71.75,879.44 69.37 M879.65 69.56 C879.60 81.52,879.25 93.42,879.41 126.72 M879.43 69.20 C881.35 90.05,881.27 111.51,879.38 127.38 M881.79 126.94 C840.70 124.61,798.06 126.05,680.19 126.62 M880.05 127.18 C804.58 130.26,730.46 129.33,679.54 128.88 M680.39 129.47 C679.91 113.94,680.81 96.85,680.90 71.86 M679.66 128.02 C680.25 111.14,680.07 91.94,679.97 70.43" stroke="#1e88e5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="780.00" y="104.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1e88e5" text-anchor="middle"><tspan x="780.00" dy="0">ingest_activity → Lab 03</tspan></text>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M239.03 203.37 L700.65 204.61 L698.83 270.78 L241.09 267.79" stroke="none" fill="#f3e5f5"/>
+<path d="M239.37 204.38 C333.15 204.27,426.63 205.69,700.56 205.41 M240.37 205.45 C341.44 207.08,443.72 206.74,699.65 204.92 M701.16 204.07 C698.72 221.88,700.05 237.72,698.88 267.55 M699.59 205.01 C699.77 224.39,700.02 243.65,699.07 269.31 M700.34 268.92 C597.20 270.73,494.35 271.66,240.90 269.38 M700.40 268.57 C590.41 270.19,480.37 269.80,240.29 268.79 M238.30 270.53 C241.43 251.01,238.07 235.31,241.18 205.98 M240.71 269.00 C239.01 256.01,239.92 242.37,240.14 205.26" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="470.00" y="243.00" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#8e24aa" text-anchor="middle"><tspan x="470.00" dy="0">Organize by topic → L0 / L1 / L2 + ES</tspan></text>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M40.62 348.28 L289.28 350.96 L288.38 411.06 L38.05 410.24" stroke="none" fill="#f3e5f5"/>
+<path d="M38.89 350.13 C90.24 347.40,141.96 349.48,288.45 348.68 M39.77 350.55 C119.65 351.43,199.90 352.49,289.28 350.31 M288.68 348.58 C287.82 369.79,290.84 387.12,288.35 408.38 M289.76 350.82 C289.43 365.57,290.01 381.48,290.77 409.24 M289.56 410.69 C228.07 412.15,168.95 410.83,39.70 409.32 M289.71 409.24 C214.04 410.27,138.61 409.75,39.82 410.12 M40.21 411.59 C39.01 390.79,39.40 375.18,41.47 350.09 M39.76 409.97 C39.80 393.09,39.79 375.24,40.31 350.09" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="165.00" y="385.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#8e24aa" text-anchor="middle"><tspan x="165.00" dy="0">Ask / search → L2 citations</tspan></text>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M338.22 348.18 L521.92 348.32 L521.94 410.34 L339.00 411.70" stroke="none" fill="#e8f5e9"/>
+<path d="M338.64 351.66 C375.50 349.85,413.92 351.89,518.99 349.87 M340.64 350.38 C379.13 352.44,417.89 351.76,521.00 350.91 M520.19 348.08 C520.93 369.71,517.62 389.56,521.81 408.21 M519.93 349.63 C519.07 362.98,519.97 376.77,520.46 410.18 M518.21 411.86 C473.75 413.09,426.52 411.87,341.35 411.52 M520.43 409.05 C454.49 409.28,389.23 408.84,340.92 410.73 M338.12 411.65 C340.57 392.47,340.70 371.86,341.75 349.21 M340.81 409.95 C339.77 386.37,340.85 363.51,340.48 349.93" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="430.00" y="385.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#43a047" text-anchor="middle"><tspan x="430.00" dy="0">Temporal Schedule</tspan></text>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M559.81 348.08 L750.56 349.67 L751.49 409.61 L559.96 409.15" stroke="none" fill="#e3f2fd"/>
+<path d="M558.64 349.15 C597.07 348.57,638.16 350.10,749.88 351.36 M559.56 350.08 C620.27 351.83,681.07 351.18,750.87 349.45 M751.71 351.59 C751.23 373.64,749.61 395.99,751.28 408.04 M750.10 350.44 C750.70 372.39,749.94 396.06,750.16 409.11 M750.94 408.87 C695.86 410.17,644.32 409.34,559.06 409.87 M749.23 409.04 C707.69 408.18,663.23 407.95,560.06 409.32 M560.03 411.71 C559.32 390.15,559.20 372.54,558.04 348.32 M559.86 409.92 C560.54 393.65,560.70 375.77,560.65 349.76" stroke="#1e88e5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="655.00" y="385.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1e88e5" text-anchor="middle"><tspan x="655.00" dy="0">TopicReportWorkflow</tspan></text>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M791.41 351.98 L979.20 351.03 L981.04 408.89 L790.92 410.61" stroke="none" fill="#e3f2fd"/>
+<path d="M788.65 350.64 C826.60 351.06,868.34 352.08,980.76 348.86 M790.48 349.79 C831.22 351.14,871.87 350.51,980.75 349.99 M979.22 351.10 C980.34 365.57,980.40 378.42,980.75 411.87 M980.26 349.25 C980.33 369.81,979.90 391.34,979.86 410.04 M979.68 409.88 C924.60 411.18,867.38 410.74,790.77 408.22 M980.02 409.03 C924.53 410.92,870.52 410.88,789.21 409.90 M791.95 411.77 C790.88 391.83,790.50 369.22,788.32 351.44 M790.92 409.90 C789.31 386.93,788.56 366.04,790.82 349.59" stroke="#1e88e5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="885.00" y="385.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1e88e5" text-anchor="middle"><tspan x="885.00" dy="0">analyze_activity</tspan></text>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M789.00 461.89 L981.83 458.38 L980.59 522.17 L791.88 522.06" stroke="none" fill="#f3e5f5"/>
+<path d="M788.65 458.14 C830.14 459.75,868.52 460.27,981.65 460.35 M789.39 459.49 C850.17 460.45,910.67 461.84,980.62 460.53 M980.73 460.61 C979.43 476.61,981.18 497.09,980.22 525.70 M980.43 460.06 C978.74 478.39,978.63 496.99,979.55 524.97 M978.42 524.89 C919.33 526.19,856.43 526.14,788.48 524.57 M980.81 523.02 C913.37 525.86,845.81 524.02,790.36 524.49 M789.86 525.83 C788.46 502.12,791.83 481.10,788.61 460.55 M789.97 523.88 C791.31 507.16,789.64 490.19,790.99 459.42" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="885.00" y="488.75" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#8e24aa" text-anchor="middle"><tspan x="885.00" dy="0">Report on L0</tspan><tspan x="885.00" dy="16.25">(_reports/topics_*.md)</tspan></text>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M198.65 98.63 C209.24 99.92,217.83 99.94,238.54 100.84 M200.31 98.20 C208.91 99.74,217.07 99.16,240.50 98.07" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M227.29 106.52 C230.51 105.72,233.48 103.20,239.39 99.81 M226.59 106.24 C231.80 103.69,236.54 101.40,240.35 99.27" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M240.28 99.02 C238.21 98.06,235.90 95.54,226.40 92.31 M239.59 98.74 C235.70 96.32,231.35 94.03,227.35 91.77" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M418.65 99.38 C429.00 97.90,435.91 97.66,458.99 97.59 M420.77 99.05 C434.97 98.42,448.63 99.86,459.44 98.34" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M447.29 107.08 C450.39 104.27,452.10 104.57,459.72 100.37 M446.94 106.88 C451.09 104.59,454.83 102.69,459.55 99.47" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M460.28 99.58 C458.09 96.72,454.52 97.02,446.73 92.87 M459.93 99.38 C456.31 97.22,452.26 95.32,446.56 91.97" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M638.65 100.13 C648.76 99.87,658.00 99.38,679.43 98.33 M639.23 99.90 C653.02 99.11,664.19 98.56,680.37 98.61" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M667.29 107.64 C670.12 105.83,673.57 102.93,680.06 97.93 M667.28 106.02 C670.54 103.98,673.26 102.48,680.25 99.67" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M680.28 100.14 C677.83 98.38,675.99 95.49,667.07 90.43 M680.27 98.52 C677.07 96.62,673.32 95.12,667.26 92.17" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M778.65 129.88 C744.33 143.30,707.22 158.19,599.88 205.08 M779.69 127.75 C733.59 147.70,686.40 167.42,599.31 204.88" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M609.28 191.69 C607.44 194.98,605.16 198.86,600.39 204.49 M609.61 193.15 C605.75 197.77,601.30 202.92,599.45 204.37" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M600.28 203.70 C603.34 204.75,605.92 206.56,615.28 206.27 M600.62 205.16 C606.30 205.57,611.37 206.65,614.35 206.16" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M298.65 267.62 C272.59 287.66,246.93 303.10,165.32 350.83 M300.15 269.60 C271.86 284.66,242.86 303.35,165.25 350.15" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M172.56 336.14 C171.05 340.58,170.85 341.50,165.72 350.05 M171.74 336.18 C170.06 341.95,167.81 345.39,165.16 349.57" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M165.28 349.26 C168.19 351.18,172.53 349.38,180.72 349.79 M164.46 349.30 C170.65 350.29,176.15 349.08,180.16 349.32" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M498.65 268.37 C486.51 284.18,472.36 299.37,430.77 351.57 M500.61 268.46 C474.81 297.87,448.68 326.67,429.18 350.42" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M433.10 335.09 C432.21 337.95,431.66 342.01,431.06 350.60 M432.63 335.20 C432.54 339.15,431.63 343.91,429.36 349.78" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M430.29 349.82 C432.85 348.77,435.75 348.83,445.23 345.68 M429.81 349.94 C434.68 347.94,438.82 346.86,443.53 344.85" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M518.65 380.12 C527.81 381.57,534.32 380.06,561.21 378.32 M519.07 380.31 C533.24 380.86,544.44 380.35,560.12 380.69" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M547.30 387.88 C549.50 387.29,550.91 383.64,561.39 381.16 M547.16 388.08 C550.77 385.58,553.55 384.12,560.06 379.98" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M560.29 380.38 C557.20 379.77,553.32 376.11,548.40 373.66 M560.15 380.58 C557.35 378.24,553.72 376.78,547.07 372.48" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M748.66 380.86 C757.58 379.55,766.40 381.79,791.66 379.07 M749.53 379.16 C761.30 379.55,770.00 381.05,789.06 380.96" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M777.30 388.44 C779.23 385.85,782.38 385.00,788.72 378.72 M777.51 387.22 C782.81 384.97,787.18 380.91,789.27 380.18" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M790.29 380.94 C786.93 378.43,784.79 377.58,775.73 371.22 M790.50 379.72 C785.51 377.64,779.59 373.58,776.28 372.68" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<path d="M883.66 411.61 C884.49 421.87,883.51 430.01,883.10 459.81 M884.99 410.01 C885.69 420.55,885.49 430.59,885.00 459.23" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M877.79 448.51 C878.40 448.12,879.16 451.25,884.06 459.28 M876.84 447.36 C880.84 451.00,882.30 455.90,884.97 460.38" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M885.29 461.50 C886.01 455.82,886.78 453.66,891.56 446.29 M884.34 460.35 C888.16 455.01,889.62 450.94,892.47 447.39" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="790.00" y="163.00" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555555" text-anchor="middle"><tspan x="790.00" dy="0">idempotent: durable key ingest:&lt;batch&gt;</tspan></text>
+</g>
+<g transform="translate(0.00,-30.00)">
+<text x="880.00" y="551.00" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555555" text-anchor="middle"><tspan x="880.00" dy="0">idempotent upsert by report_id</tspan></text>
+</g>
+</svg>

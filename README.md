@@ -19,6 +19,15 @@ Labs 01–04 are submitted (tags `lab01`, `lab02`, `lab03`, `lab04`).
 *The four labs form a single "raw files → reports" pipeline; all build on the shared
 `common/anlp_core`.*
 
+### Target use: the action chain
+
+![Target use: new files → indexed corpus → search or scheduled report](docs/diagrams/usage-chain.svg)
+
+*The intended path in one pass: new files are detected and ingested into the L0/L1/L2 corpus;
+the corpus then serves either an on-demand question (with L2 citations) or a scheduled topic
+report published on L0. Both write paths are idempotent — a durable `ingest:<batch>` key and
+an upsert by `report_id`.*
+
 ## Structure
 
 ```
