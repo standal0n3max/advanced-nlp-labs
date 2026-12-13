@@ -1,4 +1,4 @@
-"""M2: Worker Temporal — сборка (task queue, executor) и реальная обработка Workflow."""
+"""The Temporal Worker: assembly (task queue, executor) and real Workflow processing."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ async def test_build_worker_registers_queue(
     temporal_env: WorkflowEnvironment,
     make_temporal_settings: Callable[..., TemporalSettings],
 ) -> None:
-    """`build_worker` слушает task queue лабы и принимает конфигурацию Activity."""
+    """`build_worker` serves the lab task queue and accepts the Activity configuration."""
     target = temporal_env.client.service_client.config.target_host
     settings = make_temporal_settings(
         TEMPORAL_ADDRESS=target, TEMPORAL_TASK_QUEUE="q-build"
@@ -36,7 +36,7 @@ async def test_run_worker_processes_workflow(
     temporal_env: WorkflowEnvironment,
     make_temporal_settings: Callable[..., TemporalSettings],
 ) -> None:
-    """`run_worker` поднимает воркер и реально выполняет `IngestWorkflow`."""
+    """`run_worker` starts the worker and really executes `IngestWorkflow`."""
     target = temporal_env.client.service_client.config.target_host
     settings = make_temporal_settings(
         TEMPORAL_ADDRESS=target, TEMPORAL_TASK_QUEUE="q-run"
@@ -66,7 +66,7 @@ async def test_build_worker_registers_report_workflow(
     temporal_env: WorkflowEnvironment,
     make_temporal_settings: Callable[..., TemporalSettings],
 ) -> None:
-    """Worker регистрирует `TopicReportWorkflow` и обрабатывает прогон отчёта (M3)."""
+    """The Worker registers `TopicReportWorkflow` and serves a report run."""
     target = temporal_env.client.service_client.config.target_host
     settings = make_temporal_settings(
         TEMPORAL_ADDRESS=target, TEMPORAL_TASK_QUEUE="q-report-worker"

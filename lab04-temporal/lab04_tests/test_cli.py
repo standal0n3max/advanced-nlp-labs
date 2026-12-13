@@ -1,4 +1,4 @@
-"""M1–M3: CLI-поверхность детектора, Temporal (Task 1) и Schedule/отчётов (Task 2)."""
+"""The CLI surface: the detector, Temporal ingest, and Schedule/reports."""
 
 from __future__ import annotations
 
@@ -33,9 +33,9 @@ from .test_reports import FakeReportES
 
 
 def test_parser_has_detect_commands() -> None:
-    """CLI содержит команды детектора, Temporal (Task 1) и Schedule/отчётов (Task 2)."""
+    """The CLI has the detector, Temporal ingest, and Schedule/report commands."""
     parser = build_parser()
-    actions = [a for a in parser._actions if a.dest == "cmd"]  # noqa: SLF001 - проверка парсера
+    actions = [a for a in parser._actions if a.dest == "cmd"]  # noqa: SLF001 - parser inspection
     choices = set(actions[0].choices or {})
     assert {
         "detect-once",
@@ -54,7 +54,7 @@ def test_parser_has_detect_commands() -> None:
 
 
 def test_parser_accepts_watch_interval() -> None:
-    """`detect-watch` принимает интервал в секундах."""
+    """`detect-watch` accepts an interval in seconds."""
     parser = build_parser()
     args = parser.parse_args(["detect-watch", "--interval", "2.5"])
     assert args.cmd == "detect-watch"
@@ -62,7 +62,7 @@ def test_parser_accepts_watch_interval() -> None:
 
 
 def test_parser_start_ingest_requires_folder() -> None:
-    """`start-ingest` требует `--folder`."""
+    """`start-ingest` requires `--folder`."""
     parser = build_parser()
     args = parser.parse_args(["start-ingest", "--folder", "workspace/input"])
     assert args.cmd == "start-ingest"
@@ -74,7 +74,7 @@ def test_parser_start_ingest_requires_folder() -> None:
 def test_normalize_folder_strips_workspace_prefix(
     temporal_settings_fixture: TemporalSettings,
 ) -> None:
-    """Папка входа принимается и как `input`, и как `workspace/input`."""
+    """The input folder is accepted both as `input` and as `workspace/input`."""
     assert normalize_folder(temporal_settings_fixture, "input") == "input"
     assert normalize_folder(temporal_settings_fixture, "workspace/input") == "input"
     assert normalize_folder(temporal_settings_fixture, "workspace") == "."
@@ -83,7 +83,7 @@ def test_normalize_folder_strips_workspace_prefix(
 def test_ingest_batch_is_deterministic(
     lab_root: Path, temporal_settings_fixture: TemporalSettings
 ) -> None:
-    """`ingest_batch` собирает готовые файлы и даёт детерминированный `batch_id`."""
+    """`ingest_batch` assembles the ready files and yields a deterministic `batch_id`."""
     write_input(lab_root, "b.md", "# B")
     write_input(lab_root, "a.md", "# A")
     first = ingest_batch(temporal_settings_fixture, "workspace/input")
@@ -96,14 +96,14 @@ def test_ingest_batch_is_deterministic(
 def test_ingest_batch_empty_returns_none(
     lab_root: Path, temporal_settings_fixture: TemporalSettings
 ) -> None:
-    """Пустая папка входа → нет batch."""
+    """An empty input folder yields no batch."""
     assert ingest_batch(temporal_settings_fixture, "input") is None
 
 
 def test_outcome_payload_shape(
     lab_root: Path, temporal_settings_fixture: TemporalSettings
 ) -> None:
-    """`outcome_payload` отдаёт batch, стабильные/нестабильные и пропущенные файлы."""
+    """`outcome_payload` returns the batch, stable/unstable files, and skipped files."""
     write_input(lab_root, "note.md")
     write_input(lab_root, "half.md.part")
     outcome = Detector(temporal_settings_fixture).scan()
@@ -119,7 +119,7 @@ def test_detect_once_cli_prints_batch(
     temporal_settings_fixture: TemporalSettings,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """`detect-once` печатает batch и действие (start ingest / skip)."""
+    """`detect-once` prints the batch and the action (start ingest / skip)."""
     write_input(lab_root, "note.md")
     code = cmd_detect_once(temporal_settings_fixture)
     assert code == 0
@@ -135,7 +135,7 @@ def test_start_ingest_cli_nothing_to_ingest(
     temporal_settings_fixture: TemporalSettings,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """`start-ingest` на пустой папке печатает `nothing to ingest` и код 1."""
+    """`start-ingest` on an empty folder prints `nothing to ingest` and returns 1."""
     code = cmd_start_ingest(temporal_settings_fixture, folder="workspace/input")
     assert code == 1
     payload = json.loads(capsys.readouterr().out)
@@ -147,7 +147,7 @@ def test_start_ingest_cli_skips_when_key_set(
     temporal_settings_fixture: TemporalSettings,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Если durable-ключ уже стоит, `start-ingest` пропускает батч (без Temporal)."""
+    """When the durable key already exists, `start-ingest` skips the batch (no Temporal)."""
     from anlp_temporal.activities import open_state_store
     from anlp_temporal.contracts import ingest_batch_key
     from anlp_temporal.detect import STATE_TASK_ID
@@ -172,7 +172,7 @@ async def test_start_ingest_cli_runs_workflow(
     lab_root: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """`start-ingest` доводит батч до Workflow и печатает сводку (реальный dev-server)."""
+    """`start-ingest` drives the batch to a Workflow and prints the summary (real dev-server)."""
     target = temporal_env.client.service_client.config.target_host
     settings = make_temporal_settings(
         TEMPORAL_ADDRESS=target, TEMPORAL_TASK_QUEUE="q-cli"
@@ -195,17 +195,17 @@ async def test_start_ingest_cli_runs_workflow(
         set_ingest_runner(None)
 
 
-# --- M3: CLI отчётов и расписаний ---
+# --- the reports and schedules CLI ---
 
 
 def _publish_fixture_report(settings: TemporalSettings, *, period: str = "2026-12-13T02:00") -> str:
-    """Опубликовать отчёт с fake ES-клиентом и вернуть его `report_id`."""
+    """Publish a report with a fake ES client and return its `report_id`."""
     fake = FakeReportES()
     ref = publish_report(
         settings,
         period=period,
-        title="Темы корпуса",
-        markdown="# Темы\n\nтело отчёта",
+        title="Corpus topics",
+        markdown="# Topics\n\nreport body",
         corpus_hash="h",
         documents_covered=1,
         documents_total=2,
@@ -216,7 +216,7 @@ def _publish_fixture_report(settings: TemporalSettings, *, period: str = "2026-1
 
 
 def test_parser_reports_open_requires_report_id() -> None:
-    """`reports-open` требует позиционный `report_id`."""
+    """`reports-open` requires the positional `report_id`."""
     parser = build_parser()
     args = parser.parse_args(["reports-open", "abc123"])
     assert args.cmd == "reports-open"
@@ -226,7 +226,7 @@ def test_parser_reports_open_requires_report_id() -> None:
 
 
 def test_parser_schedule_create_accepts_interval() -> None:
-    """`schedule-create` принимает `--interval` в секундах."""
+    """`schedule-create` accepts `--interval` in seconds."""
     parser = build_parser()
     args = parser.parse_args(["schedule-create", "--interval", "120"])
     assert args.cmd == "schedule-create"
@@ -238,7 +238,7 @@ def test_cmd_reports_prints_registry(
     temporal_settings_fixture: TemporalSettings,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """`reports` печатает реестр `_reports/index.json` (история + latest)."""
+    """`reports` prints the `_reports/index.json` registry (history plus latest)."""
     report_id = _publish_fixture_report(temporal_settings_fixture)
     code = cmd_reports(temporal_settings_fixture)
     assert code == 0
@@ -252,11 +252,11 @@ def test_cmd_reports_open_prints_markdown(
     temporal_settings_fixture: TemporalSettings,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """`reports-open` печатает markdown отчёта по `report_id`."""
+    """`reports-open` prints the report markdown by `report_id`."""
     report_id = _publish_fixture_report(temporal_settings_fixture)
     code = cmd_reports_open(temporal_settings_fixture, report_id=report_id)
     assert code == 0
-    assert "тело отчёта" in capsys.readouterr().out
+    assert "report body" in capsys.readouterr().out
 
 
 def test_cmd_reports_open_missing_returns_one(
@@ -264,7 +264,7 @@ def test_cmd_reports_open_missing_returns_one(
     temporal_settings_fixture: TemporalSettings,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Неизвестный `report_id` → код 1 и пометка `not found`."""
+    """An unknown `report_id` yields code 1 and the `not found` marker."""
     code = cmd_reports_open(temporal_settings_fixture, report_id="ghost")
     assert code == 1
     payload = json.loads(capsys.readouterr().out)
@@ -276,14 +276,14 @@ def test_cmd_status_without_server_reports_error(
     make_temporal_settings: Callable[..., TemporalSettings],
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """`status` не падает без Temporal-сервера: печатает отчёты и ошибку расписаний."""
-    settings = make_temporal_settings(TEMPORAL_ADDRESS="localhost:1")  # заведомо закрытый порт
+    """`status` does not crash without a Temporal server: it prints reports and the schedules error."""
+    settings = make_temporal_settings(TEMPORAL_ADDRESS="localhost:1")  # a certainly closed port
     code = cmd_status(settings)
     assert code == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["schedule_id"] == settings.schedule_id
     assert payload["index_reports"] == settings.index_reports
     assert payload["reports"]["latest"] == ""
-    # Сервер недоступен → расписания None и текст ошибки.
+    # The server is unreachable, so schedules is None plus an error string.
     assert payload["schedules"] is None
     assert payload["schedules_error"]

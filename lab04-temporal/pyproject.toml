@@ -1,7 +1,7 @@
 [project]
 name = "anlp-temporal"
 version = "0.1.0"
-description = "Lab 04 — Temporal: авто-ингест новых файлов и периодические отчёты по темам"
+description = "Lab 04 — Temporal: auto-ingest of new files and periodic topic reports"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "anlp-core",

@@ -1,11 +1,11 @@
-"""M3: Temporal Schedule — создание, список, триггер, пауза, удаление.
+"""The Temporal Schedule: create, list, trigger, pause, and delete.
 
-Жизненный цикл расписания проверяется на реальном локальном dev-server
-(`WorkflowEnvironment.start_local`): `create_schedule(id, Schedule(...))` позиционно,
-интервал и `overlap=SKIP`, `list_schedules`, `trigger_schedule` (реальный прогон
-Workflow), `pause_schedule`/`stop_schedule`. Анализ тем подменяется лёгкими runner'ами
-(`set_freeze_runner`/`set_analyze_runner`) и fake ES-клиентом публикации, поэтому
-LLM/ES не нужны.
+The schedule lifecycle is checked against a real local dev-server
+(`WorkflowEnvironment.start_local`): `create_schedule(id, Schedule(...))` positionally, the
+interval and `overlap=SKIP`, `list_schedules`, `trigger_schedule` (a real Workflow run), and
+`pause_schedule`/`stop_schedule`. Topic analysis is replaced with light runners
+(`set_freeze_runner`/`set_analyze_runner`) and a fake publication ES client, so no LLM/ES is
+needed.
 """
 
 from __future__ import annotations
@@ -49,14 +49,14 @@ from .test_reports import FakeReportES
 
 
 class _FastRunners:
-    """Лёгкие runner'ы анализа и fake ES-клиент: без LLM/ES (детерминированно)."""
+    """Light analysis runners and a fake ES client: no LLM/ES (deterministic)."""
 
     def __init__(self, settings: TemporalSettings) -> None:
         self.es = FakeReportES()
         self.settings = settings
 
     def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """Подменить настройки Activity, заморозку scope, анализ и клиент публикации."""
+        """Replace the Activity settings, the scope freeze, the analysis, and the publication client."""
         monkeypatch.setattr(activities, "temporal_settings", lambda: self.settings)
 
         async def freeze_runner(settings: TemporalSettings) -> ReportScope:
@@ -68,8 +68,8 @@ class _FastRunners:
         ) -> AnalysisOutcome:
             del settings, scope
             return AnalysisOutcome(
-                report_markdown=f"# Темы корпуса ({period})\n\nтело",
-                title=f"Темы корпуса ({period})",
+                report_markdown=f"# Corpus topics ({period})\n\nbody",
+                title=f"Corpus topics ({period})",
                 documents_covered=0,
                 documents_total=0,
                 status="completed",
@@ -80,14 +80,14 @@ class _FastRunners:
         set_report_index_client(self.es)
 
     def uninstall(self) -> None:
-        """Вернуть дефолтные runner'ы (после теста)."""
+        """Restore the default runners (after the test)."""
         set_freeze_runner(None)
         set_analyze_runner(None)
         set_report_index_client(None)
 
 
 async def _wait_for_workflows(client: Client, schedule_id: str, *, expected: int) -> list[str]:
-    """Дождаться появления хотя бы `expected` Workflow'ов расписания (опрос)."""
+    """Wait for at least `expected` schedule Workflows to appear (polling)."""
     for _ in range(60):
         ids = [
             wf.id
@@ -102,7 +102,7 @@ async def _wait_for_workflows(client: Client, schedule_id: str, *, expected: int
 
 
 async def _wait_for_pause(client: Client, schedule_id: str) -> dict[str, object]:
-    """Дождаться, пока `list_schedules` отразит паузу (visibility eventually consistent)."""
+    """Wait until `list_schedules` reflects the pause (visibility is eventually consistent)."""
     item: dict[str, object] = {}
     for _ in range(60):
         schedules = await list_schedules(client)
@@ -116,7 +116,7 @@ async def _wait_for_pause(client: Client, schedule_id: str) -> dict[str, object]
 
 
 def test_build_schedule_uses_interval_and_skip(temporal_settings_fixture: TemporalSettings) -> None:
-    """`build_schedule`: интервал из аргумента, overlap=SKIP, действие с task_queue."""
+    """`build_schedule`: the interval from the argument, overlap=SKIP, and an action with task_queue."""
     schedule: Schedule = build_schedule(temporal_settings_fixture, interval_seconds=120.0)
     assert isinstance(schedule.spec, ScheduleSpec)
     assert schedule.spec.intervals[0].every == timedelta(seconds=120)
@@ -129,7 +129,7 @@ def test_build_schedule_uses_interval_and_skip(temporal_settings_fixture: Tempor
 
 
 def test_build_schedule_default_interval(temporal_settings_fixture: TemporalSettings) -> None:
-    """Без явного интервала берётся `TEMPORAL_REPORT_INTERVAL_SECONDS`."""
+    """Without an explicit interval, `TEMPORAL_REPORT_INTERVAL_SECONDS` is used."""
     schedule = build_schedule(temporal_settings_fixture)
     assert schedule.spec.intervals[0].every == timedelta(
         seconds=temporal_settings_fixture.report_interval_seconds
@@ -141,7 +141,7 @@ async def test_schedule_lifecycle(
     make_temporal_settings: Callable[..., TemporalSettings],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Создание → список → триггер → пауза → удаление (реальный dev-server)."""
+    """Create → list → trigger → pause → delete (a real dev-server)."""
     target = temporal_env.client.service_client.config.target_host
     settings = make_temporal_settings(
         TEMPORAL_ADDRESS=target, TEMPORAL_TASK_QUEUE="q-sched"
@@ -181,7 +181,7 @@ async def test_trigger_runs_report_workflow_once(
     make_temporal_settings: Callable[..., TemporalSettings],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """`trigger_schedule` запускает `TopicReportWorkflow`; публикуется ровно один отчёт."""
+    """`trigger_schedule` starts `TopicReportWorkflow`; exactly one report is published."""
     target = temporal_env.client.service_client.config.target_host
     settings = make_temporal_settings(
         TEMPORAL_ADDRESS=target, TEMPORAL_TASK_QUEUE="q-sched-run"

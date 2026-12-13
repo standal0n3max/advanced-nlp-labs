@@ -1,21 +1,20 @@
-"""M1 — детектор новых файлов: периодический скан, стабильность, дедуп по ключу.
+"""Detector of new files: periodic scan, stability check, and deduplication by key.
 
-Детерминированное ядро Task 1 (авто-ингест) **вне** Temporal. Детектор:
+The deterministic core of auto-ingest runs **outside** Temporal. The detector:
 
-1. периодически сканирует `workspace/input/` рекурсивно (только `.md`/`.txt`);
-2. проверяет **стабильность** файла — размер и mtime неизменны в течение
-   `TEMPORAL_STABILITY_SECONDS` (файлы с временными именами `.tmp`/`.part`/`~`
-   пропускаются — эвристика temp-rename);
-3. собирает batch из новых стабильных файлов и считает **детерминированный**
-   `batch_id` (хэш набора относительных путей);
-4. **читает** durable-ключ `StateStore.has_operation("ingest:<batch_id>")` и
-   пропускает уже обработанное. **Сам ключ детектор не ставит** — его ставит
-   Activity после успешной записи L0/L1/L2 (иначе падение Workflow потеряло бы
-   файл, ТЗ:523 «No lost files»).
+1. periodically scans `workspace/input/` recursively (only `.md`/`.txt`);
+2. checks file **stability** — the size and mtime stay unchanged for
+   `TEMPORAL_STABILITY_SECONDS` (files with temporary names `.tmp`/`.part`/`~` are skipped
+   as a temp-rename heuristic);
+3. assembles a batch of new stable files and computes a **deterministic** `batch_id`
+   (a hash of the relative-path set);
+4. **reads** the durable key `StateStore.has_operation("ingest:<batch_id>")` and skips
+   already-processed batches. **The detector does not set the key itself** — the Activity
+   sets it after a successful L0/L1/L2 write, so a Workflow failure never loses a file.
 
-**Rescan-on-restart:** ключ хранится в SQLite (`StateStore`), а не в памяти, поэтому
-после падения детектор снова видит необработанные файлы (ключа ещё нет) и запускает
-ингест заново. Ядро (`scan`/`pending`) тестируется без Temporal.
+**Rescan-on-restart:** the key lives in SQLite (`StateStore`), not in memory, so after a
+crash the detector sees the unprocessed files again (no key yet) and restarts the ingest.
+The core (`scan`/`pending`) is tested without Temporal.
 """
 
 from __future__ import annotations
@@ -32,20 +31,20 @@ from anlp_harness.state import StateStore
 from anlp_temporal.config import TemporalSettings, temporal_settings
 from anlp_temporal.contracts import ingest_batch_key
 
-# Расширения, которые считаются документами корпуса (как в Lab 03).
+# Extensions treated as corpus documents (same as Lab 03).
 INPUT_SUFFIXES: tuple[str, ...] = (".md", ".txt")
 
-# Признаки незавершённой записи файла (temp-rename): пропускаем.
+# Signs of an unfinished file write (temp-rename): skipped.
 TEMP_SUFFIXES: tuple[str, ...] = (".tmp", ".part", ".crdownload", ".swp", ".filepart")
 
-# Идентификатор задачи в StateStore: один на лабу (ключи уникальны внутри неё).
-# Детектор читает ключ, Activity M2 ставит его с тем же task_id.
+# The StateStore task id: one per lab (keys are unique within it).
+# The detector reads the key; the ingest Activity sets it with the same task_id.
 STATE_TASK_ID = "lab04-temporal"
 
 
 @dataclass(frozen=True)
 class FileFingerprint:
-    """Снимок файла: относительный путь, размер и mtime."""
+    """A file snapshot: relative path, size, and mtime."""
 
     relative_path: str
     size: int
@@ -54,7 +53,7 @@ class FileFingerprint:
 
 @dataclass(frozen=True)
 class DetectedBatch:
-    """Готовый к ингесту batch: детерминированный id и список файлов."""
+    """A batch ready for ingest: a deterministic id and a file list."""
 
     batch_id: str
     folder: str
@@ -62,13 +61,13 @@ class DetectedBatch:
 
     @property
     def count(self) -> int:
-        """Число файлов в batch."""
+        """Number of files in the batch."""
         return len(self.files)
 
 
 @dataclass(frozen=True)
 class ScanOutcome:
-    """Результат одного скана: batch (если есть) + стабильные/нестабильные/пропущенные."""
+    """The result of one scan: a batch (if any) plus stable/unstable/skipped files."""
 
     batch: DetectedBatch | None
     stable: tuple[FileFingerprint, ...]
@@ -78,7 +77,7 @@ class ScanOutcome:
 
 @beartype
 def is_candidate(path: Path) -> bool:
-    """Является ли файл документом корпуса (расширение и не временное имя)."""
+    """Whether the file is a corpus document (extension and not a temporary name)."""
     suffix = path.suffix.lower()
     if suffix not in INPUT_SUFFIXES:
         return False
@@ -90,7 +89,7 @@ def is_candidate(path: Path) -> bool:
 
 @beartype
 def iter_input_files(input_dir: Path) -> list[Path]:
-    """Рекурсивно собрать файлы-документы в папке входа (отсортированные)."""
+    """Recursively collect document files in the input folder (sorted)."""
     if not input_dir.exists():
         return []
     return sorted(path for path in input_dir.rglob("*") if path.is_file() and is_candidate(path))
@@ -98,7 +97,7 @@ def iter_input_files(input_dir: Path) -> list[Path]:
 
 @beartype
 def iter_skipped_files(input_dir: Path) -> list[str]:
-    """Относительные пути файлов, пропущенных как незавершённые (temp-rename)."""
+    """Relative paths of files skipped as unfinished (temp-rename)."""
     if not input_dir.exists():
         return []
     skipped: list[str] = []
@@ -115,7 +114,7 @@ def iter_skipped_files(input_dir: Path) -> list[str]:
 
 @beartype
 def fingerprint(path: Path, root: Path) -> FileFingerprint:
-    """Снять отпечаток файла относительно корня входа."""
+    """Take a file fingerprint relative to the input root."""
     stat = path.stat()
     return FileFingerprint(
         relative_path=path.relative_to(root).as_posix(),
@@ -126,7 +125,7 @@ def fingerprint(path: Path, root: Path) -> FileFingerprint:
 
 @beartype
 def batch_id_for(relative_paths: Iterable[str]) -> str:
-    """Детерминированный `batch_id` — SHA-1 от отсортированного набора путей."""
+    """The deterministic `batch_id` — SHA-1 of the sorted path set."""
     digest = hashlib.sha1()
     for relative in sorted(relative_paths):
         digest.update(relative.encode("utf-8"))
@@ -135,16 +134,15 @@ def batch_id_for(relative_paths: Iterable[str]) -> str:
 
 
 class StabilityTracker:
-    """Отслеживает неизменность `(size, mtime)` файлов между сканами.
+    """Tracks whether file `(size, mtime)` values stay unchanged between scans.
 
-    Файл считается стабильным, если его отпечаток не менялся в течение
-    `stability_seconds`. Смена размера/mtime перезапускает окно. Исчезнувшие файлы
-    забываются. Состояние — в памяти процесса; детектор переживает рестарт за счёт
-    повторного скана (rescan-on-restart).
+    A file is stable once its fingerprint has not changed for `stability_seconds`. A change
+    in size or mtime restarts the window. Vanished files are forgotten. The state lives in
+    process memory; the detector survives a restart through rescan-on-restart.
     """
 
     def __init__(self) -> None:
-        # relative_path -> (size, mtime, время первого наблюдения отпечатка)
+        # relative_path -> (size, mtime, time of the first observation of the fingerprint)
         self._first_seen: dict[str, tuple[int, float, float]] = {}
 
     @beartype
@@ -155,11 +153,11 @@ class StabilityTracker:
         now: float,
         stability_seconds: float,
     ) -> tuple[tuple[FileFingerprint, ...], tuple[FileFingerprint, ...]]:
-        """Разделить отпечатки на стабильные и нестабильные, обновив состояние.
+        """Split fingerprints into stable and unstable, updating the state.
 
-        Файл стабилен, если отпечаток `(size, mtime)` не менялся дольше
-        `stability_seconds`. Первое наблюдение или изменение перезапускает окно.
-        При `stability_seconds == 0` файл стабилен сразу.
+        A file is stable once its `(size, mtime)` fingerprint has not changed for longer
+        than `stability_seconds`. A first observation or a change restarts the window. With
+        `stability_seconds == 0`, a file is stable immediately.
         """
         stable: list[FileFingerprint] = []
         unstable: list[FileFingerprint] = []
@@ -168,7 +166,7 @@ class StabilityTracker:
             seen.add(item.relative_path)
             previous = self._first_seen.get(item.relative_path)
             if previous is None or (previous[0], previous[1]) != (item.size, item.mtime):
-                # Первое наблюдение или файл изменился — окно начинается сейчас.
+                # First observation or the file changed — the window starts now.
                 self._first_seen[item.relative_path] = (item.size, item.mtime, now)
                 observed_at = now
             else:
@@ -183,23 +181,23 @@ class StabilityTracker:
 
     @beartype
     def reset(self) -> None:
-        """Забыть наблюдения (например, перед чистым прогоном)."""
+        """Forget all observations (for example, before a clean run)."""
         self._first_seen.clear()
 
 
 @beartype
 def folder_for(settings: TemporalSettings) -> str:
-    """Папка входа относительно корня workspace (то, что ждёт `run_ingestion`)."""
+    """The input folder relative to the workspace root (what `run_ingestion` expects)."""
     return settings.input_dir.relative_to(settings.workspace_root).as_posix()
 
 
 class Detector:
-    """Детектор новых файлов: скан, стабильность, чтение durable-ключа.
+    """The new-file detector: scan, stability, and durable-key read.
 
-    `store` — необязательный `StateStore` (Lab 02). Если задан, `pending` пропускает
-    батчи, для которых уже стоит ключ `ingest:<batch_id>`. `_submitted` помнит
-    батчи, отправленные этим процессом (дедуп «в полёте»); после рестарта память
-    пуста — детектор снова видит файл, если ключ ещё не поставлен.
+    `store` is an optional `StateStore` (Lab 02). When set, `pending` skips batches whose
+    `ingest:<batch_id>` key already exists. `_submitted` remembers batches sent by this
+    process (in-flight deduplication); after a restart the memory is empty, so the detector
+    sees the file again if the key has not been set yet.
     """
 
     def __init__(
@@ -217,7 +215,7 @@ class Detector:
 
     @beartype
     def scan(self, *, now: float | None = None) -> ScanOutcome:
-        """Один скан: отпечатки, стабильность, сборка batch."""
+        """One scan: fingerprints, stability, and batch assembly."""
         root = self.settings.input_dir
         moment = time.monotonic() if now is None else now
         fingerprints = [fingerprint(path, root) for path in iter_input_files(root)]
@@ -241,14 +239,14 @@ class Detector:
 
     @beartype
     def is_processed(self, batch_id: str) -> bool:
-        """Стоит ли durable-ключ `ingest:<batch_id>` (читает детектор, ставит Activity)."""
+        """Whether the `ingest:<batch_id>` durable key exists (read here, set by the Activity)."""
         if self.store is None:
             return False
         return self.store.has_operation(self.task_id, ingest_batch_key(batch_id))
 
     @beartype
     def pending(self, *, now: float | None = None) -> DetectedBatch | None:
-        """Batch, который нужно запустить: есть файлы, нет ключа и он не отправлен."""
+        """The batch to start: it has files, no key, and has not been submitted yet."""
         batch = self.scan(now=now).batch
         if batch is None:
             return None
@@ -260,7 +258,7 @@ class Detector:
 
     @beartype
     def mark_submitted(self, batch: DetectedBatch) -> None:
-        """Запомнить, что batch отправлен на ингест (дедуп «в полёте»)."""
+        """Remember that the batch was sent to ingest (in-flight deduplication)."""
         self._submitted.add(batch.batch_id)
 
 
@@ -271,7 +269,7 @@ def detect_once(
     store: StateStore | None = None,
     now: float | None = None,
 ) -> ScanOutcome:
-    """Один проход детектора (для CLI `detect-once` и тестов)."""
+    """A single detector pass (for the `detect-once` CLI command and tests)."""
     cfg = settings if settings is not None else temporal_settings()
     detector = Detector(cfg, store=store)
     return detector.scan(now=now)
@@ -285,10 +283,10 @@ def iter_watch(
     interval: float | None = None,
     now: float | None = None,
 ) -> Iterator[DetectedBatch]:
-    """Бесконечный генератор новых батчей (основа `detect-watch`).
+    """An infinite generator of new batches (the basis of `detect-watch`).
 
-    Каждую итерацию делает скан, отдаёт pending-batch и помечает его отправленным.
-    Ожидание между сканами — `interval` (по умолчанию `TEMPORAL_INGEST_INTERVAL_SECONDS`).
+    Each iteration scans, yields the pending batch, and marks it submitted. The pause between
+    scans is `interval` (default `TEMPORAL_INGEST_INTERVAL_SECONDS`).
     """
     detector = Detector(settings, store=store)
     pause = settings.ingest_interval_seconds if interval is None else interval

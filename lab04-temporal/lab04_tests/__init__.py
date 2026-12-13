@@ -1,10 +1,10 @@
-"""Пакет тестов Lab 04.
+"""The Lab 04 test package.
 
-Каталог назван `lab04_tests`, а **не** `tests`, намеренно. План предлагал
-`tests/__init__.py`, чтобы избежать граблей Lab 03 с дублированием `conftest`, но
-при общем `mypy_path` это сталкивается с уже существующим пакетом `tests` в
-Lab 03 (`Duplicate module named "tests"`). Уникальное имя пакета убирает коллизию
-и позволяет mypy/pyright реально проверять тесты Lab 04.
+The directory is named `lab04_tests`, deliberately **not** `tests`. A `tests/__init__.py` was
+considered to avoid the Lab 03 `conftest` duplication pitfall, but with a shared `mypy_path`
+it collides with the existing `tests` package in Lab 03 (`Duplicate module named "tests"`).
+A unique package name removes the collision and lets mypy/pyright really check the Lab 04
+tests.
 """
 
 from __future__ import annotations

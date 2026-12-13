@@ -1,20 +1,21 @@
-"""Workflows Lab 04: авто-ингест (`IngestWorkflow`) и отчёты по темам (`TopicReportWorkflow`).
+"""Lab 04 Workflows: auto-ingest (`IngestWorkflow`) and topic reports (`TopicReportWorkflow`).
 
-Workflow **только координирует**: они не пишут на диск, не ходят в LLM/ES и не
-импортируют `anlp_*` (иначе sandbox Temporal сломает детерминизм). Весь I/O живёт в
-`activities.py`; через Temporal history идут лишь мелкие pydantic-контракты из
-`contracts.py`.
+A Workflow **only coordinates**: it never writes to disk, calls the LLM/ES, or imports
+`anlp_*` (otherwise the Temporal sandbox breaks determinism). All I/O lives in
+`activities.py`; only the small pydantic contracts from `contracts.py` cross the Temporal
+history.
 
-Политика Activity (retries/timeouts/heartbeat) приходит в самом запросе —
-Workflow детерминирован и не читает окружение. Вызовы идут **по имени-строке**
+The Activity policy (retries/timeouts/heartbeat) arrives inside the request — the Workflow is
+deterministic and reads no environment. Calls use **string names**
 (`INGEST_ACTIVITY_NAME`/`FREEZE_SCOPE_ACTIVITY_NAME`/`ANALYZE_ACTIVITY_NAME`/
-`PUBLISH_REPORT_ACTIVITY_NAME`), чтобы не тянуть `activities.py` внутрь sandbox.
+`PUBLISH_REPORT_ACTIVITY_NAME`) so that `activities.py` never enters the sandbox.
 
-Дедуп — на уровне клиента (`client.py`): `USE_EXISTING` (running) + `REJECT_DUPLICATE`
-(закрытый успешный run); повторная обработка закрытого упавшего run — через rescan
-детектора (durable-ключ ставит Activity после успеха). `TopicReportWorkflow`
-дополнительно не вычисляет период через `datetime.now()`: период приходит входным
-аргументом (Schedule/CLI), иначе берётся детерминированный `workflow.now()`.
+Deduplication happens at the client level (`client.py`): `USE_EXISTING` (running) plus
+`REJECT_DUPLICATE` (a closed successful run); reprocessing a closed failed run happens
+through the detector rescan (the Activity sets the durable key after success).
+`TopicReportWorkflow` additionally never computes the period via `datetime.now()`: the period
+arrives as an input argument (Schedule/CLI), otherwise the deterministic `workflow.now()` is
+used.
 """
 
 from __future__ import annotations
@@ -44,16 +45,16 @@ from anlp_temporal.contracts import (
 
 @workflow.defn
 class IngestWorkflow:
-    """Авто-ингест одного batch: вызвать `ingest_activity` с конечными ретраями."""
+    """Auto-ingest of one batch: call `ingest_activity` with finite retries."""
 
     @workflow.run
     @beartype
     async def run(self, request: IngestRequest) -> IngestSummary:
-        """Выполнить Activity ингеста и вернуть сводку.
+        """Run the ingest Activity and return the summary.
 
-        `start_to_close_timeout`/`heartbeat_timeout`/`retry_policy` берутся из
-        политики запроса: без `heartbeat_timeout` убийство Worker'а ждало бы весь
-        `start_to_close_timeout`, и рестарт демонстрировался бы невоспроизводимо долго.
+        `start_to_close_timeout`/`heartbeat_timeout`/`retry_policy` come from the request
+        policy: without `heartbeat_timeout`, killing the Worker would wait for the full
+        `start_to_close_timeout` and a restart would take unreproducibly long to show up.
         """
         policy = request.policy
         summary = await workflow.execute_activity(
@@ -69,37 +70,37 @@ class IngestWorkflow:
 
 @beartype
 def _start_to_close(policy: ActivityPolicy) -> timedelta:
-    """Таймаут одного запуска Activity из политики запроса."""
+    """The single-run Activity timeout from the request policy."""
     return timedelta(seconds=policy.start_to_close_seconds)
 
 
 @beartype
 def _heartbeat_timeout(policy: ActivityPolicy) -> timedelta:
-    """Таймаут heartbeat Activity из политики запроса."""
+    """The Activity heartbeat timeout from the request policy."""
     return timedelta(seconds=policy.heartbeat_seconds)
 
 
 @beartype
 def _retry_policy(policy: ActivityPolicy) -> RetryPolicy:
-    """Конечная политика ретраев Activity из политики запроса."""
+    """The finite Activity retry policy from the request policy."""
     return RetryPolicy(maximum_attempts=policy.maximum_attempts)
 
 
 @workflow.defn
 class TopicReportWorkflow:
-    """Отчёт по темам: заморозка scope → анализ → публикация (Task 2).
+    """Topic report: scope freeze → analysis → publication.
 
-    `period` приходит входным аргументом (Schedule/CLI). Если он пуст, Workflow берёт
-    детерминированный fallback `workflow.now()` — **не** `datetime.now()`, иначе retry
-    дал бы другой период и второй отчёт. Цепочка из трёх Activity:
-    `freeze_scope_activity` → `analyze_activity` → `publish_report_activity`; между
-    шагами идут только ID и лёгкие ссылки (черновик отчёта — в файле).
+    `period` arrives as an input argument (Schedule/CLI). When empty, the Workflow uses the
+    deterministic `workflow.now()` fallback — **not** `datetime.now()`, which would give a
+    retry a different period and a second report. The chain of three Activities is
+    `freeze_scope_activity` → `analyze_activity` → `publish_report_activity`; only IDs and
+    light references pass between steps (the report draft lives in a file).
     """
 
     @workflow.run
     @beartype
     async def run(self, request: ReportRequest) -> ReportRef:
-        """Заморозить scope, проанализировать темы и опубликовать отчёт."""
+        """Freeze the scope, analyze topics, and publish the report."""
         period = request.period or workflow.now().strftime("%Y-%m-%dT%H:%M")
         policy = request.policy
         scope = await workflow.execute_activity(

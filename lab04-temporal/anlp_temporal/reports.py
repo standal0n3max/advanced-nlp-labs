@@ -1,22 +1,23 @@
-"""M3 — отчёты по темам: заморозка scope, публикация, реестр `_reports/index.json`.
+"""Topic reports: scope freeze, publication, and the `_reports/index.json` registry.
 
-Отчёт живёт **отдельно** от входных данных анализа:
+A report lives **separately** from the analysis input:
 
-- файл `workspace/data/_reports/topics_<period>.md` — сам markdown-отчёт;
-- запись в **отдельном** индексе `anlp_l0_reports` по `_id = report_id = sha1(period)`
-  (идемпотентный upsert: повтор публикации перезаписывает ту же запись);
-- `_reports/index.json` — история отчётов и указатель `latest` («запись в структуре
-  корпуса»): отчёт открывается с L0 через CLI `reports`/`reports-open`.
+- the file `workspace/data/_reports/topics_<period>.md` — the markdown report itself;
+- an entry in the **separate** index `anlp_l0_reports` keyed by
+  `_id = report_id = sha1(period)` (idempotent upsert: re-publishing overwrites the same
+  entry);
+- `_reports/index.json` — the report history and a `latest` pointer (the "entry in the
+  corpus structure"): a report opens from L0 via the `reports`/`reports-open` CLI commands.
 
-Почему **не** в `anlp_l0`: отчёт стал бы входным документом анализа и нарушил бы
-ТЗ Lab 04:509 («отчёты исключены из входных данных»). `anlp_l0_reports` + `index.json`
-дают «entry in corpus structure» (ТЗ:536), не засоряя корпус. Анализ читает scope из
-`anlp_l0` (отчётов там нет) через `elastic_backend` Lab 03; ингест дополнительно
-исключает `_reports/` аддитивным `exclude_dirs`.
+Why **not** in `anlp_l0`: the report would become an analysis input document and violate the
+rule that reports stay out of the analysis input. `anlp_l0_reports` plus `index.json` provide
+the "entry in corpus structure" without polluting the corpus. The analysis reads the scope
+from `anlp_l0` (which holds no reports) through the Lab 03 `elastic_backend`; ingestion
+additionally excludes `_reports/` via the additive `exclude_dirs`.
 
-`freeze_scope` фиксирует список `document_id` **в начале** run: retry/re-run видят один
-и тот же scope, даже если корпус вырос между попытками. `corpus_hash` — sha1
-отсортированного списка ID.
+`freeze_scope` fixes the `document_id` list **at the start** of the run: a retry/re-run sees
+the same scope even if the corpus grew between attempts. `corpus_hash` is the sha1 of the
+sorted ID list.
 """
 
 from __future__ import annotations
@@ -37,20 +38,20 @@ from anlp_nav.schemas import CorpusDocument
 from anlp_temporal.config import TemporalSettings
 from anlp_temporal.contracts import ReportRef, ReportScope, ReportStatus
 
-# Имя файла-реестра отчётов внутри папки `_reports`.
+# The name of the report-registry file inside the `_reports` folder.
 REPORT_INDEX_NAME = "index.json"
 
 
 @runtime_checkable
 class ReportIndexClient(Protocol):
-    """Структурный контракт ES-клиента для публикации отчёта (позволяет подменить)."""
+    """The structural contract of the ES client for report publication (allows substitution)."""
 
     def index(self, *, index: str, id: str, document: dict[str, object]) -> object: ...
 
 
 @runtime_checkable
 class ScopeBackend(Protocol):
-    """Структурный контракт бэкенда L0 для заморозки scope (`list_l0`)."""
+    """The structural contract of the L0 backend for the scope freeze (`list_l0`)."""
 
     def list_l0(
         self, *, page: int, page_size: int, complete: bool, cursor: str | None,
@@ -59,19 +60,19 @@ class ScopeBackend(Protocol):
 
 @beartype
 def _now_iso() -> str:
-    """Текущее время в ISO-формате (UTC)."""
+    """The current time in ISO format (UTC)."""
     return datetime.now(UTC).isoformat()
 
 
 @beartype
 def report_id_for(period: str) -> str:
-    """Стабильный `report_id` = sha1(period) (основа идемпотентного upsert)."""
+    """The stable `report_id` = sha1(period) (the basis of the idempotent upsert)."""
     return hashlib.sha1(period.encode("utf-8")).hexdigest()[:32]
 
 
 @beartype
 def corpus_hash_for(document_ids: Sequence[str]) -> str:
-    """Хэш замороженного scope — sha1 отсортированного списка `document_id`."""
+    """The hash of the frozen scope — sha1 of the sorted `document_id` list."""
     digest = hashlib.sha1()
     for document_id in sorted(document_ids):
         digest.update(document_id.encode("utf-8"))
@@ -81,19 +82,19 @@ def corpus_hash_for(document_ids: Sequence[str]) -> str:
 
 @beartype
 def report_relative_path(settings: TemporalSettings, period: str) -> str:
-    """Относительный путь файла отчёта (`_reports/topics_<period>.md`)."""
+    """The relative path of the report file (`_reports/topics_<period>.md`)."""
     return f"{settings.reports_dir}/topics_{period}.md"
 
 
 @beartype
 def report_file_path(settings: TemporalSettings, period: str) -> Path:
-    """Абсолютный путь файла отчёта (`workspace/data/_reports/topics_<period>.md`)."""
+    """The absolute path of the report file (`workspace/data/_reports/topics_<period>.md`)."""
     return settings.reports_path / f"topics_{period}.md"
 
 
 @beartype
 def index_file_path(settings: TemporalSettings) -> Path:
-    """Путь к реестру отчётов `_reports/index.json`."""
+    """The path to the report registry `_reports/index.json`."""
     return settings.reports_path / REPORT_INDEX_NAME
 
 
@@ -101,11 +102,11 @@ def index_file_path(settings: TemporalSettings) -> Path:
 def freeze_scope(
     settings: TemporalSettings, *, backend: ScopeBackend | None = None
 ) -> ReportScope:
-    """Заморозить scope анализа: отсортированные `document_id` из L0 `anlp_l0`.
+    """Freeze the analysis scope: the sorted `document_id` values from L0 `anlp_l0`.
 
-    По умолчанию читает L0 через `elastic_backend` Lab 03 (отчёты туда не входят).
-    `backend` можно передать явно (тесты: `MemoryBackend`). Пустой корпус даёт пустой
-    scope — Workflow тогда публикует `partial`-отчёт.
+    By default it reads L0 through the Lab 03 `elastic_backend` (which holds no reports).
+    `backend` can be passed explicitly (tests: `MemoryBackend`). An empty corpus yields an
+    empty scope — the Workflow then publishes a `partial` report.
     """
     source = backend if backend is not None else elastic_backend(nav_settings(base=settings.base))
     documents, _total, _cursor = source.list_l0(
@@ -117,7 +118,7 @@ def freeze_scope(
 
 @beartype
 def load_index(settings: TemporalSettings) -> dict[str, Any]:
-    """Прочитать `_reports/index.json` (или пустой реестр, если файла нет)."""
+    """Read `_reports/index.json` (or return an empty registry if the file is absent)."""
     path = index_file_path(settings)
     if not path.exists():
         return {"latest": "", "reports": []}
@@ -134,7 +135,7 @@ def load_index(settings: TemporalSettings) -> dict[str, Any]:
 
 @beartype
 def _write_index(settings: TemporalSettings, index: dict[str, Any]) -> None:
-    """Записать реестр отчётов (стабильный pretty-JSON с кириллицей)."""
+    """Write the report registry (stable pretty JSON with non-ASCII text preserved)."""
     path = index_file_path(settings)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
@@ -144,10 +145,10 @@ def _write_index(settings: TemporalSettings, index: dict[str, Any]) -> None:
 
 @beartype
 def update_index(settings: TemporalSettings, entry: dict[str, Any]) -> dict[str, Any]:
-    """Добавить/обновить запись отчёта в реестре и обновить указатель `latest`.
+    """Add or update a report entry in the registry and refresh the `latest` pointer.
 
-    Идемпотентно по `report_id`: повторная публикация того же периода заменяет запись,
-    а не плодит дубль (история сохраняется в порядке добавления).
+    Idempotent by `report_id`: re-publishing the same period replaces the entry instead of
+    duplicating it (history is kept in insertion order).
     """
     index = load_index(settings)
     report_id = str(entry["report_id"])
@@ -171,12 +172,12 @@ def publish_report(
     status: ReportStatus,
     client: ReportIndexClient | None = None,
 ) -> ReportRef:
-    """Опубликовать отчёт: файл + upsert `anlp_l0_reports` + `_reports/index.json`.
+    """Publish a report: the file, an `anlp_l0_reports` upsert, and `_reports/index.json`.
 
-    Порядок: сначала файл и индекс, затем реестр — durable-ключ `report:<period>` ставит
-    вызывающая Activity **после** этого вызова. Повторный вызов идемпотентен: файл
-    перезаписывается, запись в ES — по тому же `_id=report_id`, запись в реестре
-    заменяется. Возвращает лёгкий `ReportRef` (без текста).
+    Order: the file and index first, then the registry — the calling Activity sets the
+    durable key `report:<period>` **after** this call. A repeat call is idempotent: the file
+    is overwritten, the ES entry uses the same `_id=report_id`, and the registry entry is
+    replaced. Returns a light `ReportRef` (no text).
     """
     report_id = report_id_for(period)
     relative_path = report_relative_path(settings, period)
@@ -224,16 +225,16 @@ def publish_report(
 
 @beartype
 def reports_list(settings: TemporalSettings) -> dict[str, Any]:
-    """Реестр отчётов для CLI `reports` (история + указатель `latest`)."""
+    """The report registry for the `reports` CLI command (history plus the `latest` pointer)."""
     return load_index(settings)
 
 
 @beartype
 def reports_open(settings: TemporalSettings, report_id: str) -> str | None:
-    """Прочитать markdown-отчёт по `report_id` из реестра (для CLI `reports-open`).
+    """Read the markdown report by `report_id` from the registry (for the `reports-open` CLI).
 
-    Возвращает `None`, если отчёт не найден. Путь берётся из реестра, поэтому
-    открытие идёт «с L0» — через структуру корпуса, а не по угадыванию имени файла.
+    Returns `None` when the report is missing. The path comes from the registry, so opening
+    works "from L0" through the corpus structure rather than by guessing a file name.
     """
     index = load_index(settings)
     for item in cast(list[dict[str, Any]], index["reports"]):

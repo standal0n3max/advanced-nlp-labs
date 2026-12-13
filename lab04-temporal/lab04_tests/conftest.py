@@ -1,4 +1,4 @@
-"""Общие фикстуры тестов Lab 04: временный корень лабы и настройки Temporal."""
+"""Shared Lab 04 test fixtures: a temporary lab root and Temporal settings."""
 
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ from anlp_temporal.config import TemporalEnv, TemporalSettings, temporal_setting
 
 @beartype
 async def _start_local_env() -> WorkflowEnvironment:
-    """Запустить локальный Temporal dev-server с pydantic-конвертером.
+    """Start a local Temporal dev-server with the pydantic converter.
 
-    Обёртка нужна из-за неполной типизации `WorkflowEnvironment.start_local`
-    (`reportUnknownMemberType` в strict-режиме pyright) — держим это в одном месте.
+    The wrapper exists because `WorkflowEnvironment.start_local` is incompletely typed
+    (`reportUnknownMemberType` under pyright strict), so we keep it in one place.
     """
     env: WorkflowEnvironment = await WorkflowEnvironment.start_local(  # pyright: ignore[reportUnknownMemberType]
         data_converter=pydantic_data_converter,
@@ -31,7 +31,7 @@ async def _start_local_env() -> WorkflowEnvironment:
 
 @pytest.fixture
 def lab_root(tmp_path: Path) -> Path:
-    """Временный корень лабы с пустыми workspace/input/data/_reports/skills/traces."""
+    """A temporary lab root with empty workspace/input/data/_reports/skills/traces."""
     for name in ("skills", "traces"):
         (tmp_path / name).mkdir(parents=True, exist_ok=True)
     workspace = tmp_path / "workspace"
@@ -42,13 +42,13 @@ def lab_root(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def settings(lab_root: Path) -> Settings:
-    """Базовые настройки лабы, привязанные к временному корню."""
+    """The lab base settings bound to the temporary root."""
     return Settings(ANLP_LAB_ROOT=lab_root)
 
 
 @pytest.fixture
 def temporal_settings_fixture(settings: Settings) -> TemporalSettings:
-    """Настройки Lab 04 для тестов: мгновенная стабильность, малый интервал."""
+    """Lab 04 settings for tests: instant stability, a short interval."""
     env = TemporalEnv(
         TEMPORAL_STABILITY_SECONDS=0.0,
         TEMPORAL_INGEST_INTERVAL_SECONDS=0.1,
@@ -61,7 +61,7 @@ def temporal_settings_fixture(settings: Settings) -> TemporalSettings:
 def make_temporal_settings(
     settings: Settings,
 ) -> Callable[..., TemporalSettings]:
-    """Фабрика настроек Lab 04 с переопределением env-параметров (для тестов M2)."""
+    """A Lab 04 settings factory with env overrides (for the Temporal tests)."""
 
     def _make(**overrides: Any) -> TemporalSettings:
         env = TemporalEnv(
@@ -77,7 +77,7 @@ def make_temporal_settings(
 
 @pytest.fixture
 async def temporal_env() -> AsyncIterator[WorkflowEnvironment]:
-    """Локальный Temporal dev-server с pydantic-конвертером (реальные Workflow)."""
+    """A local Temporal dev-server with the pydantic converter (real Workflows)."""
     env = await _start_local_env()
     async with env:
         yield env
@@ -85,7 +85,7 @@ async def temporal_env() -> AsyncIterator[WorkflowEnvironment]:
 
 @beartype
 def write_input(lab_root: Path, name: str, text: str = "hello") -> Path:
-    """Записать файл в `workspace/input/` и вернуть путь."""
+    """Write a file into `workspace/input/` and return its path."""
     target = lab_root / "workspace" / "input" / name
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")

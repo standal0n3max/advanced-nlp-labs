@@ -1,4 +1,4 @@
-"""M0: настройки Lab 04 (композиция, изоляция путей, дефолты, env-overrides)."""
+"""Lab 04 settings: composition, path isolation, defaults, and env overrides."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from anlp_temporal.config import (
 
 
 def test_temporal_settings_isolates_paths(lab_root: Path) -> None:
-    """База берётся из `settings_for_lab`-совместимого Settings (изоляция путей)."""
+    """The base comes from a `settings_for_lab`-compatible Settings (path isolation)."""
     settings = temporal_settings(base=Settings(ANLP_LAB_ROOT=lab_root))
     assert settings.workspace_root == lab_root / "workspace"
     assert settings.input_dir == lab_root / "workspace" / "input"
@@ -24,7 +24,7 @@ def test_temporal_settings_isolates_paths(lab_root: Path) -> None:
 
 
 def test_temporal_settings_defaults() -> None:
-    """Дефолтные адрес/namespace/очередь, интервалы и индекс отчётов."""
+    """Default address/namespace/queue, intervals, and report index."""
     settings = temporal_settings(
         base=Settings(ANLP_LAB_ROOT=Path("/tmp/anlp-temporal-test")),
         env=TemporalEnv(),
@@ -43,7 +43,7 @@ def test_temporal_settings_defaults() -> None:
 
 
 def test_temporal_settings_accepts_env_overrides() -> None:
-    """Параметры Lab 04 переопределяются env-настройками."""
+    """Lab 04 parameters are overridden by env settings."""
     settings = temporal_settings(
         base=Settings(ANLP_LAB_ROOT=Path("/tmp/anlp-temporal-test")),
         env=TemporalEnv(
@@ -68,5 +68,5 @@ def test_temporal_settings_accepts_env_overrides() -> None:
 
 
 def test_lab_name() -> None:
-    """Имя лабы совпадает с папкой репозитория."""
+    """The lab name matches the repository folder."""
     assert TEMPORAL_LAB == "lab04-temporal"

@@ -1,4 +1,4 @@
-"""M3: mapping индекса отчётов `anlp_l0_reports` и идемпотентный bootstrap."""
+"""The `anlp_l0_reports` index mapping and the idempotent bootstrap."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from anlp_temporal.config import TemporalSettings
 
 
 class FakeIndices:
-    """Заглушка `client.indices` (exists/create) с учётом созданных индексов."""
+    """A `client.indices` stub (exists/create) that tracks created indices."""
 
     def __init__(self, existing: set[str] | None = None) -> None:
         self.created: list[str] = []
@@ -29,14 +29,14 @@ class FakeIndices:
 
 
 class FakeES:
-    """Мини-заглушка ES-клиента для `ensure_index`."""
+    """A minimal ES client stub for `ensure_index`."""
 
     def __init__(self, existing: set[str] | None = None) -> None:
         self.indices = FakeIndices(existing)
 
 
 def test_reports_mapping_has_expected_fields() -> None:
-    """Mapping содержит метаданные отчёта: id/period/path/title/status/corpus_hash."""
+    """The mapping holds report metadata: id/period/path/title/status/corpus_hash."""
     properties = reports_mapping()["properties"]
     assert set(properties) == {
         "report_id",
@@ -51,14 +51,14 @@ def test_reports_mapping_has_expected_fields() -> None:
     }
     assert properties["report_id"] == {"type": "keyword"}
     assert properties["documents_covered"] == {"type": "integer"}
-    # Векторов в индексе отчётов нет — отчёт открывается по report_id, не векторным поиском.
+    # The report index holds no vectors — a report opens by report_id, not by vector search.
     assert "embedding" not in properties
 
 
 def test_bootstrap_creates_index_once(
     temporal_settings_fixture: TemporalSettings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """`bootstrap_reports` создаёт индекс `anlp_l0_reports`, если его ещё нет."""
+    """`bootstrap_reports` creates the `anlp_l0_reports` index if it does not exist yet."""
     fake = FakeES()
 
     def fake_es_client(settings: Settings | None = None) -> FakeES:
@@ -74,7 +74,7 @@ def test_bootstrap_creates_index_once(
 def test_bootstrap_is_idempotent(
     temporal_settings_fixture: TemporalSettings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Повторный bootstrap не пересоздаёт существующий индекс (ensure_index)."""
+    """A repeat bootstrap does not recreate an existing index (ensure_index)."""
     fake = FakeES(existing={temporal_settings_fixture.index_reports})
 
     def fake_es_client(settings: Settings | None = None) -> FakeES:
