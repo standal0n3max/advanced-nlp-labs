@@ -35,28 +35,33 @@ Activity **идемпотентны**: `document_id`/`fragment_id` стабил�
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from collections.abc import AsyncGenerator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 from beartype import beartype
 from langchain_core.messages import AIMessage, BaseMessage
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from temporalio import activity
-
 from anlp_agent.catalog import Catalog
 from anlp_core.paths import relative_to_root, safe_path
 from anlp_core.schemas import IndexingStatus
 from anlp_core.trace import Tracer
+from anlp_harness.budgets import BudgetLedger
+from anlp_harness.cancel import token_from_deadline
 from anlp_harness.checkpoints import open_checkpointer
+from anlp_harness.config import harness_settings
+from anlp_harness.harness import build_harness, default_limits
 from anlp_harness.state import StateStore
-from anlp_nav.agents import NavStack, build_main_agent
 from anlp_nav.config import nav_settings
 from anlp_nav.es_backend import elastic_backend
 from anlp_nav.ingest import run_ingestion
 from anlp_nav.levels import iter_corpus_files
+from anlp_nav.search_tools import build_search_tools
 from anlp_temporal.config import TemporalSettings, temporal_settings
 from anlp_temporal.contracts import (
     ANALYZE_ACTIVITY_NAME,
@@ -76,7 +81,7 @@ from anlp_temporal.contracts import (
     report_period_key,
 )
 from anlp_temporal.detect import STATE_TASK_ID, iter_input_files
-from anlp_temporal.prompt import report_user_message
+from anlp_temporal.prompt import report_user_message, topic_review_prompt
 from anlp_temporal.reports import (
     ReportIndexClient,
     freeze_scope,
@@ -166,11 +171,14 @@ def open_state_store(settings: TemporalSettings) -> StateStore:
 
 
 @beartype
-def open_tracer(settings: TemporalSettings, batch_id: str) -> Tracer:
-    """Трейсер ингеста батча (`traces/ingest-<batch_id>-<run_id>.jsonl`)."""
+def open_tracer(settings: TemporalSettings, batch_id: str, *, prefix: str = "ingest") -> Tracer:
+    """Трейсер прогона (`traces/<prefix>-<label>-<run_id>.jsonl`).
+
+    `prefix` — `ingest` для батча авто-ингеста, `report` для анализа тем.
+    """
     traces_dir = settings.base.traces_dir
     traces_dir.mkdir(parents=True, exist_ok=True)
-    return Tracer(traces_dir, label=f"ingest-{batch_id}")
+    return Tracer(traces_dir, label=f"{prefix}-{batch_id}")
 
 
 @beartype
@@ -311,19 +319,6 @@ def report_draft_path(settings: TemporalSettings, period: str) -> Path:
 
 
 @beartype
-def _extract_document_ids(messages: Sequence[BaseMessage]) -> set[str]:
-    """Собрать `document_id`, упомянутые в ссылках результата (оценка покрытия)."""
-    found: set[str] = set()
-    for message in messages:
-        content = message.content
-        text = content if isinstance(content, str) else str(content)
-        for kind, value in _REF_RE.findall(text):
-            if kind == "document_id":
-                found.add(value)
-    return found
-
-
-@beartype
 def _last_answer(messages: Sequence[BaseMessage]) -> str:
     """Последнее содержательное сообщение ассистента (тело отчёта)."""
     for message in reversed(messages):
@@ -345,37 +340,101 @@ def _paused(messages: Sequence[BaseMessage]) -> bool:
 
 
 @beartype
+async def _build_report_harness(
+    settings: TemporalSettings,
+    *,
+    period: str,
+    total: int,
+    checkpointer: BaseCheckpointSaver[Any],
+    tracer: Tracer,
+) -> Any:
+    """Собрать харнесс анализа тем с corpus-level промптом (без делегирования).
+
+    Lab 03 `build_main_agent` использует общий `main_prompt()` («ответь на вопрос»),
+    а Task 2 — это **обзор корпуса**. Поэтому собираем харнесс Lab 02 напрямую:
+    поисковые инструменты Lab 03 (`build_search_tools`) + наш `topic_review_prompt`.
+    Делегирование не подключаем: обзор идёт одним агентом, чтобы покрытие scope было
+    наблюдаемым (а не спрятанным во вложенных прогонах).
+    """
+    hs = harness_settings()
+    nav_cfg = nav_settings(base=settings.base)
+    backend = elastic_backend(nav_cfg)
+    settings.base.runtime_dir.mkdir(parents=True, exist_ok=True)
+    ledger = BudgetLedger(
+        settings.base.runtime_dir / "budgets.sqlite",
+        default_limits(hs),
+        task_id=f"report:{period}",
+    )
+    token = token_from_deadline(hs.task_deadline_seconds)
+    tools = build_search_tools(backend, nav_cfg)
+    return await build_harness(
+        settings=settings.base,
+        harness=hs,
+        checkpointer=checkpointer,
+        tracer=tracer,
+        include_mcp=False,
+        token=token,
+        ledger=ledger,
+        task_id=f"report:{period}",
+        extra_tools=tools,
+        system_prompt=topic_review_prompt(period=period, documents_total=total),
+    )
+
+
+@beartype
+def coverage_from_trace(tracer: Tracer) -> set[str]:
+    """`document_id`, прочитанные инструментами, — из JSONL-трейса прогона.
+
+    Читаем `tool_result`-события трейса: в финальных сообщениях ссылки теряются из-за
+    компактификации, а трейс фиксирует каждый результат инструмента.
+    """
+    found: set[str] = set()
+    if not tracer.path.exists():
+        return found
+    for line in tracer.path.read_text(encoding="utf-8").splitlines():
+        try:
+            parsed: object = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(parsed, dict):
+            continue
+        record = cast("dict[str, object]", parsed)
+        if record.get("kind") != "tool_result":
+            continue
+        text = str(record.get("result", ""))
+        for kind, value in _REF_RE.findall(text):
+            if kind == "document_id":
+                found.add(value)
+    return found
+
+
+@beartype
 async def run_analysis(
     settings: TemporalSettings, period: str, scope: ReportScope
 ) -> AnalysisOutcome:
-    """Анализ тем: главный агент Lab 03 в харнессе Lab 02 обходит L1 scope → отчёт.
+    """Анализ тем: агент обходит L1/L2 scope корпуса и собирает markdown-отчёт.
 
     Scope заморожен (список `document_id`), поэтому даже если корпус вырос, анализ
     читает тот же набор. Тяжёлая сборка (ES-бэкенд, харнесс, чекпоинтер) — здесь;
-    Workflow остаётся детерминированным. Покрытие оценивается по ссылкам на
-    `document_id` в результате; непрочитанное и `[PAUSED]` дают статус `partial`.
+    Workflow остаётся детерминированным. Покрытие оценивается по фактически
+    прочитанным инструментами `document_id` (из трейса, а не из финальных сообщений —
+    их сворачивает компактификация); непрочитанное и `[PAUSED]` дают `partial`.
     """
     total = len(scope.document_ids)
-    nav_cfg = nav_settings(base=settings.base)
-    tracer = open_tracer(settings, f"report-{period}")
-    backend = elastic_backend(nav_cfg)
+    tracer = open_tracer(settings, period, prefix="report")
     async with open_checkpointer(settings.base.runtime_dir) as saver:
-        stack = NavStack(
-            nav=nav_cfg,
-            backend=backend,
-            checkpointer=saver,
-            tracer=tracer,
-            task_id=f"report:{period}",
+        harness = await _build_report_harness(
+            settings, period=period, total=total, checkpointer=saver, tracer=tracer
         )
-        harness = await build_main_agent(stack)
         message = report_user_message(period=period, documents_total=total)
         result = await harness.run_turn(message, thread_id=f"report:{period}")
     raw_messages = result.get("messages", [])
     messages: list[BaseMessage] = (
         cast("list[BaseMessage]", raw_messages) if isinstance(raw_messages, list) else []
     )
+    read_ids = coverage_from_trace(tracer)
     markdown = _last_answer(messages)
-    covered = len(_extract_document_ids(messages) & set(scope.document_ids))
+    covered = len(read_ids & set(scope.document_ids))
     status: ReportStatus = (
         "partial" if _paused(messages) or not markdown or covered < total else "completed"
     )
@@ -530,6 +589,7 @@ __all__ = [
     "IngestOutcome",
     "IngestRunner",
     "analyze_activity",
+    "coverage_from_trace",
     "freeze_scope_activity",
     "ingest_activity",
     "open_state_store",

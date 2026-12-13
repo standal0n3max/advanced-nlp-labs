@@ -31,11 +31,12 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import time
 from collections.abc import Sequence
 from typing import Any
 
 from beartype import beartype
+from temporalio.client import Client
+from temporalio.exceptions import WorkflowAlreadyStartedError
 
 from anlp_core.paths import relative_to_root, safe_path
 from anlp_harness.state import StateStore
@@ -109,24 +110,68 @@ def cmd_detect_once(settings: TemporalSettings) -> int:
         store.close()
 
 
-@beartype
-def cmd_detect_watch(settings: TemporalSettings, *, interval: float | None) -> int:
-    """Цикл детектора: печатать новые батчи по мере появления стабильных файлов."""
+async def run_detect_watch(
+    settings: TemporalSettings,
+    *,
+    interval: float | None,
+    max_batches: int | None = None,
+    max_scans: int | None = None,
+) -> list[dict[str, Any]]:
+    """Цикл детектора: на каждый новый стабильный batch **сам** стартовать ингест.
+
+    Это и есть «автоматический ингест» Task 1: детектор не просто печатает batch, а
+    запускает `IngestWorkflow` (дедуп `USE_EXISTING`/`REJECT_DUPLICATE`), поэтому файлы
+    попадают в корпус **без ручной команды** `start-ingest`. Возвращает список
+    запущенных батчей (для тестов/демо).
+
+    `max_batches` — выйти после N запущенных батчей; `max_scans` — выйти после N
+    проходов скана (нужно тестам, чтобы ограничить ожидание, когда батчей нет).
+    """
     store = _state_store(settings)
     detector = Detector(settings, store=store)
     pause = settings.ingest_interval_seconds if interval is None else interval
-    print(f"Наблюдение за {settings.input_dir} (интервал {pause}с, Ctrl+C для выхода)")
+    print(f"Наблюдение за {settings.input_dir} (интервал {pause}с, Ctrl+C для выхода)", flush=True)
+    started: list[dict[str, Any]] = []
+    client: Client | None = None
+    scans = 0
     try:
         while True:
+            scans += 1
             batch = detector.pending()
             if batch is not None:
                 detector.mark_submitted(batch)
-                print(_dump({"batch_id": batch.batch_id, "folder": batch.folder, "files": list(batch.files)}))
-            time.sleep(pause)
-    except KeyboardInterrupt:
-        return 130
+                if client is None:
+                    client = await connect_temporal(settings)
+                try:
+                    await start_ingest(client, settings, folder=batch.folder, batch_id=batch.batch_id)
+                    action = "ingest"
+                except WorkflowAlreadyStartedError:
+                    action = "skip (already started)"
+                payload: dict[str, Any] = {
+                    "batch_id": batch.batch_id,
+                    "folder": batch.folder,
+                    "files": list(batch.files),
+                    "action": action,
+                }
+                started.append(payload)
+                print(_dump(payload), flush=True)
+                if max_batches is not None and len(started) >= max_batches:
+                    return started
+            if max_scans is not None and scans >= max_scans:
+                return started
+            await asyncio.sleep(pause)
     finally:
         store.close()
+
+
+@beartype
+def cmd_detect_watch(settings: TemporalSettings, *, interval: float | None) -> int:
+    """Цикл детектора: запускать ингест новых батчей до Ctrl+C."""
+    try:
+        asyncio.run(run_detect_watch(settings, interval=interval))
+    except KeyboardInterrupt:
+        return 130
+    return 0
 
 
 @beartype
