@@ -34,7 +34,11 @@ flowchart TD
         Ingest3["ingest (deterministic + agentic)"]
     end
     subgraph L4[lab04-temporal: anlp-temporal]
-        Temporal[workflows/activities/schedules]
+        Temporal[workflows: IngestWorkflow, TopicReportWorkflow]
+        Sched[schedules: interval + overlap=SKIP]
+        Detect[detect: input-скан + стабильность + durable-ключи]
+        Acts[activities: ingest / freeze_scope / analyze / publish_report]
+        Reports[reports: anlp_l0_reports + _reports/index.json]
     end
     Common --> L1 --> L2 --> L3 --> L4
 ```
@@ -42,6 +46,23 @@ flowchart TD
 Зависимости строго линейные: `anlp-core` → `anlp-agent` → `anlp-harness` →
 `anlp-nav` → `anlp-temporal`. Каждая лаба самодостаточна для сдачи (свой
 README/CLI/tests/traces) и переиспользует предыдущую через публичные точки входа.
+
+## Temporal-автоматизация (Lab 04)
+
+Lab 04 не строит новый ReAct-цикл/планировщик/очередь: Temporal только
+**координирует**, весь I/O — в Activity.
+
+| Поток | Цепочка |
+|---|---|
+| Task 1 (авто-ингест) | `detect.py` (скан `input` + стабильность + чтение durable-ключа) → `client.start_ingest(id="ingest-<batch>", USE_EXISTING + REJECT_DUPLICATE)` → `IngestWorkflow` → `ingest_activity` → `anlp_nav.ingest.run_ingestion` (Lab 03) → L0/L1/L2 + ES |
+| Task 2 (отчёты) | `Schedule` (interval, `overlap=SKIP`) → `TopicReportWorkflow` → `freeze_scope_activity` (scope из `anlp_l0`) → `analyze_activity` (Lab 03-агент в харнессе Lab 02) → `publish_report_activity` (файл + `anlp_l0_reports` + `_reports/index.json`) |
+
+Границы: `workflows.py` импортирует только `temporalio` + `contracts.py` (sandbox);
+`langchain`/`elasticsearch`/`anlp_*` — только в `activities.py`. Через Temporal history
+идут лишь ID и лёгкие pydantic-контракты; крупные тексты — в файлах/артефактах.
+Идемпотентность двухуровневая: Temporal ID (`USE_EXISTING`/`REJECT_DUPLICATE`) +
+durable-ключи `ingest:<batch_id>`/`report:<period>` в `StateStore` (ставятся в Activity
+**после** успешной записи).
 
 ## Навигационные уровни (Lab 03)
 
@@ -62,8 +83,9 @@ README/CLI/tests/traces) и переиспользует предыдущую ч
 |---|---|---|
 | `anlp-core` | `config.settings_for_lab`, `llm.build_chat_model`/`build_embeddings`, `es.ensure_index`, `mcp.load_mcp_tools`, `skills.*`, `agent.build_agent` | все лабы |
 | `anlp-agent` | `anlp_agent.agent.build_organizer_agent` | Lab 02, Lab 03 |
-| `anlp-harness` | `anlp_harness.harness.*` (сборка харнесса, checkpoints) | Lab 03, Lab 04 |
-| `anlp-nav` | `anlp_nav.agents.*`, `anlp_nav.ingest.ingest_folder`, `anlp_nav.es_backend.elastic_backend` | Lab 04 |
+| `anlp-harness` | `anlp_harness.harness.*` (сборка харнесса, checkpoints), `anlp_harness.state.StateStore` (durable-ключи) | Lab 03, Lab 04 |
+| `anlp-nav` | `anlp_nav.agents.*`, `anlp_nav.ingest.ingest_folder`/`run_ingestion`, `anlp_nav.es_backend.elastic_backend`, `anlp_nav.search_tools.build_search_tools`, `anlp_nav.levels.*` | Lab 04 |
+| `anlp-agent` | `anlp_agent.catalog.Catalog` (статус `indexed`/`error`) | Lab 04 |
 
 ## Конфигурация
 

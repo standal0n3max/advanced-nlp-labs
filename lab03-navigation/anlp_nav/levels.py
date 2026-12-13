@@ -285,15 +285,28 @@ def build_document_levels(
 
 
 @beartype
-def iter_corpus_files(data_dir: Path) -> list[Path]:
-    """Все файлы-документы корпуса (отсортированы по относительному пути)."""
+def iter_corpus_files(
+    data_dir: Path, *, exclude_dirs: tuple[str, ...] = ()
+) -> list[Path]:
+    """Все файлы-документы корпуса (отсортированы по относительному пути).
+
+    `exclude_dirs` — аддитивный фильтр (по умолчанию пусто, поведение не меняется):
+    файл пропускается, если любой **каталог** его относительного пути назван в
+    `exclude_dirs`. Нужен Lab 04, чтобы служебная папка отчётов `_reports/` не
+    попадала во входные данные анализа (ТЗ Lab 04:509).
+    """
     if not data_dir.exists():
         return []
-    files = [
-        path
-        for path in data_dir.rglob("*")
-        if path.is_file() and path.suffix.lower() in DOCUMENT_SUFFIXES
-    ]
+    excluded = set(exclude_dirs)
+    files: list[Path] = []
+    for path in data_dir.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in DOCUMENT_SUFFIXES:
+            continue
+        if excluded:
+            directories = Path(relative_to_root(data_dir, path)).parts[:-1]
+            if excluded.intersection(directories):
+                continue
+        files.append(path)
     return sorted(files, key=lambda path: relative_to_root(data_dir, path))
 
 
@@ -313,12 +326,17 @@ def build_corpus_levels(
     *,
     id_resolver: IdResolver = default_document_id,
     max_fragment_lines: int = DEFAULT_MAX_FRAGMENT_LINES,
+    exclude_dirs: tuple[str, ...] = (),
 ) -> CorpusLevels:
-    """Построить L0/L1/L2 по всем документам корпуса (детерминированно)."""
+    """Построить L0/L1/L2 по всем документам корпуса (детерминированно).
+
+    `exclude_dirs` (по умолчанию пусто) пробрасывается в `iter_corpus_files`: Lab 04
+    исключает служебную папку отчётов `_reports/` из входных данных анализа.
+    """
     l0: list[CorpusDocument] = []
     l1: list[DocSummary] = []
     l2: list[Fragment] = []
-    for file_path in iter_corpus_files(data_dir):
+    for file_path in iter_corpus_files(data_dir, exclude_dirs=exclude_dirs):
         levels = build_document_levels(
             file_path,
             data_dir,

@@ -12,6 +12,7 @@ from anlp_nav.levels import (
     build_corpus_levels,
     build_document_levels,
     default_document_id,
+    iter_corpus_files,
     validate_levels,
 )
 from anlp_nav.schemas import CorpusDocument, DocSummary, Fragment
@@ -117,6 +118,34 @@ def test_document_without_headings(tmp_path: Path) -> None:
     assert len(levels.l1.structure) == 1
     assert levels.l1.structure[0].title == "(без заголовка)"
     assert len(levels.l2) == 2
+
+
+def test_exclude_dirs_filters_corpus(tmp_path: Path) -> None:
+    """Аддитивный `exclude_dirs` исключает служебные каталоги из корпуса.
+
+    По умолчанию (пустой кортеж) поведение не меняется; с `("_reports",)` файлы
+    отчётов не попадают в L0/L1/L2 — Lab 04 держит отчёты вне входных данных анализа.
+    """
+    _write(tmp_path, "topic/doc.md", DOC)
+    _write(tmp_path, "_reports/topics_2026.md", "# Отчёт\n\nТема.\n")
+
+    with_reports = build_corpus_levels(tmp_path, CORPUS_ID)
+    assert {doc.path for doc in with_reports.l0} == {"topic/doc.md", "_reports/topics_2026.md"}
+
+    without_reports = build_corpus_levels(tmp_path, CORPUS_ID, exclude_dirs=("_reports",))
+    assert {doc.path for doc in without_reports.l0} == {"topic/doc.md"}
+    assert all("_reports" not in fragment.path for fragment in without_reports.l2)
+
+
+def test_iter_corpus_files_exclude_dirs(tmp_path: Path) -> None:
+    """`iter_corpus_files` пропускает файлы из исключённых каталогов."""
+    _write(tmp_path, "a.md", "# A\n")
+    _write(tmp_path, "_reports/b.md", "# B\n")
+    _write(tmp_path, "sub/_reports/c.md", "# C\n")
+
+    assert len(iter_corpus_files(tmp_path)) == 3
+    kept = iter_corpus_files(tmp_path, exclude_dirs=("_reports",))
+    assert [path.name for path in kept] == ["a.md"]
 
 
 def test_empty_document(tmp_path: Path) -> None:
