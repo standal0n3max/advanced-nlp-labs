@@ -1,25 +1,25 @@
-# Хранилища: Компакция
+# Storage: Compaction
 
-## Обзор
+## Overview
 
-Документ 5 темы «Хранилища» описывает «Компакция». Раздел вводит понятие и его место в системе.
+Document 5 of the theme "Storage" describes "Compaction". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: компакция. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: compaction. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается компакция: механизм, параметры и влияние на производительность.
+The details cover compaction: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Формулировка отличается, но тема та же.
+Configuration examples and observations from practice are given. The wording differs, but the topic is the same.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Компакция»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Compaction": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Хранилища: Кэширование» (storage/06-caching.md).
+The topic intersects with the document "Storage: Caching" (storage/06-caching.md).
 
-Смежные разделы: хранилища, надёжность, наблюдаемость.
+Related sections: storage, reliability, observability.

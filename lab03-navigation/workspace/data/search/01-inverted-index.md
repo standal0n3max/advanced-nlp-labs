@@ -1,25 +1,25 @@
-# Поиск: Инвертированный индекс
+# Search: Inverted index
 
-## Обзор
+## Overview
 
-Документ 1 темы «Поиск» описывает «Инвертированный индекс». Раздел вводит понятие и его место в системе.
+Document 1 of the theme "Search" describes "Inverted index". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: инвертированный индекс. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: inverted index. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается инвертированный индекс: механизм, параметры и влияние на производительность.
+The details cover inverted index: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples and observations from practice are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Инвертированный индекс»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Inverted index": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Поиск: BM25» (search/02-bm25.md).
+The topic intersects with the document "Search: BM25" (search/02-bm25.md).
 
-Смежные разделы: поиск, надёжность, наблюдаемость.
+Related sections: search, reliability, observability.

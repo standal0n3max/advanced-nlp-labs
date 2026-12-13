@@ -1,27 +1,27 @@
-# Агенты: Делегирование
+# Agents: Delegation
 
-## Обзор
+## Overview
 
-Документ 4 темы «Агенты» описывает «Делегирование». Раздел вводит понятие и его место в системе.
+Document 4 of the theme "Agents" describes "Delegation". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: делегирование. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: delegation. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается делегирование: механизм, параметры и влияние на производительность.
+The details cover delegation: the mechanism, parameters, and impact on performance.
 
-FACT-CONTROL: делегирование субагенту сохраняет отдельный контекст
+FACT-CONTROL: delegating to a subagent preserves a separate context
 
-Приведены примеры конфигурации и наблюдения из практики. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples and observations from practice are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Делегирование»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Delegation": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Агенты: Guardrails» (agents/05-guardrails.md).
+The topic intersects with the document "Agents: Guardrails" (agents/05-guardrails.md).
 
-Смежные разделы: агенты, надёжность, наблюдаемость.
+Related sections: agents, reliability, observability.

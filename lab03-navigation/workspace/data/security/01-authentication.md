@@ -1,25 +1,25 @@
-# Безопасность: Аутентификация
+# Security: Authentication
 
-## Обзор
+## Overview
 
-Документ 1 темы «Безопасность» описывает «Аутентификация». Раздел вводит понятие и его место в системе.
+Document 1 of the theme "Security" describes "Authentication". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: аутентификация. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: authentication. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается аутентификация: механизм, параметры и влияние на производительность.
+The details cover authentication: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples and observations from practice are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Аутентификация»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Authentication": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Безопасность: Авторизация» (security/02-authorization.md).
+The topic intersects with the document "Security: Authorization" (security/02-authorization.md).
 
-Смежные разделы: безопасность, надёжность, наблюдаемость.
+Related sections: security, reliability, observability.

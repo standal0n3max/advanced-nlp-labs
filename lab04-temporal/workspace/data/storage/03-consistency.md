@@ -1,25 +1,25 @@
-# Хранилища: Консистентность
+# Storage: Consistency
 
-## Обзор
+## Overview
 
-Документ 3 темы «Хранилища» описывает «Консистентность»: понятие и его место в системе.
+Document 3 of the theme "Storage" describes "Consistency": the concept and its place in the system.
 
-Ключевой термин: консистентность. Далее — механизм, параметры и примеры.
+Key term: consistency. Next — the mechanism, parameters, and examples.
 
-## Детали
+## Details
 
-В деталях рассматривается консистентность: механизм, параметры и влияние на производительность.
+The details cover consistency: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации. Смысл близок к ранжированию по релевантности, но выражен иначе.
+Configuration examples are given. The meaning is close to relevance ranking, but phrased differently.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Консистентность»: границы применимости, задержка, стоимость.
+The section lists the limitations of "Consistency": applicability boundaries, latency, cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки.
+Contested claims that must not be accepted without verification are noted.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Поиск: Инвертированный индекс» (search/01-inverted-index.md).
+The topic intersects with the document "Search: Inverted index" (search/01-inverted-index.md).
 
-Смежные разделы: хранилища, надёжность, наблюдаемость.
+Related sections: storage, reliability, observability.

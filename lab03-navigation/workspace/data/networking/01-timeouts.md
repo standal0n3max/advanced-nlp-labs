@@ -1,25 +1,25 @@
-# Сети: Таймауты
+# Networking: Timeouts
 
-## Обзор
+## Overview
 
-Документ 1 темы «Сети» описывает «Таймауты». Раздел вводит понятие и его место в системе.
+Document 1 of the theme "Networking" describes "Timeouts". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: таймауты. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: timeouts. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается таймауты: механизм, параметры и влияние на производительность.
+The details cover timeouts: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples and observations from practice are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Таймауты»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Timeouts": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Сети: Ретраи» (networking/02-retries.md).
+The topic intersects with the document "Networking: Retries" (networking/02-retries.md).
 
-Смежные разделы: сети, надёжность, наблюдаемость.
+Related sections: networking, reliability, observability.

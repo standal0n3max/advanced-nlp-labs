@@ -35,40 +35,40 @@ from anlp_temporal.config import TEMPORAL_LAB
 THEMES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     (
         "storage",
-        "Хранилища",
-        (("Репликация", "replication"), ("Шардирование", "sharding"), ("Консистентность", "consistency")),
+        "Storage",
+        (("Replication", "replication"), ("Sharding", "sharding"), ("Consistency", "consistency")),
     ),
     (
         "search",
-        "Поиск",
-        (("Инвертированный индекс", "inverted-index"), ("Векторный поиск", "vector-search"), ("Гибрид", "hybrid")),
+        "Search",
+        (("Inverted index", "inverted-index"), ("Vector search", "vector-search"), ("Hybrid", "hybrid")),
     ),
     (
         "agents",
-        "Агенты",
-        (("Планирование", "planning"), ("Память", "memory"), ("Инструменты", "tools")),
+        "Agents",
+        (("Planning", "planning"), ("Memory", "memory"), ("Tools", "tools")),
     ),
     (
         "reliability",
-        "Надёжность",
-        (("Таймауты", "timeouts"), ("Ретраи", "retries"), ("Circuit breaker", "circuit-breaker")),
+        "Reliability",
+        (("Timeouts", "timeouts"), ("Retries", "retries"), ("Circuit breaker", "circuit-breaker")),
     ),
 )
 
 # The new-theme file for the corpus-growth scenario (placed in `input/`, not in the base corpus).
-GROWTH_THEME = ("observability", "Наблюдаемость")
-GROWTH_TOPIC = ("Трейсинг", "tracing")
+GROWTH_THEME = ("observability", "Observability")
+GROWTH_TOPIC = ("Tracing", "tracing")
 
 CONTROL_FACTS: tuple[tuple[str, str], ...] = (
-    ("FACT-CONTROL: кворум репликации требует строгого большинства узлов", "storage/01-replication.md"),
-    ("FACT-CONTROL: гибридный поиск объединяет BM25 и векторное ранжирование", "search/03-hybrid.md"),
-    ("FACT-CONTROL: circuit breaker размыкается после серии ошибок", "reliability/03-circuit-breaker.md"),
+    ("FACT-CONTROL: replication quorum requires a strict majority of nodes", "storage/01-replication.md"),
+    ("FACT-CONTROL: hybrid search combines BM25 and vector ranking", "search/03-hybrid.md"),
+    ("FACT-CONTROL: the circuit breaker opens after a series of errors", "reliability/03-circuit-breaker.md"),
 )
 
 PARAPHRASES: tuple[str, ...] = (
-    "Смысл близок к ранжированию по релевантности, но выражен иначе.",
-    "Это утверждение перефразирует идею, не совпадая дословно.",
-    "Формулировка отличается, но тема та же.",
+    "The meaning is close to relevance ranking, but phrased differently.",
+    "This statement paraphrases the idea without matching it word for word.",
+    "The wording differs, but the topic is the same.",
 )
 
 
@@ -84,31 +84,31 @@ def _document_text(
     """Assemble the document text: 4 sections, the control fact, and a cross-reference."""
     sections: list[tuple[str, list[str]]] = [
         (
-            "Обзор",
+            "Overview",
             [
-                f"Документ {index} темы «{theme_title}» описывает «{topic_title}»: понятие и его место в системе.",
-                f"Ключевой термин: {topic_title.lower()}. Далее — механизм, параметры и примеры.",
+                f"Document {index} of the theme \"{theme_title}\" describes \"{topic_title}\": the concept and its place in the system.",
+                f"Key term: {topic_title.lower()}. Next — the mechanism, parameters, and examples.",
             ],
         ),
         (
-            "Детали",
+            "Details",
             [
-                f"В деталях рассматривается {topic_title.lower()}: механизм, параметры и влияние на производительность.",
-                f"Приведены примеры конфигурации. {PARAPHRASES[index % len(PARAPHRASES)]}",
+                f"The details cover {topic_title.lower()}: the mechanism, parameters, and impact on performance.",
+                f"Configuration examples are given. {PARAPHRASES[index % len(PARAPHRASES)]}",
             ],
         ),
         (
-            "Ограничения",
+            "Limitations",
             [
-                f"Раздел перечисляет ограничения «{topic_title}»: границы применимости, задержка, стоимость.",
-                "Отмечены спорные утверждения, которые нельзя принимать без проверки.",
+                f"The section lists the limitations of \"{topic_title}\": applicability boundaries, latency, cost.",
+                "Contested claims that must not be accepted without verification are noted.",
             ],
         ),
         (
-            "Связи",
+            "Relations",
             [
-                f"Тема пересекается с документом «{related_title}» ({related}).",
-                f"Смежные разделы: {theme_title.lower()}, надёжность, наблюдаемость.",
+                f"The topic intersects with the document \"{related_title}\" ({related}).",
+                f"Related sections: {theme_title.lower()}, reliability, observability.",
             ],
         ),
     ]
@@ -117,7 +117,7 @@ def _document_text(
         blocks.append(f"## {heading}")
         for position, paragraph in enumerate(paragraphs):
             blocks.append(paragraph)
-            if fact is not None and heading == "Детали" and position == 0:
+            if fact is not None and heading == "Details" and position == 0:
                 blocks.append(fact)
     return "\n\n".join(blocks) + "\n"
 
@@ -148,7 +148,7 @@ def growth_document() -> tuple[str, str]:
     theme_slug, theme_title = GROWTH_THEME
     topic_title, topic_slug = GROWTH_TOPIC
     path = f"{theme_slug}/01-{topic_slug}.md"
-    text = _document_text(theme_title, topic_title, 1, None, "search/02-vector-search.md", "Поиск: Векторный поиск")
+    text = _document_text(theme_title, topic_title, 1, None, "search/02-vector-search.md", "Search: Vector search")
     return path, text
 
 

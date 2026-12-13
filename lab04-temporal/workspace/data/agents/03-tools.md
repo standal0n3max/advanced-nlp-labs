@@ -1,25 +1,25 @@
-# Агенты: Инструменты
+# Agents: Tools
 
-## Обзор
+## Overview
 
-Документ 3 темы «Агенты» описывает «Инструменты»: понятие и его место в системе.
+Document 3 of the theme "Agents" describes "Tools": the concept and its place in the system.
 
-Ключевой термин: инструменты. Далее — механизм, параметры и примеры.
+Key term: tools. Next — the mechanism, parameters, and examples.
 
-## Детали
+## Details
 
-В деталях рассматривается инструменты: механизм, параметры и влияние на производительность.
+The details cover tools: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации. Смысл близок к ранжированию по релевантности, но выражен иначе.
+Configuration examples are given. The meaning is close to relevance ranking, but phrased differently.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Инструменты»: границы применимости, задержка, стоимость.
+The section lists the limitations of "Tools": applicability boundaries, latency, cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки.
+Contested claims that must not be accepted without verification are noted.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Надёжность: Таймауты» (reliability/01-timeouts.md).
+The topic intersects with the document "Reliability: Timeouts" (reliability/01-timeouts.md).
 
-Смежные разделы: агенты, надёжность, наблюдаемость.
+Related sections: agents, reliability, observability.

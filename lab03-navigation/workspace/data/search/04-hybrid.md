@@ -1,27 +1,27 @@
-# Поиск: Гибрид
+# Search: Hybrid
 
-## Обзор
+## Overview
 
-Документ 4 темы «Поиск» описывает «Гибрид». Раздел вводит понятие и его место в системе.
+Document 4 of the theme "Search" describes "Hybrid". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: гибрид. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: hybrid. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается гибрид: механизм, параметры и влияние на производительность.
+The details cover hybrid: the mechanism, parameters, and impact on performance.
 
-FACT-CONTROL: гибридный поиск объединяет BM25 и векторное ранжирование
+FACT-CONTROL: hybrid search combines BM25 and vector ranking
 
-Приведены примеры конфигурации и наблюдения из практики. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples and observations from practice are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Гибрид»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Hybrid": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Поиск: Реранжирование» (search/05-reranking.md).
+The topic intersects with the document "Search: Reranking" (search/05-reranking.md).
 
-Смежные разделы: поиск, надёжность, наблюдаемость.
+Related sections: search, reliability, observability.

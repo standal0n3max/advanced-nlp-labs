@@ -104,7 +104,7 @@ def split_sections(document_id: str, text: str) -> list[Section]:
         return [
             Section(
                 section_id=section_id_for(document_id, 1),
-                title="(без заголовка)",
+                title="(no title)",
                 start_line=1,
                 end_line=len(lines),
             )
@@ -116,14 +116,14 @@ def split_sections(document_id: str, text: str) -> list[Section]:
         sections.append(
             Section(
                 section_id=section_id_for(document_id, 1),
-                title="(преамбула)",
+                title="(preamble)",
                 start_line=1,
                 end_line=heading_lines[0] - 1,
             )
         )
     for position, start in enumerate(heading_lines):
         end = heading_lines[position + 1] - 1 if position + 1 < len(heading_lines) else len(lines)
-        title = lines[start - 1].lstrip("#").strip() or "(без заголовка)"
+        title = lines[start - 1].lstrip("#").strip() or "(no title)"
         sections.append(
             Section(
                 section_id=section_id_for(document_id, start),
@@ -215,11 +215,11 @@ def build_summary(
 ) -> str:
     """Assemble the L1 summary from metadata and structure (not a quote of the L2 text)."""
     titles = ", ".join(section.title for section in sections[:6])
-    more = "" if len(sections) <= 6 else f" и ещё {len(sections) - 6}"
+    more = "" if len(sections) <= 6 else f" and {len(sections) - 6} more"
     return (
-        f"Документ «{title}» (категория: {category}). "
-        f"Разделов: {len(sections)} ({titles}{more}). "
-        f"Объём: {line_count} строк, {fragment_count} фрагментов L2."
+        f'Document "{title}" (category: {category}). '
+        f"Sections: {len(sections)} ({titles}{more}). "
+        f"Size: {line_count} lines, {fragment_count} L2 fragments."
     )
 
 

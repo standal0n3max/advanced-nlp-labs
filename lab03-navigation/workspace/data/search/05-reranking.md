@@ -1,27 +1,27 @@
-# Поиск: Реранжирование
+# Search: Reranking
 
-## Обзор
+## Overview
 
-Документ 5 темы «Поиск» описывает «Реранжирование». Раздел вводит понятие и его место в системе.
+Document 5 of the theme "Search" describes "Reranking". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: реранжирование. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: reranking. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается реранжирование: механизм, параметры и влияние на производительность.
+The details cover reranking: the mechanism, parameters, and impact on performance.
 
-FACT-CONTROL: реранжирование кросс-энкодером дороже по задержке
+FACT-CONTROL: cross-encoder reranking is more expensive in latency
 
-Приведены примеры конфигурации и наблюдения из практики. Формулировка отличается, но тема та же.
+Configuration examples and observations from practice are given. The wording differs, but the topic is the same.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Реранжирование»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Reranking": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Поиск: Анализаторы» (search/06-analyzers.md).
+The topic intersects with the document "Search: Analyzers" (search/06-analyzers.md).
 
-Смежные разделы: поиск, надёжность, наблюдаемость.
+Related sections: search, reliability, observability.

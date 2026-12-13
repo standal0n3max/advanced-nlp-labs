@@ -1,25 +1,25 @@
-# Сети: TLS
+# Networking: TLS
 
-## Обзор
+## Overview
 
-Документ 8 темы «Сети» описывает «TLS». Раздел вводит понятие и его место в системе.
+Document 8 of the theme "Networking" describes "TLS". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: tls. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: tls. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается tls: механизм, параметры и влияние на производительность.
+The details cover tls: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Формулировка отличается, но тема та же.
+Configuration examples and observations from practice are given. The wording differs, but the topic is the same.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «TLS»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "TLS": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Безопасность: Аутентификация» (security/01-authentication.md).
+The topic intersects with the document "Security: Authentication" (security/01-authentication.md).
 
-Смежные разделы: сети, надёжность, наблюдаемость.
+Related sections: networking, reliability, observability.

@@ -1,25 +1,25 @@
-# Хранилища: Репликация
+# Storage: Replication
 
-## Обзор
+## Overview
 
-Документ 1 темы «Хранилища» описывает «Репликация». Раздел вводит понятие и его место в системе.
+Document 1 of the theme "Storage" describes "Replication". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: репликация. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: replication. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается репликация: механизм, параметры и влияние на производительность.
+The details cover replication: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples and observations from practice are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Репликация»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Replication": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Хранилища: Шардирование» (storage/02-sharding.md).
+The topic intersects with the document "Storage: Sharding" (storage/02-sharding.md).
 
-Смежные разделы: хранилища, надёжность, наблюдаемость.
+Related sections: storage, reliability, observability.

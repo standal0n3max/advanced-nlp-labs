@@ -1,25 +1,25 @@
-# Поиск: Инвертированный индекс
+# Search: Inverted index
 
-## Обзор
+## Overview
 
-Документ 1 темы «Поиск» описывает «Инвертированный индекс»: понятие и его место в системе.
+Document 1 of the theme "Search" describes "Inverted index": the concept and its place in the system.
 
-Ключевой термин: инвертированный индекс. Далее — механизм, параметры и примеры.
+Key term: inverted index. Next — the mechanism, parameters, and examples.
 
-## Детали
+## Details
 
-В деталях рассматривается инвертированный индекс: механизм, параметры и влияние на производительность.
+The details cover inverted index: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Инвертированный индекс»: границы применимости, задержка, стоимость.
+The section lists the limitations of "Inverted index": applicability boundaries, latency, cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки.
+Contested claims that must not be accepted without verification are noted.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Поиск: Векторный поиск» (search/02-vector-search.md).
+The topic intersects with the document "Search: Vector search" (search/02-vector-search.md).
 
-Смежные разделы: поиск, надёжность, наблюдаемость.
+Related sections: search, reliability, observability.

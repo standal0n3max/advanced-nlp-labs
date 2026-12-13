@@ -1,7 +1,7 @@
-# Ранжирование результатов
+# Ranking results
 
-BM25 — вероятностная модель ранжирования, используемая по умолчанию в Elasticsearch.
-Она лучше TF-IDF на коротких и длинных документах за счёт насыщения частоты.
+BM25 is the default probabilistic ranking model in Elasticsearch.
+It beats TF-IDF on short and long documents thanks to frequency saturation.
 
-Факторы ранжирования: term frequency, inverse document frequency, длина поля.
-Настройка similarity позволяет сменить модель на TF-IDF или DFR.
+Ranking factors: term frequency, inverse document frequency, field length.
+Tuning similarity lets you switch the model to TF-IDF or DFR.

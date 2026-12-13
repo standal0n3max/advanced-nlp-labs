@@ -1,8 +1,8 @@
-# Индексы в Elasticsearch
+# Indexes in Elasticsearch
 
-Индекс — это логическое хранилище документов, разбитое на шарды.
-Mapping задаёт типы полей: text анализируется, keyword хранится как есть.
+An index is a logical store of documents, split into shards.
+Mapping defines field types: text is analyzed, keyword is stored as is.
 
-Для точного поиска по идентификаторам используйте keyword.
-Для полнотекстового поиска — text с анализатором.
-Alias позволяет переключать физические индексы без изменения клиента.
+Use keyword for exact search by identifiers.
+Use text with an analyzer for full-text search.
+An alias lets you switch physical indexes without changing the client.

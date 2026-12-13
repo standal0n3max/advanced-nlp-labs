@@ -1,26 +1,26 @@
-# Кэширование
+# Caching
 
-## Обзор
+## Overview
 
-Кэширование хранит результаты дорогих вычислений ближе к потребителю, чтобы
-повторный запрос не пересчитывал данные. В агентных системах кэшируют ответы LLM,
-результаты инструментов и эмбеддинги.
+Caching stores the results of expensive computations closer to the consumer, so that a
+repeated request does not recompute the data. In agent systems, LLM answers, tool results
+and embeddings are cached.
 
-## Детали
+## Details
 
-- **TTL** задаёт срок жизни записи: по истечении она считается устаревшей.
-- **Инвалидация** удаляет запись при изменении источника; без неё кэш отдаёт
-  устаревшие данные.
-- **Промах (miss)** и **попадание (hit)** — базовые метрики эффективности кэша.
-- **Вытеснение** (LRU/LFU) освобождает место, когда кэш заполнен.
+- **TTL** sets the lifetime of an entry: once it expires, the entry is considered stale.
+- **Invalidation** removes an entry when the source changes; without it the cache serves
+  stale data.
+- **Miss** and **hit** are the basic cache-efficiency metrics.
+- **Eviction** (LRU/LFU) frees space when the cache is full.
 
-## Ограничения
+## Limitations
 
-Кэш не является источником истины: он ускоряет чтение, но не заменяет хранилище.
-Некорректная инвалидация опаснее отсутствия кэша — она даёт тихо устаревший ответ.
+The cache is not a source of truth: it speeds up reads but does not replace storage.
+Incorrect invalidation is more dangerous than no cache — it yields a silently stale answer.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Хранилища: Консистентность» (storage/03-consistency.md).
+The topic intersects with the document "Storage: Consistency" (storage/03-consistency.md).
 
-FACT-CONTROL: кэш с истёкшим TTL не должен использоваться для ответа.
+FACT-CONTROL: a cache entry with an expired TTL must not be used for an answer.

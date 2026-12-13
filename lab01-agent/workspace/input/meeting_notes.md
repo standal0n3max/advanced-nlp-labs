@@ -1,7 +1,7 @@
-# Заметки встречи
+# Meeting notes
 
-Обсудили план индексации документов в Elasticsearch.
-Решили начать с лексического поиска, векторный добавить позже.
+We discussed the plan for indexing documents in Elasticsearch.
+We decided to start with lexical search and add vector search later.
 
-Задачи: настроить mapping, выбрать анализатор, определить выдержки.
-Следующая встреча — через неделю.
+Tasks: set up the mapping, choose an analyzer, define excerpts.
+The next meeting is in a week.

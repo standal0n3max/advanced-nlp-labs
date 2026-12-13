@@ -37,53 +37,53 @@ from anlp_core.config import settings_for_lab
 THEMES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     (
         "storage",
-        "Хранилища",
+        "Storage",
         (
-            ("Репликация", "replication"),
-            ("Шардирование", "sharding"),
-            ("Консистентность", "consistency"),
-            ("Снапшоты", "snapshots"),
-            ("Компакция", "compaction"),
-            ("Кэширование", "caching"),
-            ("Кворум", "quorum"),
-            ("Сжатие", "compression"),
+            ("Replication", "replication"),
+            ("Sharding", "sharding"),
+            ("Consistency", "consistency"),
+            ("Snapshots", "snapshots"),
+            ("Compaction", "compaction"),
+            ("Caching", "caching"),
+            ("Quorum", "quorum"),
+            ("Compression", "compression"),
         ),
     ),
     (
         "search",
-        "Поиск",
+        "Search",
         (
-            ("Инвертированный индекс", "inverted-index"),
+            ("Inverted index", "inverted-index"),
             ("BM25", "bm25"),
-            ("Векторный поиск", "vector-search"),
-            ("Гибрид", "hybrid"),
-            ("Реранжирование", "reranking"),
-            ("Анализаторы", "analyzers"),
-            ("Фасеты", "facets"),
-            ("Пагинация", "pagination"),
+            ("Vector search", "vector-search"),
+            ("Hybrid", "hybrid"),
+            ("Reranking", "reranking"),
+            ("Analyzers", "analyzers"),
+            ("Facets", "facets"),
+            ("Pagination", "pagination"),
         ),
     ),
     (
         "agents",
-        "Агенты",
+        "Agents",
         (
-            ("Планирование", "planning"),
-            ("Память", "memory"),
-            ("Инструменты", "tools"),
-            ("Делегирование", "delegation"),
+            ("Planning", "planning"),
+            ("Memory", "memory"),
+            ("Tools", "tools"),
+            ("Delegation", "delegation"),
             ("Guardrails", "guardrails"),
-            ("Трейсинг", "tracing"),
-            ("Компактификация", "compaction"),
-            ("Бюджеты", "budgets"),
+            ("Tracing", "tracing"),
+            ("Compaction", "compaction"),
+            ("Budgets", "budgets"),
         ),
     ),
     (
         "networking",
-        "Сети",
+        "Networking",
         (
-            ("Таймауты", "timeouts"),
-            ("Ретраи", "retries"),
-            ("Балансировка", "load-balancing"),
+            ("Timeouts", "timeouts"),
+            ("Retries", "retries"),
+            ("Load balancing", "load-balancing"),
             ("Circuit breaker", "circuit-breaker"),
             ("Backpressure", "backpressure"),
             ("Keep-alive", "keep-alive"),
@@ -93,16 +93,16 @@ THEMES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     ),
     (
         "security",
-        "Безопасность",
+        "Security",
         (
-            ("Аутентификация", "authentication"),
-            ("Авторизация", "authorization"),
-            ("Шифрование", "encryption"),
-            ("Аудит", "audit"),
-            ("Изоляция", "isolation"),
-            ("Секреты", "secrets"),
+            ("Authentication", "authentication"),
+            ("Authorization", "authorization"),
+            ("Encryption", "encryption"),
+            ("Audit", "audit"),
+            ("Isolation", "isolation"),
+            ("Secrets", "secrets"),
             ("Rate limit", "rate-limit"),
-            ("Инъекции", "injections"),
+            ("Injections", "injections"),
         ),
     ),
 )
@@ -112,44 +112,44 @@ THEMES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
 # `LAB03_PAGE_SIZE=10` (the first 10 documents are `agents/` and the start of `networking/`).
 CONTROL_FACTS: tuple[tuple[str, str], ...] = (
     (
-        "FACT-CONTROL: кворум репликации требует строгого большинства узлов",
+        "FACT-CONTROL: replication quorum requires a strict majority of nodes",
         "storage/07-quorum.md",
     ),
     (
-        "FACT-CONTROL: гибридный поиск объединяет BM25 и векторное ранжирование",
+        "FACT-CONTROL: hybrid search combines BM25 and vector ranking",
         "search/04-hybrid.md",
     ),
     (
-        "FACT-CONTROL: векторный поиск требует размерности dense_vector, равной модели эмбеддингов",
+        "FACT-CONTROL: vector search requires the dense_vector dimension to match the embedding model",
         "search/03-vector-search.md",
     ),
     (
-        "FACT-CONTROL: rate limit защищает сервис от исчерпания ресурсов",
+        "FACT-CONTROL: rate limit protects the service from resource exhaustion",
         "security/07-rate-limit.md",
     ),
     (
-        "FACT-CONTROL: реранжирование кросс-энкодером дороже по задержке",
+        "FACT-CONTROL: cross-encoder reranking is more expensive in latency",
         "search/05-reranking.md",
     ),
     (
-        "FACT-CONTROL: делегирование субагенту сохраняет отдельный контекст",
+        "FACT-CONTROL: delegating to a subagent preserves a separate context",
         "agents/04-delegation.md",
     ),
     (
-        "FACT-CONTROL: снапшот фиксирует согласованное состояние индекса",
+        "FACT-CONTROL: a snapshot captures a consistent state of the index",
         "storage/04-snapshots.md",
     ),
     (
-        "FACT-CONTROL: пагинация ограничивает ответ, но не общий результат",
+        "FACT-CONTROL: pagination limits the response but not the total result",
         "search/08-pagination.md",
     ),
 )
 
 # Semantic paraphrases of the same ideas (for vector-search testing).
 PARAPHRASES: tuple[str, ...] = (
-    "Смысл близок к ранжированию по релевантности, но выражен иначе.",
-    "Это утверждение перефразирует идею, не совпадая дословно.",
-    "Формулировка отличается, но тема та же.",
+    "The meaning is close to relevance ranking, but phrased differently.",
+    "This statement paraphrases the idea without matching it word for word.",
+    "The wording differs, but the topic is the same.",
 )
 
 
@@ -173,37 +173,37 @@ def _build_document_text(
     """
     sections: list[tuple[str, list[str]]] = [
         (
-            "Обзор",
+            "Overview",
             [
-                f"Документ {index} темы «{theme_title}» описывает «{topic_title}». "
-                f"Раздел вводит понятие и его место в системе.",
-                f"Ключевой термин раздела: {topic_title.lower()}. "
-                f"Далее рассматриваются механизм, параметры и практические примеры.",
+                f"Document {index} of the theme \"{theme_title}\" describes \"{topic_title}\". "
+                f"The section introduces the concept and its place in the system.",
+                f"Key term of the section: {topic_title.lower()}. "
+                f"Next, the mechanism, parameters, and practical examples are covered.",
             ],
         ),
         (
-            "Детали",
+            "Details",
             [
-                f"В деталях рассматривается {topic_title.lower()}: механизм, параметры и "
-                f"влияние на производительность.",
-                f"Приведены примеры конфигурации и наблюдения из практики. "
+                f"The details cover {topic_title.lower()}: the mechanism, parameters, and "
+                f"impact on performance.",
+                f"Configuration examples and observations from practice are given. "
                 f"{PARAPHRASES[index % len(PARAPHRASES)]}",
             ],
         ),
         (
-            "Ограничения",
+            "Limitations",
             [
-                f"Раздел перечисляет ограничения «{topic_title}»: границы применимости, "
-                f"влияние на задержку и стоимость.",
-                "Отмечены спорные утверждения, которые нельзя принимать без проверки, "
-                "и условия, при которых подход перестаёт работать.",
+                f"The section lists the limitations of \"{topic_title}\": applicability boundaries, "
+                f"impact on latency and cost.",
+                "Contested claims that must not be accepted without verification are noted, "
+                "along with the conditions under which the approach stops working.",
             ],
         ),
         (
-            "Связи",
+            "Relations",
             [
-                f"Тема пересекается с документом «{related_title}» ({related}).",
-                f"Смежные разделы: {theme_title.lower()}, надёжность, наблюдаемость.",
+                f"The topic intersects with the document \"{related_title}\" ({related}).",
+                f"Related sections: {theme_title.lower()}, reliability, observability.",
             ],
         ),
     ]
@@ -212,8 +212,8 @@ def _build_document_text(
         blocks.append(f"## {heading}")
         for position, paragraph in enumerate(paragraphs):
             blocks.append(paragraph)
-            # The control fact becomes its own paragraph in the "Детали" section.
-            if fact is not None and heading == "Детали" and position == 0:
+            # The control fact becomes its own paragraph in the "Details" section.
+            if fact is not None and heading == "Details" and position == 0:
                 blocks.append(fact)
     return "\n\n".join(blocks) + "\n"
 

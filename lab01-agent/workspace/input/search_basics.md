@@ -1,10 +1,10 @@
-# Основы поиска
+# Search basics
 
-Полнотекстовый поиск сопоставляет запрос пользователя с содержимым документов.
-Ключевые понятия: инвертированный индекс, токенизация, стемминг, ранжирование.
+Full-text search matches a user query against document content.
+Key concepts: inverted index, tokenization, stemming, ranking.
 
-Инвертированный индекс хранит отображение термин -> список документов и позиций.
-Это ядро любой поисковой системы: Elasticsearch, Lucene, Solr.
+The inverted index stores a mapping from term -> list of documents and positions.
+It is the core of any search engine: Elasticsearch, Lucene, Solr.
 
-Ранжирование BM25 учитывает частоту термина, длину документа и насыщение.
-Чем выше score, тем релевантнее документ запросу.
+BM25 ranking accounts for term frequency, document length, and saturation.
+The higher the score, the more relevant the document is to the query.

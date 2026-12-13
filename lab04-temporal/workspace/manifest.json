@@ -1,98 +1,98 @@
 [
   {
+    "document_id": "70a25f7b294a9e64f8451fa9dc22fa68",
+    "path": "agent-delegation.md",
+    "title": "Agents: delegation",
+    "hash": "9c8cbede725212201d1aee31dd179e711483b8d89478aca1591f8564c1adfed0"
+  },
+  {
     "document_id": "cf15b97bcacd9b1b73af6c7dfd189829",
     "path": "agents/01-planning.md",
-    "title": "Агенты: Планирование",
-    "hash": "c268bab95e6cb5e2869b237a1272a48c67bb85b607feac40c09dc1233eebf824"
+    "title": "Agents: Planning",
+    "hash": "2e85cd05237c2fc009a7c9ced0a148963a7983b7f649f2ed10f204a2b2fccaf2"
   },
   {
     "document_id": "c4e8e150c7f5af404ce5840cbf6688e8",
     "path": "agents/02-memory.md",
-    "title": "Агенты: Память",
-    "hash": "13767359ff32fed6c6b3c724e3ac807352b6864fdb0992216fd2877b5359fda8"
+    "title": "Agents: Memory",
+    "hash": "03e5b353890d14a3ca1105f8a40a6d004ba17f5868412a4de730fbeb25ed4c2a"
   },
   {
     "document_id": "0c68417137c9df76c818e7801075335d",
     "path": "agents/03-tools.md",
-    "title": "Агенты: Инструменты",
-    "hash": "9d331fa50238ed98573457836f6cecace8597cba865b1ec3e061d01dc5d7657a"
-  },
-  {
-    "document_id": "694745cc6dcf6b3d9180fb1a67457854",
-    "path": "agents/agent-delegation.md",
-    "title": "Агенты: делегирование",
-    "hash": "cdebbc2f8c6504ceff424ae5222f4a60669013112860cbddaab21a3c272049d1"
+    "title": "Agents: Tools",
+    "hash": "7fc3ab93b221c000fbbb22ab62b2133db4bf037bbb81ba8f0bc972244a643c87"
   },
   {
     "document_id": "ac6e9e09759c0315f3ebd4f7230e382c",
     "path": "caching.md",
-    "title": "Кэширование",
-    "hash": "09aee6fa3558523ab5ccc18a4038dfa5ca06d228e568d92cb392d8d1c4c9f971"
+    "title": "Caching",
+    "hash": "cd134db48388527f8cbdf851b3c2aa8d268480ec997006b7e93675edbb41b550"
   },
   {
     "document_id": "33c6fa81f49fd8833fd8d4075a6f3967",
     "path": "inverted-index.md",
-    "title": "Индекс инвертированный: устройство",
-    "hash": "6feca602eaf7d9ffc123290c2bff169beeae765380fd5b541a087d68ebbe3eff"
+    "title": "Inverted index: structure",
+    "hash": "b0301515f7073715ed4210a76fc8d7afb2a5ccfc77ee9d0d17d205a1ea1fa95d"
   },
   {
     "document_id": "be0c1a5eea0b7880c1e63863121eb7f8",
     "path": "reliability/01-timeouts.md",
-    "title": "Надёжность: Таймауты",
-    "hash": "5751aeaea8d4160e96afaad4e48ece026c96e99dced15d32a5fee408df5aa08f"
+    "title": "Reliability: Timeouts",
+    "hash": "4b502de1cceced3e5ef269bd0a6c54288da03059626db681fb4077a2bc12187f"
   },
   {
     "document_id": "19390e99ccc29847740a79a62ca210ca",
     "path": "reliability/02-retries.md",
-    "title": "Надёжность: Ретраи",
-    "hash": "9926c0ca3d19c5e1ecbdfce9f0a72d4c5b9a91c06b3645a5bf8224e5da87ce4d"
+    "title": "Reliability: Retries",
+    "hash": "115c0b167eb66a3ff0313cef7f3b8e0e95df902a23a6a8b2c409199ffba8b643"
   },
   {
     "document_id": "20e72e8dfc18b99044ecc4c9f2550a80",
     "path": "reliability/03-circuit-breaker.md",
-    "title": "Надёжность: Circuit breaker",
-    "hash": "ebd26375b4c4e5692af14c00afef48ba26b05a52601a51a12d38d18e62db6a6f"
+    "title": "Reliability: Circuit breaker",
+    "hash": "6bdc7e55c55393efabe383d3d84905daf6b7cb64540900bd956e80265ca3599a"
   },
   {
     "document_id": "33ddd860c22f78f28cfc8bf66fd80199",
     "path": "search/01-inverted-index.md",
-    "title": "Поиск: Инвертированный индекс",
-    "hash": "32f925e8ba510eb9aa82d1150d0fcdda9cd38bc92090929bef356cb847595d53"
+    "title": "Search: Inverted index",
+    "hash": "38f14af077c3be52e4fc59ec20280317f3866cb1b28cd6ba139c8e1fa8587698"
   },
   {
     "document_id": "a5745df7aaad851457815a4dd2264b32",
     "path": "search/02-vector-search.md",
-    "title": "Поиск: Векторный поиск",
-    "hash": "ab0f8d32a36e2e821c73d507681789679144579959a19e53c3e738d9d3f45c86"
+    "title": "Search: Vector search",
+    "hash": "335058f5138dddb95d06849306985c441a42ee5feec815baf5815e8a98a257cc"
   },
   {
     "document_id": "b9899cf36a8f54907122781cbc196012",
     "path": "search/03-hybrid.md",
-    "title": "Поиск: Гибрид",
-    "hash": "e218a2828a724ab21392521edebe62a70d30fd640f128cf79fdae4d1710cf3e2"
+    "title": "Search: Hybrid",
+    "hash": "3a0be0a3d7246609ef7dc4220c1f448632a1dde0642a19485af6448eea2709de"
   },
   {
     "document_id": "8b2d1de2ebd89cd2f8d9cd0d26866e21",
     "path": "storage/01-replication.md",
-    "title": "Хранилища: Репликация",
-    "hash": "a6f6ba3f24a832e297eb105d2274985a79dbd20f116bad4f59d69ee545ef57ae"
+    "title": "Storage: Replication",
+    "hash": "98bf8132b1f4110289575bc21a4e2ec911747248666ce3a4f9dbe4e62d19de63"
   },
   {
     "document_id": "c7aa864585048844b31c2755f8ed4ce6",
     "path": "storage/02-sharding.md",
-    "title": "Хранилища: Шардирование",
-    "hash": "1b6578809a42dc7b933123f52b823eb4fb780f7e5ba949cccf07f3f5b5e1b921"
+    "title": "Storage: Sharding",
+    "hash": "15b82dfbfb6fe3052016fee0b74705d09f5331ec2eef4ca8a8ec27cbec9afda3"
   },
   {
     "document_id": "9ba50406a2cc19d4f600a45e0ed96822",
     "path": "storage/03-consistency.md",
-    "title": "Хранилища: Консистентность",
-    "hash": "17492ed6e939db6b1164b35a369a174c07c51543acd3b9110f0977f435a72a93"
+    "title": "Storage: Consistency",
+    "hash": "d379102633a8f6d42c7d64d0ce32066cbc42558ef34337cf2ada0608f796cb28"
   },
   {
     "document_id": "23f208808ba5ea780a82c3a3bbbe6d69",
     "path": "tracing.md",
-    "title": "Наблюдаемость: трейсинг",
-    "hash": "364964951bbc34adf2b9c3ee05d41670a47ac6410e6ed004abed262cd1a2527d"
+    "title": "Observability: Tracing",
+    "hash": "1391c2da38965ebb774f1262e6634dc36fcfa25398353b675b8ca597d53e780c"
   }
 ]

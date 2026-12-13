@@ -1,20 +1,25 @@
-# Наблюдаемость: трейсинг
+# Observability: Tracing
 
-Трейсинг фиксирует путь запроса через систему: спаны, их длительности и связи.
+## Overview
 
-## Обзор
+Document 1 of the theme "Observability" describes "Tracing": the concept and its place in the system.
 
-Трейсинг показывает, где запрос проводит время и какие компоненты затронуты.
-Это основа диагностики задержек в распределённых системах.
+Key term: tracing. Next — the mechanism, parameters, and examples.
 
-## Детали
+## Details
 
-FACT-CONTROL: трейсинг связывает спаны в единый трейс по trace_id.
+The details cover tracing: the mechanism, parameters, and impact on performance.
 
-Каждый спан описывает операцию: имя, время начала/конца, родителя. Спаны собираются
-в дерево, а дерево — в трейс. Экспорт идёт в коллектор (например, OpenTelemetry).
+Configuration examples are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Трейсинг добавляет накладные расходы и требует семплинга при высокой нагрузке.
-Неполный семплинг искажает агрегаты.
+The section lists the limitations of "Tracing": applicability boundaries, latency, cost.
+
+Contested claims that must not be accepted without verification are noted.
+
+## Relations
+
+The topic intersects with the document "Search: Vector search" (search/02-vector-search.md).
+
+Related sections: observability, reliability, observability.

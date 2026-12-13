@@ -1,6 +1,6 @@
-# Runbook эксплуатации
+# Operations runbook
 
-Проверка здоровья кластера: GET _cluster/health, статус должен быть green или yellow.
-Перезапуск узла: остановить, дождаться перераспределения шардов, запустить.
+Cluster health check: GET _cluster/health, the status must be green or yellow.
+Node restart: stop, wait for shard reallocation, start.
 
-Мониторинг: следить за числом pending tasks и unassigned shards.
+Monitoring: watch the number of pending tasks and unassigned shards.

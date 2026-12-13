@@ -1,6 +1,6 @@
-# Векторный поиск
+# Vector search
 
-Векторный поиск находит ближайшие по смыслу документы в пространстве эмбеддингов.
-Используется ANN-алгоритм HNSW для быстрого приближённого поиска.
+Vector search finds documents nearest in meaning in the embedding space.
+It uses the ANN algorithm HNSW for fast approximate search.
 
-Метрика близости — косинусная или евклидова. Индекс HNSW хранит граф соседей.
+The similarity metric is cosine or Euclidean. The HNSW index stores a neighbor graph.

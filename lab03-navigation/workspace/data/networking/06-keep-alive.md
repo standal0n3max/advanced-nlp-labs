@@ -1,25 +1,25 @@
-# Сети: Keep-alive
+# Networking: Keep-alive
 
-## Обзор
+## Overview
 
-Документ 6 темы «Сети» описывает «Keep-alive». Раздел вводит понятие и его место в системе.
+Document 6 of the theme "Networking" describes "Keep-alive". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: keep-alive. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: keep-alive. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается keep-alive: механизм, параметры и влияние на производительность.
+The details cover keep-alive: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Смысл близок к ранжированию по релевантности, но выражен иначе.
+Configuration examples and observations from practice are given. The meaning is close to relevance ranking, but phrased differently.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Keep-alive»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Keep-alive": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Сети: DNS» (networking/07-dns.md).
+The topic intersects with the document "Networking: DNS" (networking/07-dns.md).
 
-Смежные разделы: сети, надёжность, наблюдаемость.
+Related sections: networking, reliability, observability.

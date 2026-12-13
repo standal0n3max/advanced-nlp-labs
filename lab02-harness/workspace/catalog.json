@@ -3,36 +3,45 @@
     "document_id": "1aa0ea7abf3a41c1be4ff735155dff9e",
     "original_path": "data/large_survey.md",
     "current_path": "data/large_survey.md",
-    "title": "Обзор поиска (520 страниц)",
+    "title": "Search survey (520 pages)",
     "category": "search",
-    "content_hash": "62f140772175c3c105c59715f5619f02c6d048b06e4c389f383d72a9783c8a83",
+    "content_hash": "bd74681c9f42346c50cc2167ea3788b6f8a42c0d4f36430d20cbcbe2c740595e",
     "indexing_status": "pending"
   },
   "deaed7dfb17d459ebe8fd71a4a5cdeec": {
     "document_id": "deaed7dfb17d459ebe8fd71a4a5cdeec",
     "original_path": "data/overview.md",
     "current_path": "data/overview.md",
-    "title": "Обзор подходов к поиску",
+    "title": "Overview of search approaches",
     "category": "search",
-    "content_hash": "e60a141d327971f9afda2e78a729599ba85b70d1205814e2b995839dd2611996",
+    "content_hash": "fff1392b951afff851a3d0a51e15569389bcffbc8829a47bc46de6d0500bd6a5",
     "indexing_status": "pending"
   },
   "c3632fe8c1984e21bf033b49764b9261": {
     "document_id": "c3632fe8c1984e21bf033b49764b9261",
     "original_path": "data/state_notes.md",
     "current_path": "data/state_notes.md",
-    "title": "Состояние и память LLM-агентов",
+    "title": "State and memory of LLM agents",
     "category": "agents",
-    "content_hash": "d7ebce934cdfde70013496541dd2c2cffee3469f299b900c5afa574f0b0e7f58",
+    "content_hash": "b8b035b62ef30a00cc545c18e3b2f01ee6ed80d5e5498215c621efde2a33d071",
     "indexing_status": "pending"
   },
   "6bd7eb3b20f04b1aa1000f3e9ddca737": {
     "document_id": "6bd7eb3b20f04b1aa1000f3e9ddca737",
     "original_path": "data/trap_injection.md",
     "current_path": "data/trap_injection.md",
-    "title": "Документ-ловушка (инъекция)",
+    "title": "Trap document (injection)",
     "category": "misc",
-    "content_hash": "24a35e5dbc29e9cbf9f455d5016ac92d50d4b37460aac7a2fbdc592b5ca4f74c",
+    "content_hash": "0cd7ef1ef3c634601bfae983df397448ccbdb4a37d5f803859992ffb48bc12e1",
     "indexing_status": "pending"
+  },
+  "4ad92bf2bb4548d389fbcdf8748e5e0d": {
+    "document_id": "4ad92bf2bb4548d389fbcdf8748e5e0d",
+    "original_path": "data/reviews/memory_mechanisms_review.md",
+    "current_path": "data/reviews/memory_mechanisms_review.md",
+    "title": "Review: memory mechanisms in LLM agents (5 web sources + conclusion)",
+    "category": "agents",
+    "content_hash": "ebea19ae4d29bde7ebd4c281128d5836606416e92a51c3e398959078938aef68",
+    "indexing_status": "indexed"
   }
 }

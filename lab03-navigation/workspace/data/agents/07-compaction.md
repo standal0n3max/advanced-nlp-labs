@@ -1,25 +1,25 @@
-# Агенты: Компактификация
+# Agents: Compaction
 
-## Обзор
+## Overview
 
-Документ 7 темы «Агенты» описывает «Компактификация». Раздел вводит понятие и его место в системе.
+Document 7 of the theme "Agents" describes "Compaction". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: компактификация. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: compaction. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается компактификация: механизм, параметры и влияние на производительность.
+The details cover compaction: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples and observations from practice are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Компактификация»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Compaction": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Агенты: Бюджеты» (agents/08-budgets.md).
+The topic intersects with the document "Agents: Budgets" (agents/08-budgets.md).
 
-Смежные разделы: агенты, надёжность, наблюдаемость.
+Related sections: agents, reliability, observability.

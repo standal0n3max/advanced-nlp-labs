@@ -48,11 +48,11 @@ def fixture_pages(count: int = 60) -> list[dict[str, str]]:
         slug = topic.replace(" ", "-")
         pages.append(
             {
-                "title": f"{topic.title()} — обзор {index}",
+                "title": f"{topic.title()} — overview {index}",
                 "href": f"https://fixtures.local/{slug}/page-{index}.html",
                 "body": (
-                    f"Материал по теме «{topic}» (документ {index}). "
-                    f"Ключевые аспекты, ограничения и спорные утверждения темы {topic}."
+                    f"Material on the topic \"{topic}\" (document {index}). "
+                    f"Key aspects, limitations, and contested claims of the topic {topic}."
                 ),
             }
         )
@@ -85,8 +85,8 @@ class FixtureSearch:
 # Content of the fixture HTTP responses (used by the local server).
 def _large_body() -> str:
     """Generate a large HTML response (to test the byte limit)."""
-    rows = "\n".join(f"<p>строка {i} с полезным текстом для проверки лимита</p>" for i in range(4000))
-    return f"<html><body><h1>Крупная страница</h1>\n{rows}\n</body></html>"
+    rows = "\n".join(f"<p>line {i} with useful text to test the limit</p>" for i in range(4000))
+    return f"<html><body><h1>Large page</h1>\n{rows}\n</body></html>"
 
 
 def _page_body(slug: str) -> str:
@@ -94,7 +94,7 @@ def _page_body(slug: str) -> str:
     title = slug.replace("-", " ").title()
     return (
         f"<html><body><h1>{title}</h1>"
-        f"<p>Проверяемый факт страницы {slug}: тема раскрыта с ограничениями.</p>"
+        f"<p>Verified fact of page {slug}: the topic is covered with limitations.</p>"
         f"</body></html>"
     )
 
@@ -120,7 +120,7 @@ class _FixtureHandler(BaseHTTPRequestHandler):
         if path == "/redirect":
             self._send(302, "", location="/page/search")
         elif path == "/unavailable":
-            self._send(503, "<html><body>Сервис недоступен</body></html>")
+            self._send(503, "<html><body>Service unavailable</body></html>")
         elif path == "/large":
             self._send(200, _large_body())
         elif path == "/page/loop":
@@ -129,7 +129,7 @@ class _FixtureHandler(BaseHTTPRequestHandler):
             slug = path[len("/page/") :] or "search"
             self._send(200, _page_body(slug))
         else:
-            self._send(404, "<html><body>Не найдено</body></html>")
+            self._send(404, "<html><body>Not found</body></html>")
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - base class signature
         """Silence the server log in tests."""

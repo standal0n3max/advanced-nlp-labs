@@ -1,4 +1,4 @@
-# README проектов
+# Projects README
 
-Список активных проектов и их краткое описание.
-Alpha — поиск, Beta — рекомендации, Gamma — аналитика.
+A list of active projects and their brief descriptions.
+Alpha — search, Beta — recommendations, Gamma — analytics.

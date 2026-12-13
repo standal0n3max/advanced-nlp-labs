@@ -13,99 +13,99 @@ from anlp_core.config import get_settings
 
 FILES: dict[str, str] = {
     "input/search_basics.md": (
-        "# Основы поиска\n\n"
-        "Полнотекстовый поиск сопоставляет запрос пользователя с содержимым документов.\n"
-        "Ключевые понятия: инвертированный индекс, токенизация, стемминг, ранжирование.\n\n"
-        "Инвертированный индекс хранит отображение термин -> список документов и позиций.\n"
-        "Это ядро любой поисковой системы: Elasticsearch, Lucene, Solr.\n\n"
-        "Ранжирование BM25 учитывает частоту термина, длину документа и насыщение.\n"
-        "Чем выше score, тем релевантнее документ запросу.\n"
+        "# Search basics\n\n"
+        "Full-text search matches a user query against document content.\n"
+        "Key concepts: inverted index, tokenization, stemming, ranking.\n\n"
+        "The inverted index stores a mapping from term -> list of documents and positions.\n"
+        "It is the core of any search engine: Elasticsearch, Lucene, Solr.\n\n"
+        "BM25 ranking accounts for term frequency, document length, and saturation.\n"
+        "The higher the score, the more relevant the document is to the query.\n"
     ),
     "input/search_ranking.md": (
-        "# Ранжирование результатов\n\n"
-        "BM25 — вероятностная модель ранжирования, используемая по умолчанию в Elasticsearch.\n"
-        "Она лучше TF-IDF на коротких и длинных документах за счёт насыщения частоты.\n\n"
-        "Факторы ранжирования: term frequency, inverse document frequency, длина поля.\n"
-        "Настройка similarity позволяет сменить модель на TF-IDF или DFR.\n"
+        "# Ranking results\n\n"
+        "BM25 is the default probabilistic ranking model in Elasticsearch.\n"
+        "It beats TF-IDF on short and long documents thanks to frequency saturation.\n\n"
+        "Ranking factors: term frequency, inverse document frequency, field length.\n"
+        "Tuning similarity lets you switch the model to TF-IDF or DFR.\n"
     ),
     "input/indexes_elastic.md": (
-        "# Индексы в Elasticsearch\n\n"
-        "Индекс — это логическое хранилище документов, разбитое на шарды.\n"
-        "Mapping задаёт типы полей: text анализируется, keyword хранится как есть.\n\n"
-        "Для точного поиска по идентификаторам используйте keyword.\n"
-        "Для полнотекстового поиска — text с анализатором.\n"
-        "Alias позволяет переключать физические индексы без изменения клиента.\n"
+        "# Indexes in Elasticsearch\n\n"
+        "An index is a logical store of documents, split into shards.\n"
+        "Mapping defines field types: text is analyzed, keyword is stored as is.\n\n"
+        "Use keyword for exact search by identifiers.\n"
+        "Use text with an analyzer for full-text search.\n"
+        "An alias lets you switch physical indexes without changing the client.\n"
     ),
     "input/indexes_mapping.md": (
-        "# Mapping и анализаторы\n\n"
-        "Анализатор состоит из character filters, tokenizer и token filters.\n"
-        "Стандартный анализатор разбивает текст по пробелам и приводит к нижнему регистру.\n\n"
-        "Явный mapping предотвращает динамическое создание неверных типов полей.\n"
-        "Поле indexed_at имеет тип date, excerpt_id — keyword для точного совпадения.\n"
+        "# Mapping and analyzers\n\n"
+        "An analyzer consists of character filters, a tokenizer, and token filters.\n"
+        "The standard analyzer splits text on whitespace and lowercases it.\n\n"
+        "An explicit mapping prevents the dynamic creation of wrong field types.\n"
+        "The indexed_at field has type date, excerpt_id is keyword for exact matching.\n"
     ),
     "input/projects/project_alpha.md": (
-        "# Проект Alpha\n\n"
-        "Цель: построить поисковый сервис по внутренней документации.\n"
-        "Стек: Elasticsearch 8, Python, FastAPI.\n\n"
-        "Этапы: сбор документов, индексация, поиск, ранжирование, обратная связь.\n"
-        "Ответственный: команда поиска. Срок: конец квартала.\n"
+        "# Project Alpha\n\n"
+        "Goal: build a search service over internal documentation.\n"
+        "Stack: Elasticsearch 8, Python, FastAPI.\n\n"
+        "Stages: document collection, indexing, search, ranking, feedback.\n"
+        "Owner: the search team. Deadline: end of the quarter.\n"
     ),
     "input/projects/project_beta.md": (
-        "# Проект Beta\n\n"
-        "Цель: система рекомендаций на основе истории запросов.\n"
-        "Использует векторные представления документов и запросов.\n\n"
-        "Метрики: recall@10, MRR, покрытие каталога.\n"
-        "Интеграция с поисковым сервисом Alpha через общий индекс.\n"
+        "# Project Beta\n\n"
+        "Goal: a recommendation system based on query history.\n"
+        "It uses vector representations of documents and queries.\n\n"
+        "Metrics: recall@10, MRR, catalog coverage.\n"
+        "Integration with the Alpha search service through a shared index.\n"
     ),
     "input/courses/nlp_intro.md": (
-        "# Введение в NLP\n\n"
-        "Обработка естественного языка изучает методы анализа текста.\n"
-        "Базовые задачи: классификация, NER, машинный перевод, вопрос-ответ.\n\n"
-        "Токенизация — первый шаг пайплайна. Эмбеддинги представляют слова векторами.\n"
-        "Трансформеры доминируют в современных NLP-системах.\n"
+        "# Introduction to NLP\n\n"
+        "Natural language processing studies methods of text analysis.\n"
+        "Basic tasks: classification, NER, machine translation, question answering.\n\n"
+        "Tokenization is the first step of the pipeline. Embeddings represent words as vectors.\n"
+        "Transformers dominate modern NLP systems.\n"
     ),
     "input/courses/nlp_embeddings.md": (
-        "# Эмбеддинги\n\n"
-        "Эмбеддинг — плотный вектор фиксированной размерности, кодирующий смысл текста.\n"
-        "Похожие по смыслу фрагменты имеют близкие векторы (косинусная близость).\n\n"
-        "Векторный поиск дополняет лексический: находит совпадения по смыслу, а не по словам.\n"
-        "Гибридный поиск объединяет BM25 и векторное ранжирование.\n"
+        "# Embeddings\n\n"
+        "An embedding is a dense vector of fixed dimension that encodes the meaning of text.\n"
+        "Fragments close in meaning have close vectors (cosine similarity).\n\n"
+        "Vector search complements lexical search: it finds matches by meaning, not by words.\n"
+        "Hybrid search combines BM25 and vector ranking.\n"
     ),
     "input/meeting_notes.md": (
-        "# Заметки встречи\n\n"
-        "Обсудили план индексации документов в Elasticsearch.\n"
-        "Решили начать с лексического поиска, векторный добавить позже.\n\n"
-        "Задачи: настроить mapping, выбрать анализатор, определить выдержки.\n"
-        "Следующая встреча — через неделю.\n"
+        "# Meeting notes\n\n"
+        "We discussed the plan for indexing documents in Elasticsearch.\n"
+        "We decided to start with lexical search and add vector search later.\n\n"
+        "Tasks: set up the mapping, choose an analyzer, define excerpts.\n"
+        "The next meeting is in a week.\n"
     ),
     "input/ambiguous_mixed.md": (
-        "# Заметка о поиске и проекте\n\n"
-        "Этот документ касается и поиска, и проектов одновременно.\n"
-        "С одной стороны, здесь описаны индексы и ранжирование.\n"
-        "С другой — план проекта Gamma и его этапы.\n\n"
-        "Неоднозначный пример для проверки классификации.\n"
+        "# A note about search and the project\n\n"
+        "This document concerns both search and projects at the same time.\n"
+        "On one hand, it describes indexes and ranking.\n"
+        "On the other, the plan of project Gamma and its stages.\n\n"
+        "An ambiguous example for testing classification.\n"
     ),
     "input/projects/readme.md": (
-        "# README проектов\n\n"
-        "Список активных проектов и их краткое описание.\n"
-        "Alpha — поиск, Beta — рекомендации, Gamma — аналитика.\n"
+        "# Projects README\n\n"
+        "A list of active projects and their brief descriptions.\n"
+        "Alpha — search, Beta — recommendations, Gamma — analytics.\n"
     ),
     "input/courses/readme.md": (
-        "# README курсов\n\n"
-        "Учебные материалы по NLP и поисковым системам.\n"
-        "Курс intro и курс embeddings.\n"
+        "# Courses README\n\n"
+        "Learning materials on NLP and search systems.\n"
+        "The intro course and the embeddings course.\n"
     ),
     "incoming/vector_search.md": (
-        "# Векторный поиск\n\n"
-        "Векторный поиск находит ближайшие по смыслу документы в пространстве эмбеддингов.\n"
-        "Используется ANN-алгоритм HNSW для быстрого приближённого поиска.\n\n"
-        "Метрика близости — косинусная или евклидова. Индекс HNSW хранит граф соседей.\n"
+        "# Vector search\n\n"
+        "Vector search finds documents nearest in meaning in the embedding space.\n"
+        "It uses the ANN algorithm HNSW for fast approximate search.\n\n"
+        "The similarity metric is cosine or Euclidean. The HNSW index stores a neighbor graph.\n"
     ),
     "incoming/ops_runbook.md": (
-        "# Runbook эксплуатации\n\n"
-        "Проверка здоровья кластера: GET _cluster/health, статус должен быть green или yellow.\n"
-        "Перезапуск узла: остановить, дождаться перераспределения шардов, запустить.\n\n"
-        "Мониторинг: следить за числом pending tasks и unassigned shards.\n"
+        "# Operations runbook\n\n"
+        "Cluster health check: GET _cluster/health, the status must be green or yellow.\n"
+        "Node restart: stop, wait for shard reallocation, start.\n\n"
+        "Monitoring: watch the number of pending tasks and unassigned shards.\n"
     ),
 }
 

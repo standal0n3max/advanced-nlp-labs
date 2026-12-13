@@ -1,25 +1,25 @@
-# Поиск: Анализаторы
+# Search: Analyzers
 
-## Обзор
+## Overview
 
-Документ 6 темы «Поиск» описывает «Анализаторы». Раздел вводит понятие и его место в системе.
+Document 6 of the theme "Search" describes "Analyzers". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: анализаторы. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: analyzers. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается анализаторы: механизм, параметры и влияние на производительность.
+The details cover analyzers: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Смысл близок к ранжированию по релевантности, но выражен иначе.
+Configuration examples and observations from practice are given. The meaning is close to relevance ranking, but phrased differently.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Анализаторы»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Analyzers": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Поиск: Фасеты» (search/07-facets.md).
+The topic intersects with the document "Search: Facets" (search/07-facets.md).
 
-Смежные разделы: поиск, надёжность, наблюдаемость.
+Related sections: search, reliability, observability.

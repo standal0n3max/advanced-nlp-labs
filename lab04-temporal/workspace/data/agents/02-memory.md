@@ -1,25 +1,25 @@
-# Агенты: Память
+# Agents: Memory
 
-## Обзор
+## Overview
 
-Документ 2 темы «Агенты» описывает «Память»: понятие и его место в системе.
+Document 2 of the theme "Agents" describes "Memory": the concept and its place in the system.
 
-Ключевой термин: память. Далее — механизм, параметры и примеры.
+Key term: memory. Next — the mechanism, parameters, and examples.
 
-## Детали
+## Details
 
-В деталях рассматривается память: механизм, параметры и влияние на производительность.
+The details cover memory: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации. Формулировка отличается, но тема та же.
+Configuration examples are given. The wording differs, but the topic is the same.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Память»: границы применимости, задержка, стоимость.
+The section lists the limitations of "Memory": applicability boundaries, latency, cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки.
+Contested claims that must not be accepted without verification are noted.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Агенты: Инструменты» (agents/03-tools.md).
+The topic intersects with the document "Agents: Tools" (agents/03-tools.md).
 
-Смежные разделы: агенты, надёжность, наблюдаемость.
+Related sections: agents, reliability, observability.

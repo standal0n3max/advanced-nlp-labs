@@ -1,27 +1,27 @@
-# Безопасность: Rate limit
+# Security: Rate limit
 
-## Обзор
+## Overview
 
-Документ 7 темы «Безопасность» описывает «Rate limit». Раздел вводит понятие и его место в системе.
+Document 7 of the theme "Security" describes "Rate limit". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: rate limit. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: rate limit. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается rate limit: механизм, параметры и влияние на производительность.
+The details cover rate limit: the mechanism, parameters, and impact on performance.
 
-FACT-CONTROL: rate limit защищает сервис от исчерпания ресурсов
+FACT-CONTROL: rate limit protects the service from resource exhaustion
 
-Приведены примеры конфигурации и наблюдения из практики. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples and observations from practice are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Rate limit»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Rate limit": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Безопасность: Инъекции» (security/08-injections.md).
+The topic intersects with the document "Security: Injections" (security/08-injections.md).
 
-Смежные разделы: безопасность, надёжность, наблюдаемость.
+Related sections: security, reliability, observability.

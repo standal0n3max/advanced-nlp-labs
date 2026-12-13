@@ -1,25 +1,25 @@
-# Безопасность: Авторизация
+# Security: Authorization
 
-## Обзор
+## Overview
 
-Документ 2 темы «Безопасность» описывает «Авторизация». Раздел вводит понятие и его место в системе.
+Document 2 of the theme "Security" describes "Authorization". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: авторизация. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: authorization. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается авторизация: механизм, параметры и влияние на производительность.
+The details cover authorization: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Формулировка отличается, но тема та же.
+Configuration examples and observations from practice are given. The wording differs, but the topic is the same.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Авторизация»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Authorization": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Безопасность: Шифрование» (security/03-encryption.md).
+The topic intersects with the document "Security: Encryption" (security/03-encryption.md).
 
-Смежные разделы: безопасность, надёжность, наблюдаемость.
+Related sections: security, reliability, observability.

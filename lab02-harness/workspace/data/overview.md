@@ -1,17 +1,17 @@
-# Обзор подходов к поиску
+# Overview of search approaches
 
-## Лексический поиск
-BM25 — вероятностная модель ранжирования по умолчанию в Elasticsearch.
-Учитывает частоту термина, длину документа и насыщение.
+## Lexical search
+BM25 is the default probabilistic ranking model in Elasticsearch.
+It accounts for term frequency, document length, and saturation.
 
-## Векторный поиск
-Эмбеддинги кодируют смысл; ANN (HNSW) даёт приближённый поиск ближайших соседей.
-Метрика — косинусная близость.
+## Vector search
+Embeddings encode meaning; ANN (HNSW) gives approximate nearest-neighbor search.
+The metric is cosine similarity.
 
-## Гибрид и реранжирование
-Гибрид объединяет BM25 и вектор. Кросс-энкодер реранжирует top-k, но дороже.
+## Hybrid and reranking
+The hybrid combines BM25 and vectors. A cross-encoder reranks top-k, but is more expensive.
 
-## Ограничения и спорные утверждения
-- Векторный поиск может «галлюцинировать» релевантность на редких доменах.
-- BM25 чувствителен к языку и требует настройки анализатора.
-- Универсально лучшего метода нет — спорно утверждать обратное.
+## Limitations and contested claims
+- Vector search can "hallucinate" relevance on rare domains.
+- BM25 is language-sensitive and needs analyzer tuning.
+- There is no universally best method — claiming otherwise is contested.

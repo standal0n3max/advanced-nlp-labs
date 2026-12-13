@@ -1,7 +1,7 @@
-# Заметка о поиске и проекте
+# A note about search and the project
 
-Этот документ касается и поиска, и проектов одновременно.
-С одной стороны, здесь описаны индексы и ранжирование.
-С другой — план проекта Gamma и его этапы.
+This document concerns both search and projects at the same time.
+On one hand, it describes indexes and ranking.
+On the other, the plan of project Gamma and its stages.
 
-Неоднозначный пример для проверки классификации.
+An ambiguous example for testing classification.

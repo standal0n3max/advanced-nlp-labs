@@ -1,27 +1,27 @@
-# Хранилища: Кворум
+# Storage: Quorum
 
-## Обзор
+## Overview
 
-Документ 7 темы «Хранилища» описывает «Кворум». Раздел вводит понятие и его место в системе.
+Document 7 of the theme "Storage" describes "Quorum". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: кворум. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: quorum. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается кворум: механизм, параметры и влияние на производительность.
+The details cover quorum: the mechanism, parameters, and impact on performance.
 
-FACT-CONTROL: кворум репликации требует строгого большинства узлов
+FACT-CONTROL: replication quorum requires a strict majority of nodes
 
-Приведены примеры конфигурации и наблюдения из практики. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples and observations from practice are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Кворум»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Quorum": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Хранилища: Сжатие» (storage/08-compression.md).
+The topic intersects with the document "Storage: Compression" (storage/08-compression.md).
 
-Смежные разделы: хранилища, надёжность, наблюдаемость.
+Related sections: storage, reliability, observability.

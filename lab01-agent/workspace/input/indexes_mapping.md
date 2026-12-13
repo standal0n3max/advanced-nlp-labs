@@ -1,7 +1,7 @@
-# Mapping и анализаторы
+# Mapping and analyzers
 
-Анализатор состоит из character filters, tokenizer и token filters.
-Стандартный анализатор разбивает текст по пробелам и приводит к нижнему регистру.
+An analyzer consists of character filters, a tokenizer, and token filters.
+The standard analyzer splits text on whitespace and lowercases it.
 
-Явный mapping предотвращает динамическое создание неверных типов полей.
-Поле indexed_at имеет тип date, excerpt_id — keyword для точного совпадения.
+An explicit mapping prevents the dynamic creation of wrong field types.
+The indexed_at field has type date, excerpt_id is keyword for exact matching.

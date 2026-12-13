@@ -1,7 +1,7 @@
-# Проект Beta
+# Project Beta
 
-Цель: система рекомендаций на основе истории запросов.
-Использует векторные представления документов и запросов.
+Goal: a recommendation system based on query history.
+It uses vector representations of documents and queries.
 
-Метрики: recall@10, MRR, покрытие каталога.
-Интеграция с поисковым сервисом Alpha через общий индекс.
+Metrics: recall@10, MRR, catalog coverage.
+Integration with the Alpha search service through a shared index.

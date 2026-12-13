@@ -1,25 +1,25 @@
-# Сети: Backpressure
+# Networking: Backpressure
 
-## Обзор
+## Overview
 
-Документ 5 темы «Сети» описывает «Backpressure». Раздел вводит понятие и его место в системе.
+Document 5 of the theme "Networking" describes "Backpressure". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: backpressure. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: backpressure. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается backpressure: механизм, параметры и влияние на производительность.
+The details cover backpressure: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Формулировка отличается, но тема та же.
+Configuration examples and observations from practice are given. The wording differs, but the topic is the same.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Backpressure»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Backpressure": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Сети: Keep-alive» (networking/06-keep-alive.md).
+The topic intersects with the document "Networking: Keep-alive" (networking/06-keep-alive.md).
 
-Смежные разделы: сети, надёжность, наблюдаемость.
+Related sections: networking, reliability, observability.

@@ -1,25 +1,25 @@
-# Поиск: Векторный поиск
+# Search: Vector search
 
-## Обзор
+## Overview
 
-Документ 2 темы «Поиск» описывает «Векторный поиск»: понятие и его место в системе.
+Document 2 of the theme "Search" describes "Vector search": the concept and its place in the system.
 
-Ключевой термин: векторный поиск. Далее — механизм, параметры и примеры.
+Key term: vector search. Next — the mechanism, parameters, and examples.
 
-## Детали
+## Details
 
-В деталях рассматривается векторный поиск: механизм, параметры и влияние на производительность.
+The details cover vector search: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации. Формулировка отличается, но тема та же.
+Configuration examples are given. The wording differs, but the topic is the same.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Векторный поиск»: границы применимости, задержка, стоимость.
+The section lists the limitations of "Vector search": applicability boundaries, latency, cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки.
+Contested claims that must not be accepted without verification are noted.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Поиск: Гибрид» (search/03-hybrid.md).
+The topic intersects with the document "Search: Hybrid" (search/03-hybrid.md).
 
-Смежные разделы: поиск, надёжность, наблюдаемость.
+Related sections: search, reliability, observability.

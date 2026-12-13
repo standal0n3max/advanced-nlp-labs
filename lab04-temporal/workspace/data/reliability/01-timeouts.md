@@ -1,25 +1,25 @@
-# Надёжность: Таймауты
+# Reliability: Timeouts
 
-## Обзор
+## Overview
 
-Документ 1 темы «Надёжность» описывает «Таймауты»: понятие и его место в системе.
+Document 1 of the theme "Reliability" describes "Timeouts": the concept and its place in the system.
 
-Ключевой термин: таймауты. Далее — механизм, параметры и примеры.
+Key term: timeouts. Next — the mechanism, parameters, and examples.
 
-## Детали
+## Details
 
-В деталях рассматривается таймауты: механизм, параметры и влияние на производительность.
+The details cover timeouts: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Таймауты»: границы применимости, задержка, стоимость.
+The section lists the limitations of "Timeouts": applicability boundaries, latency, cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки.
+Contested claims that must not be accepted without verification are noted.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Надёжность: Ретраи» (reliability/02-retries.md).
+The topic intersects with the document "Reliability: Retries" (reliability/02-retries.md).
 
-Смежные разделы: надёжность, надёжность, наблюдаемость.
+Related sections: reliability, reliability, observability.

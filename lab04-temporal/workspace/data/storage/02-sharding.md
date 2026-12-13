@@ -1,25 +1,25 @@
-# Хранилища: Шардирование
+# Storage: Sharding
 
-## Обзор
+## Overview
 
-Документ 2 темы «Хранилища» описывает «Шардирование»: понятие и его место в системе.
+Document 2 of the theme "Storage" describes "Sharding": the concept and its place in the system.
 
-Ключевой термин: шардирование. Далее — механизм, параметры и примеры.
+Key term: sharding. Next — the mechanism, parameters, and examples.
 
-## Детали
+## Details
 
-В деталях рассматривается шардирование: механизм, параметры и влияние на производительность.
+The details cover sharding: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации. Формулировка отличается, но тема та же.
+Configuration examples are given. The wording differs, but the topic is the same.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Шардирование»: границы применимости, задержка, стоимость.
+The section lists the limitations of "Sharding": applicability boundaries, latency, cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки.
+Contested claims that must not be accepted without verification are noted.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Хранилища: Консистентность» (storage/03-consistency.md).
+The topic intersects with the document "Storage: Consistency" (storage/03-consistency.md).
 
-Смежные разделы: хранилища, надёжность, наблюдаемость.
+Related sections: storage, reliability, observability.

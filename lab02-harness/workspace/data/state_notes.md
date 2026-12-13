@@ -1,11 +1,11 @@
-# Состояние и память LLM-агентов
+# State and memory of LLM agents
 
-## Подходы
-- История диалога в чекпоинтах (durable, SQLite/Postgres).
-- Компактификация завершённых сегментов в сводку.
-- Внешняя память: артефакты, каталог, очередь задач.
+## Approaches
+- Dialogue history in checkpoints (durable, SQLite/Postgres).
+- Compaction of completed segments into a summary.
+- External memory: artifacts, catalog, task queue.
 
-## Ограничения
-- Checkpoint не даёт exactly-once: возможны повторы в crash-window.
-- Идемпотентность обеспечивают ключи операций.
-- Рост контекста управляется рабочим окном ниже фактического.
+## Limitations
+- A checkpoint does not give exactly-once: repeats are possible in the crash window.
+- Idempotency is provided by operation keys.
+- Context growth is managed by a working window below the actual one.

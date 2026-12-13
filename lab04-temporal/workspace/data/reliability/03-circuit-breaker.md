@@ -1,27 +1,27 @@
-# Надёжность: Circuit breaker
+# Reliability: Circuit breaker
 
-## Обзор
+## Overview
 
-Документ 3 темы «Надёжность» описывает «Circuit breaker»: понятие и его место в системе.
+Document 3 of the theme "Reliability" describes "Circuit breaker": the concept and its place in the system.
 
-Ключевой термин: circuit breaker. Далее — механизм, параметры и примеры.
+Key term: circuit breaker. Next — the mechanism, parameters, and examples.
 
-## Детали
+## Details
 
-В деталях рассматривается circuit breaker: механизм, параметры и влияние на производительность.
+The details cover circuit breaker: the mechanism, parameters, and impact on performance.
 
-FACT-CONTROL: circuit breaker размыкается после серии ошибок
+FACT-CONTROL: the circuit breaker opens after a series of errors
 
-Приведены примеры конфигурации. Смысл близок к ранжированию по релевантности, но выражен иначе.
+Configuration examples are given. The meaning is close to relevance ranking, but phrased differently.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Circuit breaker»: границы применимости, задержка, стоимость.
+The section lists the limitations of "Circuit breaker": applicability boundaries, latency, cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки.
+Contested claims that must not be accepted without verification are noted.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Хранилища: Репликация» (storage/01-replication.md).
+The topic intersects with the document "Storage: Replication" (storage/01-replication.md).
 
-Смежные разделы: надёжность, надёжность, наблюдаемость.
+Related sections: reliability, reliability, observability.

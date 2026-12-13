@@ -1,7 +1,7 @@
-# Введение в NLP
+# Introduction to NLP
 
-Обработка естественного языка изучает методы анализа текста.
-Базовые задачи: классификация, NER, машинный перевод, вопрос-ответ.
+Natural language processing studies methods of text analysis.
+Basic tasks: classification, NER, machine translation, question answering.
 
-Токенизация — первый шаг пайплайна. Эмбеддинги представляют слова векторами.
-Трансформеры доминируют в современных NLP-системах.
+Tokenization is the first step of the pipeline. Embeddings represent words as vectors.
+Transformers dominate modern NLP systems.

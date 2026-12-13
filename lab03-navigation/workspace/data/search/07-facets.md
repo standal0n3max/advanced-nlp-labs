@@ -1,25 +1,25 @@
-# Поиск: Фасеты
+# Search: Facets
 
-## Обзор
+## Overview
 
-Документ 7 темы «Поиск» описывает «Фасеты». Раздел вводит понятие и его место в системе.
+Document 7 of the theme "Search" describes "Facets". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: фасеты. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: facets. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается фасеты: механизм, параметры и влияние на производительность.
+The details cover facets: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples and observations from practice are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Фасеты»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "Facets": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Поиск: Пагинация» (search/08-pagination.md).
+The topic intersects with the document "Search: Pagination" (search/08-pagination.md).
 
-Смежные разделы: поиск, надёжность, наблюдаемость.
+Related sections: search, reliability, observability.

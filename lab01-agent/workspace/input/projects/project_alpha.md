@@ -1,7 +1,7 @@
-# Проект Alpha
+# Project Alpha
 
-Цель: построить поисковый сервис по внутренней документации.
-Стек: Elasticsearch 8, Python, FastAPI.
+Goal: build a search service over internal documentation.
+Stack: Elasticsearch 8, Python, FastAPI.
 
-Этапы: сбор документов, индексация, поиск, ранжирование, обратная связь.
-Ответственный: команда поиска. Срок: конец квартала.
+Stages: document collection, indexing, search, ranking, feedback.
+Owner: the search team. Deadline: end of the quarter.

@@ -1,25 +1,25 @@
-# Надёжность: Ретраи
+# Reliability: Retries
 
-## Обзор
+## Overview
 
-Документ 2 темы «Надёжность» описывает «Ретраи»: понятие и его место в системе.
+Document 2 of the theme "Reliability" describes "Retries": the concept and its place in the system.
 
-Ключевой термин: ретраи. Далее — механизм, параметры и примеры.
+Key term: retries. Next — the mechanism, parameters, and examples.
 
-## Детали
+## Details
 
-В деталях рассматривается ретраи: механизм, параметры и влияние на производительность.
+The details cover retries: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации. Формулировка отличается, но тема та же.
+Configuration examples are given. The wording differs, but the topic is the same.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Ретраи»: границы применимости, задержка, стоимость.
+The section lists the limitations of "Retries": applicability boundaries, latency, cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки.
+Contested claims that must not be accepted without verification are noted.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Надёжность: Circuit breaker» (reliability/03-circuit-breaker.md).
+The topic intersects with the document "Reliability: Circuit breaker" (reliability/03-circuit-breaker.md).
 
-Смежные разделы: надёжность, надёжность, наблюдаемость.
+Related sections: reliability, reliability, observability.

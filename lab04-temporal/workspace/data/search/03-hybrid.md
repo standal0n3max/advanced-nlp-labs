@@ -1,27 +1,27 @@
-# Поиск: Гибрид
+# Search: Hybrid
 
-## Обзор
+## Overview
 
-Документ 3 темы «Поиск» описывает «Гибрид»: понятие и его место в системе.
+Document 3 of the theme "Search" describes "Hybrid": the concept and its place in the system.
 
-Ключевой термин: гибрид. Далее — механизм, параметры и примеры.
+Key term: hybrid. Next — the mechanism, parameters, and examples.
 
-## Детали
+## Details
 
-В деталях рассматривается гибрид: механизм, параметры и влияние на производительность.
+The details cover hybrid: the mechanism, parameters, and impact on performance.
 
-FACT-CONTROL: гибридный поиск объединяет BM25 и векторное ранжирование
+FACT-CONTROL: hybrid search combines BM25 and vector ranking
 
-Приведены примеры конфигурации. Смысл близок к ранжированию по релевантности, но выражен иначе.
+Configuration examples are given. The meaning is close to relevance ranking, but phrased differently.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «Гибрид»: границы применимости, задержка, стоимость.
+The section lists the limitations of "Hybrid": applicability boundaries, latency, cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки.
+Contested claims that must not be accepted without verification are noted.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Агенты: Планирование» (agents/01-planning.md).
+The topic intersects with the document "Agents: Planning" (agents/01-planning.md).
 
-Смежные разделы: поиск, надёжность, наблюдаемость.
+Related sections: search, reliability, observability.

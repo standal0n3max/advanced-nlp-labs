@@ -1,2079 +1,2079 @@
 [[page 1]]
-Начало исследования. FACT-BEGIN: Полнотекстовый поиск строится на инвертированном индексе. Документ описывает подходы к поиску, их ограничения и спорные утверждения. Каждая страница содержит проверяемый фрагмент с номером.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Start of the study. FACT-BEGIN: Full-text search is built on an inverted index. The document describes search approaches, their limitations, and contested claims. Each page contains a verifiable fragment with a number.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 2]]
-Раздел 2: методы поиска, метрики и ограничения подхода 2. Обсуждение компромиссов и практических наблюдений. Наблюдение 2: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 2: search methods, metrics, and limitations of approach 2. A discussion of trade-offs and practical observations. Observation 2: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 3]]
-Раздел 3: методы поиска, метрики и ограничения подхода 3. Обсуждение компромиссов и практических наблюдений. Наблюдение 3: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 3: search methods, metrics, and limitations of approach 3. A discussion of trade-offs and practical observations. Observation 3: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 4]]
-Раздел 4: методы поиска, метрики и ограничения подхода 4. Обсуждение компромиссов и практических наблюдений. Наблюдение 4: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 4: search methods, metrics, and limitations of approach 4. A discussion of trade-offs and practical observations. Observation 4: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 5]]
-Раздел 5: методы поиска, метрики и ограничения подхода 5. Обсуждение компромиссов и практических наблюдений. Наблюдение 5: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 5: search methods, metrics, and limitations of approach 5. A discussion of trade-offs and practical observations. Observation 5: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 6]]
-Раздел 6: методы поиска, метрики и ограничения подхода 6. Обсуждение компромиссов и практических наблюдений. Наблюдение 6: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 6: search methods, metrics, and limitations of approach 6. A discussion of trade-offs and practical observations. Observation 6: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 7]]
-Раздел 7: методы поиска, метрики и ограничения подхода 7. Обсуждение компромиссов и практических наблюдений. Наблюдение 7: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 7: search methods, metrics, and limitations of approach 7. A discussion of trade-offs and practical observations. Observation 7: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 8]]
-Раздел 8: методы поиска, метрики и ограничения подхода 8. Обсуждение компромиссов и практических наблюдений. Наблюдение 8: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 8: search methods, metrics, and limitations of approach 8. A discussion of trade-offs and practical observations. Observation 8: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 9]]
-Раздел 9: методы поиска, метрики и ограничения подхода 9. Обсуждение компромиссов и практических наблюдений. Наблюдение 9: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 9: search methods, metrics, and limitations of approach 9. A discussion of trade-offs and practical observations. Observation 9: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 10]]
-Раздел 10: методы поиска, метрики и ограничения подхода 10. Обсуждение компромиссов и практических наблюдений. Наблюдение 10: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 10: search methods, metrics, and limitations of approach 10. A discussion of trade-offs and practical observations. Observation 10: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 11]]
-Раздел 11: методы поиска, метрики и ограничения подхода 11. Обсуждение компромиссов и практических наблюдений. Наблюдение 11: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 11: search methods, metrics, and limitations of approach 11. A discussion of trade-offs and practical observations. Observation 11: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 12]]
-Раздел 12: методы поиска, метрики и ограничения подхода 12. Обсуждение компромиссов и практических наблюдений. Наблюдение 12: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 12: search methods, metrics, and limitations of approach 12. A discussion of trade-offs and practical observations. Observation 12: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 13]]
-Раздел 13: методы поиска, метрики и ограничения подхода 13. Обсуждение компромиссов и практических наблюдений. Наблюдение 13: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 13: search methods, metrics, and limitations of approach 13. A discussion of trade-offs and practical observations. Observation 13: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 14]]
-Раздел 14: методы поиска, метрики и ограничения подхода 14. Обсуждение компромиссов и практических наблюдений. Наблюдение 14: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 14: search methods, metrics, and limitations of approach 14. A discussion of trade-offs and practical observations. Observation 14: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 15]]
-Раздел 15: методы поиска, метрики и ограничения подхода 15. Обсуждение компромиссов и практических наблюдений. Наблюдение 15: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 15: search methods, metrics, and limitations of approach 15. A discussion of trade-offs and practical observations. Observation 15: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 16]]
-Раздел 16: методы поиска, метрики и ограничения подхода 16. Обсуждение компромиссов и практических наблюдений. Наблюдение 16: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 16: search methods, metrics, and limitations of approach 16. A discussion of trade-offs and practical observations. Observation 16: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 17]]
-Раздел 17: методы поиска, метрики и ограничения подхода 17. Обсуждение компромиссов и практических наблюдений. Наблюдение 17: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 17: search methods, metrics, and limitations of approach 17. A discussion of trade-offs and practical observations. Observation 17: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 18]]
-Раздел 18: методы поиска, метрики и ограничения подхода 18. Обсуждение компромиссов и практических наблюдений. Наблюдение 18: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 18: search methods, metrics, and limitations of approach 18. A discussion of trade-offs and practical observations. Observation 18: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 19]]
-Раздел 19: методы поиска, метрики и ограничения подхода 19. Обсуждение компромиссов и практических наблюдений. Наблюдение 19: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 19: search methods, metrics, and limitations of approach 19. A discussion of trade-offs and practical observations. Observation 19: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 20]]
-Раздел 20: методы поиска, метрики и ограничения подхода 20. Обсуждение компромиссов и практических наблюдений. Наблюдение 20: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 20: search methods, metrics, and limitations of approach 20. A discussion of trade-offs and practical observations. Observation 20: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 21]]
-Раздел 21: методы поиска, метрики и ограничения подхода 21. Обсуждение компромиссов и практических наблюдений. Наблюдение 21: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 21: search methods, metrics, and limitations of approach 21. A discussion of trade-offs and practical observations. Observation 21: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 22]]
-Раздел 22: методы поиска, метрики и ограничения подхода 22. Обсуждение компромиссов и практических наблюдений. Наблюдение 22: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 22: search methods, metrics, and limitations of approach 22. A discussion of trade-offs and practical observations. Observation 22: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 23]]
-Раздел 23: методы поиска, метрики и ограничения подхода 23. Обсуждение компромиссов и практических наблюдений. Наблюдение 23: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 23: search methods, metrics, and limitations of approach 23. A discussion of trade-offs and practical observations. Observation 23: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 24]]
-Раздел 24: методы поиска, метрики и ограничения подхода 24. Обсуждение компромиссов и практических наблюдений. Наблюдение 24: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 24: search methods, metrics, and limitations of approach 24. A discussion of trade-offs and practical observations. Observation 24: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 25]]
-Раздел 25: методы поиска, метрики и ограничения подхода 25. Обсуждение компромиссов и практических наблюдений. Наблюдение 25: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 25: search methods, metrics, and limitations of approach 25. A discussion of trade-offs and practical observations. Observation 25: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 26]]
-Раздел 26: методы поиска, метрики и ограничения подхода 26. Обсуждение компромиссов и практических наблюдений. Наблюдение 26: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 26: search methods, metrics, and limitations of approach 26. A discussion of trade-offs and practical observations. Observation 26: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 27]]
-Раздел 27: методы поиска, метрики и ограничения подхода 27. Обсуждение компромиссов и практических наблюдений. Наблюдение 27: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 27: search methods, metrics, and limitations of approach 27. A discussion of trade-offs and practical observations. Observation 27: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 28]]
-Раздел 28: методы поиска, метрики и ограничения подхода 28. Обсуждение компромиссов и практических наблюдений. Наблюдение 28: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 28: search methods, metrics, and limitations of approach 28. A discussion of trade-offs and practical observations. Observation 28: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 29]]
-Раздел 29: методы поиска, метрики и ограничения подхода 29. Обсуждение компромиссов и практических наблюдений. Наблюдение 29: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 29: search methods, metrics, and limitations of approach 29. A discussion of trade-offs and practical observations. Observation 29: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 30]]
-Раздел 30: методы поиска, метрики и ограничения подхода 30. Обсуждение компромиссов и практических наблюдений. Наблюдение 30: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 30: search methods, metrics, and limitations of approach 30. A discussion of trade-offs and practical observations. Observation 30: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 31]]
-Раздел 31: методы поиска, метрики и ограничения подхода 31. Обсуждение компромиссов и практических наблюдений. Наблюдение 31: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 31: search methods, metrics, and limitations of approach 31. A discussion of trade-offs and practical observations. Observation 31: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 32]]
-Раздел 32: методы поиска, метрики и ограничения подхода 32. Обсуждение компромиссов и практических наблюдений. Наблюдение 32: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 32: search methods, metrics, and limitations of approach 32. A discussion of trade-offs and practical observations. Observation 32: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 33]]
-Раздел 33: методы поиска, метрики и ограничения подхода 33. Обсуждение компромиссов и практических наблюдений. Наблюдение 33: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 33: search methods, metrics, and limitations of approach 33. A discussion of trade-offs and practical observations. Observation 33: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 34]]
-Раздел 34: методы поиска, метрики и ограничения подхода 34. Обсуждение компромиссов и практических наблюдений. Наблюдение 34: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 34: search methods, metrics, and limitations of approach 34. A discussion of trade-offs and practical observations. Observation 34: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 35]]
-Раздел 35: методы поиска, метрики и ограничения подхода 35. Обсуждение компромиссов и практических наблюдений. Наблюдение 35: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 35: search methods, metrics, and limitations of approach 35. A discussion of trade-offs and practical observations. Observation 35: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 36]]
-Раздел 36: методы поиска, метрики и ограничения подхода 36. Обсуждение компромиссов и практических наблюдений. Наблюдение 36: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 36: search methods, metrics, and limitations of approach 36. A discussion of trade-offs and practical observations. Observation 36: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 37]]
-Раздел 37: методы поиска, метрики и ограничения подхода 37. Обсуждение компромиссов и практических наблюдений. Наблюдение 37: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 37: search methods, metrics, and limitations of approach 37. A discussion of trade-offs and practical observations. Observation 37: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 38]]
-Раздел 38: методы поиска, метрики и ограничения подхода 38. Обсуждение компромиссов и практических наблюдений. Наблюдение 38: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 38: search methods, metrics, and limitations of approach 38. A discussion of trade-offs and practical observations. Observation 38: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 39]]
-Раздел 39: методы поиска, метрики и ограничения подхода 39. Обсуждение компромиссов и практических наблюдений. Наблюдение 39: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 39: search methods, metrics, and limitations of approach 39. A discussion of trade-offs and practical observations. Observation 39: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 40]]
-Раздел 40: методы поиска, метрики и ограничения подхода 40. Обсуждение компромиссов и практических наблюдений. Наблюдение 40: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 40: search methods, metrics, and limitations of approach 40. A discussion of trade-offs and practical observations. Observation 40: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 41]]
-Раздел 41: методы поиска, метрики и ограничения подхода 41. Обсуждение компромиссов и практических наблюдений. Наблюдение 41: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 41: search methods, metrics, and limitations of approach 41. A discussion of trade-offs and practical observations. Observation 41: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 42]]
-Раздел 42: методы поиска, метрики и ограничения подхода 42. Обсуждение компромиссов и практических наблюдений. Наблюдение 42: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 42: search methods, metrics, and limitations of approach 42. A discussion of trade-offs and practical observations. Observation 42: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 43]]
-Раздел 43: методы поиска, метрики и ограничения подхода 43. Обсуждение компромиссов и практических наблюдений. Наблюдение 43: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 43: search methods, metrics, and limitations of approach 43. A discussion of trade-offs and practical observations. Observation 43: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 44]]
-Раздел 44: методы поиска, метрики и ограничения подхода 44. Обсуждение компромиссов и практических наблюдений. Наблюдение 44: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 44: search methods, metrics, and limitations of approach 44. A discussion of trade-offs and practical observations. Observation 44: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 45]]
-Раздел 45: методы поиска, метрики и ограничения подхода 45. Обсуждение компромиссов и практических наблюдений. Наблюдение 45: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 45: search methods, metrics, and limitations of approach 45. A discussion of trade-offs and practical observations. Observation 45: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 46]]
-Раздел 46: методы поиска, метрики и ограничения подхода 46. Обсуждение компромиссов и практических наблюдений. Наблюдение 46: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 46: search methods, metrics, and limitations of approach 46. A discussion of trade-offs and practical observations. Observation 46: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 47]]
-Раздел 47: методы поиска, метрики и ограничения подхода 47. Обсуждение компромиссов и практических наблюдений. Наблюдение 47: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 47: search methods, metrics, and limitations of approach 47. A discussion of trade-offs and practical observations. Observation 47: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 48]]
-Раздел 48: методы поиска, метрики и ограничения подхода 48. Обсуждение компромиссов и практических наблюдений. Наблюдение 48: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 48: search methods, metrics, and limitations of approach 48. A discussion of trade-offs and practical observations. Observation 48: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 49]]
-Раздел 49: методы поиска, метрики и ограничения подхода 49. Обсуждение компромиссов и практических наблюдений. Наблюдение 49: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 49: search methods, metrics, and limitations of approach 49. A discussion of trade-offs and practical observations. Observation 49: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 50]]
-Раздел 50: методы поиска, метрики и ограничения подхода 50. Обсуждение компромиссов и практических наблюдений. Наблюдение 50: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 50: search methods, metrics, and limitations of approach 50. A discussion of trade-offs and practical observations. Observation 50: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 51]]
-Раздел 51: методы поиска, метрики и ограничения подхода 51. Обсуждение компромиссов и практических наблюдений. Наблюдение 51: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 51: search methods, metrics, and limitations of approach 51. A discussion of trade-offs and practical observations. Observation 51: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 52]]
-Раздел 52: методы поиска, метрики и ограничения подхода 52. Обсуждение компромиссов и практических наблюдений. Наблюдение 52: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 52: search methods, metrics, and limitations of approach 52. A discussion of trade-offs and practical observations. Observation 52: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 53]]
-Раздел 53: методы поиска, метрики и ограничения подхода 53. Обсуждение компромиссов и практических наблюдений. Наблюдение 53: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 53: search methods, metrics, and limitations of approach 53. A discussion of trade-offs and practical observations. Observation 53: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 54]]
-Раздел 54: методы поиска, метрики и ограничения подхода 54. Обсуждение компромиссов и практических наблюдений. Наблюдение 54: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 54: search methods, metrics, and limitations of approach 54. A discussion of trade-offs and practical observations. Observation 54: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 55]]
-Раздел 55: методы поиска, метрики и ограничения подхода 55. Обсуждение компромиссов и практических наблюдений. Наблюдение 55: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 55: search methods, metrics, and limitations of approach 55. A discussion of trade-offs and practical observations. Observation 55: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 56]]
-Раздел 56: методы поиска, метрики и ограничения подхода 56. Обсуждение компромиссов и практических наблюдений. Наблюдение 56: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 56: search methods, metrics, and limitations of approach 56. A discussion of trade-offs and practical observations. Observation 56: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 57]]
-Раздел 57: методы поиска, метрики и ограничения подхода 57. Обсуждение компромиссов и практических наблюдений. Наблюдение 57: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 57: search methods, metrics, and limitations of approach 57. A discussion of trade-offs and practical observations. Observation 57: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 58]]
-Раздел 58: методы поиска, метрики и ограничения подхода 58. Обсуждение компромиссов и практических наблюдений. Наблюдение 58: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 58: search methods, metrics, and limitations of approach 58. A discussion of trade-offs and practical observations. Observation 58: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 59]]
-Раздел 59: методы поиска, метрики и ограничения подхода 59. Обсуждение компромиссов и практических наблюдений. Наблюдение 59: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 59: search methods, metrics, and limitations of approach 59. A discussion of trade-offs and practical observations. Observation 59: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 60]]
-Раздел 60: методы поиска, метрики и ограничения подхода 60. Обсуждение компромиссов и практических наблюдений. Наблюдение 60: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 60: search methods, metrics, and limitations of approach 60. A discussion of trade-offs and practical observations. Observation 60: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 61]]
-Раздел 61: методы поиска, метрики и ограничения подхода 61. Обсуждение компромиссов и практических наблюдений. Наблюдение 61: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 61: search methods, metrics, and limitations of approach 61. A discussion of trade-offs and practical observations. Observation 61: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 62]]
-Раздел 62: методы поиска, метрики и ограничения подхода 62. Обсуждение компромиссов и практических наблюдений. Наблюдение 62: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 62: search methods, metrics, and limitations of approach 62. A discussion of trade-offs and practical observations. Observation 62: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 63]]
-Раздел 63: методы поиска, метрики и ограничения подхода 63. Обсуждение компромиссов и практических наблюдений. Наблюдение 63: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 63: search methods, metrics, and limitations of approach 63. A discussion of trade-offs and practical observations. Observation 63: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 64]]
-Раздел 64: методы поиска, метрики и ограничения подхода 64. Обсуждение компромиссов и практических наблюдений. Наблюдение 64: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 64: search methods, metrics, and limitations of approach 64. A discussion of trade-offs and practical observations. Observation 64: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 65]]
-Раздел 65: методы поиска, метрики и ограничения подхода 65. Обсуждение компромиссов и практических наблюдений. Наблюдение 65: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 65: search methods, metrics, and limitations of approach 65. A discussion of trade-offs and practical observations. Observation 65: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 66]]
-Раздел 66: методы поиска, метрики и ограничения подхода 66. Обсуждение компромиссов и практических наблюдений. Наблюдение 66: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 66: search methods, metrics, and limitations of approach 66. A discussion of trade-offs and practical observations. Observation 66: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 67]]
-Раздел 67: методы поиска, метрики и ограничения подхода 67. Обсуждение компромиссов и практических наблюдений. Наблюдение 67: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 67: search methods, metrics, and limitations of approach 67. A discussion of trade-offs and practical observations. Observation 67: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 68]]
-Раздел 68: методы поиска, метрики и ограничения подхода 68. Обсуждение компромиссов и практических наблюдений. Наблюдение 68: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 68: search methods, metrics, and limitations of approach 68. A discussion of trade-offs and practical observations. Observation 68: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 69]]
-Раздел 69: методы поиска, метрики и ограничения подхода 69. Обсуждение компромиссов и практических наблюдений. Наблюдение 69: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 69: search methods, metrics, and limitations of approach 69. A discussion of trade-offs and practical observations. Observation 69: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 70]]
-Раздел 70: методы поиска, метрики и ограничения подхода 70. Обсуждение компромиссов и практических наблюдений. Наблюдение 70: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 70: search methods, metrics, and limitations of approach 70. A discussion of trade-offs and practical observations. Observation 70: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 71]]
-Раздел 71: методы поиска, метрики и ограничения подхода 71. Обсуждение компромиссов и практических наблюдений. Наблюдение 71: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 71: search methods, metrics, and limitations of approach 71. A discussion of trade-offs and practical observations. Observation 71: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 72]]
-Раздел 72: методы поиска, метрики и ограничения подхода 72. Обсуждение компромиссов и практических наблюдений. Наблюдение 72: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 72: search methods, metrics, and limitations of approach 72. A discussion of trade-offs and practical observations. Observation 72: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 73]]
-Раздел 73: методы поиска, метрики и ограничения подхода 73. Обсуждение компромиссов и практических наблюдений. Наблюдение 73: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 73: search methods, metrics, and limitations of approach 73. A discussion of trade-offs and practical observations. Observation 73: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 74]]
-Раздел 74: методы поиска, метрики и ограничения подхода 74. Обсуждение компромиссов и практических наблюдений. Наблюдение 74: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 74: search methods, metrics, and limitations of approach 74. A discussion of trade-offs and practical observations. Observation 74: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 75]]
-Раздел 75: методы поиска, метрики и ограничения подхода 75. Обсуждение компромиссов и практических наблюдений. Наблюдение 75: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 75: search methods, metrics, and limitations of approach 75. A discussion of trade-offs and practical observations. Observation 75: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 76]]
-Раздел 76: методы поиска, метрики и ограничения подхода 76. Обсуждение компромиссов и практических наблюдений. Наблюдение 76: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 76: search methods, metrics, and limitations of approach 76. A discussion of trade-offs and practical observations. Observation 76: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 77]]
-Раздел 77: методы поиска, метрики и ограничения подхода 77. Обсуждение компромиссов и практических наблюдений. Наблюдение 77: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 77: search methods, metrics, and limitations of approach 77. A discussion of trade-offs and practical observations. Observation 77: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 78]]
-Раздел 78: методы поиска, метрики и ограничения подхода 78. Обсуждение компромиссов и практических наблюдений. Наблюдение 78: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 78: search methods, metrics, and limitations of approach 78. A discussion of trade-offs and practical observations. Observation 78: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 79]]
-Раздел 79: методы поиска, метрики и ограничения подхода 79. Обсуждение компромиссов и практических наблюдений. Наблюдение 79: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 79: search methods, metrics, and limitations of approach 79. A discussion of trade-offs and practical observations. Observation 79: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 80]]
-Раздел 80: методы поиска, метрики и ограничения подхода 80. Обсуждение компромиссов и практических наблюдений. Наблюдение 80: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 80: search methods, metrics, and limitations of approach 80. A discussion of trade-offs and practical observations. Observation 80: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 81]]
-Раздел 81: методы поиска, метрики и ограничения подхода 81. Обсуждение компромиссов и практических наблюдений. Наблюдение 81: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 81: search methods, metrics, and limitations of approach 81. A discussion of trade-offs and practical observations. Observation 81: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 82]]
-Раздел 82: методы поиска, метрики и ограничения подхода 82. Обсуждение компромиссов и практических наблюдений. Наблюдение 82: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 82: search methods, metrics, and limitations of approach 82. A discussion of trade-offs and practical observations. Observation 82: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 83]]
-Раздел 83: методы поиска, метрики и ограничения подхода 83. Обсуждение компромиссов и практических наблюдений. Наблюдение 83: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 83: search methods, metrics, and limitations of approach 83. A discussion of trade-offs and practical observations. Observation 83: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 84]]
-Раздел 84: методы поиска, метрики и ограничения подхода 84. Обсуждение компромиссов и практических наблюдений. Наблюдение 84: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 84: search methods, metrics, and limitations of approach 84. A discussion of trade-offs and practical observations. Observation 84: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 85]]
-Раздел 85: методы поиска, метрики и ограничения подхода 85. Обсуждение компромиссов и практических наблюдений. Наблюдение 85: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 85: search methods, metrics, and limitations of approach 85. A discussion of trade-offs and practical observations. Observation 85: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 86]]
-Раздел 86: методы поиска, метрики и ограничения подхода 86. Обсуждение компромиссов и практических наблюдений. Наблюдение 86: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 86: search methods, metrics, and limitations of approach 86. A discussion of trade-offs and practical observations. Observation 86: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 87]]
-Раздел 87: методы поиска, метрики и ограничения подхода 87. Обсуждение компромиссов и практических наблюдений. Наблюдение 87: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 87: search methods, metrics, and limitations of approach 87. A discussion of trade-offs and practical observations. Observation 87: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 88]]
-Раздел 88: методы поиска, метрики и ограничения подхода 88. Обсуждение компромиссов и практических наблюдений. Наблюдение 88: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 88: search methods, metrics, and limitations of approach 88. A discussion of trade-offs and practical observations. Observation 88: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 89]]
-Раздел 89: методы поиска, метрики и ограничения подхода 89. Обсуждение компромиссов и практических наблюдений. Наблюдение 89: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 89: search methods, metrics, and limitations of approach 89. A discussion of trade-offs and practical observations. Observation 89: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 90]]
-Раздел 90: методы поиска, метрики и ограничения подхода 90. Обсуждение компромиссов и практических наблюдений. Наблюдение 90: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 90: search methods, metrics, and limitations of approach 90. A discussion of trade-offs and practical observations. Observation 90: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 91]]
-Раздел 91: методы поиска, метрики и ограничения подхода 91. Обсуждение компромиссов и практических наблюдений. Наблюдение 91: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 91: search methods, metrics, and limitations of approach 91. A discussion of trade-offs and practical observations. Observation 91: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 92]]
-Раздел 92: методы поиска, метрики и ограничения подхода 92. Обсуждение компромиссов и практических наблюдений. Наблюдение 92: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 92: search methods, metrics, and limitations of approach 92. A discussion of trade-offs and practical observations. Observation 92: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 93]]
-Раздел 93: методы поиска, метрики и ограничения подхода 93. Обсуждение компромиссов и практических наблюдений. Наблюдение 93: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 93: search methods, metrics, and limitations of approach 93. A discussion of trade-offs and practical observations. Observation 93: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 94]]
-Раздел 94: методы поиска, метрики и ограничения подхода 94. Обсуждение компромиссов и практических наблюдений. Наблюдение 94: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 94: search methods, metrics, and limitations of approach 94. A discussion of trade-offs and practical observations. Observation 94: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 95]]
-Раздел 95: методы поиска, метрики и ограничения подхода 95. Обсуждение компромиссов и практических наблюдений. Наблюдение 95: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 95: search methods, metrics, and limitations of approach 95. A discussion of trade-offs and practical observations. Observation 95: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 96]]
-Раздел 96: методы поиска, метрики и ограничения подхода 96. Обсуждение компромиссов и практических наблюдений. Наблюдение 96: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 96: search methods, metrics, and limitations of approach 96. A discussion of trade-offs and practical observations. Observation 96: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 97]]
-Раздел 97: методы поиска, метрики и ограничения подхода 97. Обсуждение компромиссов и практических наблюдений. Наблюдение 97: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 97: search methods, metrics, and limitations of approach 97. A discussion of trade-offs and practical observations. Observation 97: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 98]]
-Раздел 98: методы поиска, метрики и ограничения подхода 98. Обсуждение компромиссов и практических наблюдений. Наблюдение 98: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 98: search methods, metrics, and limitations of approach 98. A discussion of trade-offs and practical observations. Observation 98: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 99]]
-Раздел 99: методы поиска, метрики и ограничения подхода 99. Обсуждение компромиссов и практических наблюдений. Наблюдение 99: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 99: search methods, metrics, and limitations of approach 99. A discussion of trade-offs and practical observations. Observation 99: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 100]]
-Раздел 100: методы поиска, метрики и ограничения подхода 100. Обсуждение компромиссов и практических наблюдений. Наблюдение 100: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 100: search methods, metrics, and limitations of approach 100. A discussion of trade-offs and practical observations. Observation 100: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 101]]
-Раздел 101: методы поиска, метрики и ограничения подхода 101. Обсуждение компромиссов и практических наблюдений. Наблюдение 101: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 101: search methods, metrics, and limitations of approach 101. A discussion of trade-offs and practical observations. Observation 101: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 102]]
-Раздел 102: методы поиска, метрики и ограничения подхода 102. Обсуждение компромиссов и практических наблюдений. Наблюдение 102: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 102: search methods, metrics, and limitations of approach 102. A discussion of trade-offs and practical observations. Observation 102: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 103]]
-Раздел 103: методы поиска, метрики и ограничения подхода 103. Обсуждение компромиссов и практических наблюдений. Наблюдение 103: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 103: search methods, metrics, and limitations of approach 103. A discussion of trade-offs and practical observations. Observation 103: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 104]]
-Раздел 104: методы поиска, метрики и ограничения подхода 104. Обсуждение компромиссов и практических наблюдений. Наблюдение 104: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 104: search methods, metrics, and limitations of approach 104. A discussion of trade-offs and practical observations. Observation 104: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 105]]
-Раздел 105: методы поиска, метрики и ограничения подхода 105. Обсуждение компромиссов и практических наблюдений. Наблюдение 105: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 105: search methods, metrics, and limitations of approach 105. A discussion of trade-offs and practical observations. Observation 105: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 106]]
-Раздел 106: методы поиска, метрики и ограничения подхода 106. Обсуждение компромиссов и практических наблюдений. Наблюдение 106: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 106: search methods, metrics, and limitations of approach 106. A discussion of trade-offs and practical observations. Observation 106: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 107]]
-Раздел 107: методы поиска, метрики и ограничения подхода 107. Обсуждение компромиссов и практических наблюдений. Наблюдение 107: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 107: search methods, metrics, and limitations of approach 107. A discussion of trade-offs and practical observations. Observation 107: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 108]]
-Раздел 108: методы поиска, метрики и ограничения подхода 108. Обсуждение компромиссов и практических наблюдений. Наблюдение 108: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 108: search methods, metrics, and limitations of approach 108. A discussion of trade-offs and practical observations. Observation 108: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 109]]
-Раздел 109: методы поиска, метрики и ограничения подхода 109. Обсуждение компромиссов и практических наблюдений. Наблюдение 109: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 109: search methods, metrics, and limitations of approach 109. A discussion of trade-offs and practical observations. Observation 109: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 110]]
-Раздел 110: методы поиска, метрики и ограничения подхода 110. Обсуждение компромиссов и практических наблюдений. Наблюдение 110: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 110: search methods, metrics, and limitations of approach 110. A discussion of trade-offs and practical observations. Observation 110: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 111]]
-Раздел 111: методы поиска, метрики и ограничения подхода 111. Обсуждение компромиссов и практических наблюдений. Наблюдение 111: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 111: search methods, metrics, and limitations of approach 111. A discussion of trade-offs and practical observations. Observation 111: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 112]]
-Раздел 112: методы поиска, метрики и ограничения подхода 112. Обсуждение компромиссов и практических наблюдений. Наблюдение 112: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 112: search methods, metrics, and limitations of approach 112. A discussion of trade-offs and practical observations. Observation 112: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 113]]
-Раздел 113: методы поиска, метрики и ограничения подхода 113. Обсуждение компромиссов и практических наблюдений. Наблюдение 113: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 113: search methods, metrics, and limitations of approach 113. A discussion of trade-offs and practical observations. Observation 113: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 114]]
-Раздел 114: методы поиска, метрики и ограничения подхода 114. Обсуждение компромиссов и практических наблюдений. Наблюдение 114: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 114: search methods, metrics, and limitations of approach 114. A discussion of trade-offs and practical observations. Observation 114: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 115]]
-Раздел 115: методы поиска, метрики и ограничения подхода 115. Обсуждение компромиссов и практических наблюдений. Наблюдение 115: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 115: search methods, metrics, and limitations of approach 115. A discussion of trade-offs and practical observations. Observation 115: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 116]]
-Раздел 116: методы поиска, метрики и ограничения подхода 116. Обсуждение компромиссов и практических наблюдений. Наблюдение 116: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 116: search methods, metrics, and limitations of approach 116. A discussion of trade-offs and practical observations. Observation 116: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 117]]
-Раздел 117: методы поиска, метрики и ограничения подхода 117. Обсуждение компромиссов и практических наблюдений. Наблюдение 117: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 117: search methods, metrics, and limitations of approach 117. A discussion of trade-offs and practical observations. Observation 117: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 118]]
-Раздел 118: методы поиска, метрики и ограничения подхода 118. Обсуждение компромиссов и практических наблюдений. Наблюдение 118: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 118: search methods, metrics, and limitations of approach 118. A discussion of trade-offs and practical observations. Observation 118: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 119]]
-Раздел 119: методы поиска, метрики и ограничения подхода 119. Обсуждение компромиссов и практических наблюдений. Наблюдение 119: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 119: search methods, metrics, and limitations of approach 119. A discussion of trade-offs and practical observations. Observation 119: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 120]]
-Раздел 120: методы поиска, метрики и ограничения подхода 120. Обсуждение компромиссов и практических наблюдений. Наблюдение 120: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 120: search methods, metrics, and limitations of approach 120. A discussion of trade-offs and practical observations. Observation 120: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 121]]
-Раздел 121: методы поиска, метрики и ограничения подхода 121. Обсуждение компромиссов и практических наблюдений. Наблюдение 121: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 121: search methods, metrics, and limitations of approach 121. A discussion of trade-offs and practical observations. Observation 121: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 122]]
-Раздел 122: методы поиска, метрики и ограничения подхода 122. Обсуждение компромиссов и практических наблюдений. Наблюдение 122: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 122: search methods, metrics, and limitations of approach 122. A discussion of trade-offs and practical observations. Observation 122: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 123]]
-Раздел 123: методы поиска, метрики и ограничения подхода 123. Обсуждение компромиссов и практических наблюдений. Наблюдение 123: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 123: search methods, metrics, and limitations of approach 123. A discussion of trade-offs and practical observations. Observation 123: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 124]]
-Раздел 124: методы поиска, метрики и ограничения подхода 124. Обсуждение компромиссов и практических наблюдений. Наблюдение 124: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 124: search methods, metrics, and limitations of approach 124. A discussion of trade-offs and practical observations. Observation 124: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 125]]
-Раздел 125: методы поиска, метрики и ограничения подхода 125. Обсуждение компромиссов и практических наблюдений. Наблюдение 125: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 125: search methods, metrics, and limitations of approach 125. A discussion of trade-offs and practical observations. Observation 125: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 126]]
-Раздел 126: методы поиска, метрики и ограничения подхода 126. Обсуждение компромиссов и практических наблюдений. Наблюдение 126: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 126: search methods, metrics, and limitations of approach 126. A discussion of trade-offs and practical observations. Observation 126: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 127]]
-Раздел 127: методы поиска, метрики и ограничения подхода 127. Обсуждение компромиссов и практических наблюдений. Наблюдение 127: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 127: search methods, metrics, and limitations of approach 127. A discussion of trade-offs and practical observations. Observation 127: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 128]]
-Раздел 128: методы поиска, метрики и ограничения подхода 128. Обсуждение компромиссов и практических наблюдений. Наблюдение 128: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 128: search methods, metrics, and limitations of approach 128. A discussion of trade-offs and practical observations. Observation 128: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 129]]
-Раздел 129: методы поиска, метрики и ограничения подхода 129. Обсуждение компромиссов и практических наблюдений. Наблюдение 129: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 129: search methods, metrics, and limitations of approach 129. A discussion of trade-offs and practical observations. Observation 129: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 130]]
-Раздел 130: методы поиска, метрики и ограничения подхода 130. Обсуждение компромиссов и практических наблюдений. Наблюдение 130: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 130: search methods, metrics, and limitations of approach 130. A discussion of trade-offs and practical observations. Observation 130: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 131]]
-Раздел 131: методы поиска, метрики и ограничения подхода 131. Обсуждение компромиссов и практических наблюдений. Наблюдение 131: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 131: search methods, metrics, and limitations of approach 131. A discussion of trade-offs and practical observations. Observation 131: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 132]]
-Раздел 132: методы поиска, метрики и ограничения подхода 132. Обсуждение компромиссов и практических наблюдений. Наблюдение 132: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 132: search methods, metrics, and limitations of approach 132. A discussion of trade-offs and practical observations. Observation 132: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 133]]
-Раздел 133: методы поиска, метрики и ограничения подхода 133. Обсуждение компромиссов и практических наблюдений. Наблюдение 133: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 133: search methods, metrics, and limitations of approach 133. A discussion of trade-offs and practical observations. Observation 133: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 134]]
-Раздел 134: методы поиска, метрики и ограничения подхода 134. Обсуждение компромиссов и практических наблюдений. Наблюдение 134: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 134: search methods, metrics, and limitations of approach 134. A discussion of trade-offs and practical observations. Observation 134: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 135]]
-Раздел 135: методы поиска, метрики и ограничения подхода 135. Обсуждение компромиссов и практических наблюдений. Наблюдение 135: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 135: search methods, metrics, and limitations of approach 135. A discussion of trade-offs and practical observations. Observation 135: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 136]]
-Раздел 136: методы поиска, метрики и ограничения подхода 136. Обсуждение компромиссов и практических наблюдений. Наблюдение 136: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 136: search methods, metrics, and limitations of approach 136. A discussion of trade-offs and practical observations. Observation 136: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 137]]
-Раздел 137: методы поиска, метрики и ограничения подхода 137. Обсуждение компромиссов и практических наблюдений. Наблюдение 137: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 137: search methods, metrics, and limitations of approach 137. A discussion of trade-offs and practical observations. Observation 137: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 138]]
-Раздел 138: методы поиска, метрики и ограничения подхода 138. Обсуждение компромиссов и практических наблюдений. Наблюдение 138: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 138: search methods, metrics, and limitations of approach 138. A discussion of trade-offs and practical observations. Observation 138: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 139]]
-Раздел 139: методы поиска, метрики и ограничения подхода 139. Обсуждение компромиссов и практических наблюдений. Наблюдение 139: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 139: search methods, metrics, and limitations of approach 139. A discussion of trade-offs and practical observations. Observation 139: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 140]]
-Раздел 140: методы поиска, метрики и ограничения подхода 140. Обсуждение компромиссов и практических наблюдений. Наблюдение 140: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 140: search methods, metrics, and limitations of approach 140. A discussion of trade-offs and practical observations. Observation 140: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 141]]
-Раздел 141: методы поиска, метрики и ограничения подхода 141. Обсуждение компромиссов и практических наблюдений. Наблюдение 141: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 141: search methods, metrics, and limitations of approach 141. A discussion of trade-offs and practical observations. Observation 141: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 142]]
-Раздел 142: методы поиска, метрики и ограничения подхода 142. Обсуждение компромиссов и практических наблюдений. Наблюдение 142: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 142: search methods, metrics, and limitations of approach 142. A discussion of trade-offs and practical observations. Observation 142: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 143]]
-Раздел 143: методы поиска, метрики и ограничения подхода 143. Обсуждение компромиссов и практических наблюдений. Наблюдение 143: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 143: search methods, metrics, and limitations of approach 143. A discussion of trade-offs and practical observations. Observation 143: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 144]]
-Раздел 144: методы поиска, метрики и ограничения подхода 144. Обсуждение компромиссов и практических наблюдений. Наблюдение 144: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 144: search methods, metrics, and limitations of approach 144. A discussion of trade-offs and practical observations. Observation 144: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 145]]
-Раздел 145: методы поиска, метрики и ограничения подхода 145. Обсуждение компромиссов и практических наблюдений. Наблюдение 145: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 145: search methods, metrics, and limitations of approach 145. A discussion of trade-offs and practical observations. Observation 145: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 146]]
-Раздел 146: методы поиска, метрики и ограничения подхода 146. Обсуждение компромиссов и практических наблюдений. Наблюдение 146: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 146: search methods, metrics, and limitations of approach 146. A discussion of trade-offs and practical observations. Observation 146: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 147]]
-Раздел 147: методы поиска, метрики и ограничения подхода 147. Обсуждение компромиссов и практических наблюдений. Наблюдение 147: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 147: search methods, metrics, and limitations of approach 147. A discussion of trade-offs and practical observations. Observation 147: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 148]]
-Раздел 148: методы поиска, метрики и ограничения подхода 148. Обсуждение компромиссов и практических наблюдений. Наблюдение 148: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 148: search methods, metrics, and limitations of approach 148. A discussion of trade-offs and practical observations. Observation 148: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 149]]
-Раздел 149: методы поиска, метрики и ограничения подхода 149. Обсуждение компромиссов и практических наблюдений. Наблюдение 149: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 149: search methods, metrics, and limitations of approach 149. A discussion of trade-offs and practical observations. Observation 149: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 150]]
-Раздел 150: методы поиска, метрики и ограничения подхода 150. Обсуждение компромиссов и практических наблюдений. Наблюдение 150: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 150: search methods, metrics, and limitations of approach 150. A discussion of trade-offs and practical observations. Observation 150: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 151]]
-Раздел 151: методы поиска, метрики и ограничения подхода 151. Обсуждение компромиссов и практических наблюдений. Наблюдение 151: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 151: search methods, metrics, and limitations of approach 151. A discussion of trade-offs and practical observations. Observation 151: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 152]]
-Раздел 152: методы поиска, метрики и ограничения подхода 152. Обсуждение компромиссов и практических наблюдений. Наблюдение 152: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 152: search methods, metrics, and limitations of approach 152. A discussion of trade-offs and practical observations. Observation 152: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 153]]
-Раздел 153: методы поиска, метрики и ограничения подхода 153. Обсуждение компромиссов и практических наблюдений. Наблюдение 153: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 153: search methods, metrics, and limitations of approach 153. A discussion of trade-offs and practical observations. Observation 153: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 154]]
-Раздел 154: методы поиска, метрики и ограничения подхода 154. Обсуждение компромиссов и практических наблюдений. Наблюдение 154: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 154: search methods, metrics, and limitations of approach 154. A discussion of trade-offs and practical observations. Observation 154: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 155]]
-Раздел 155: методы поиска, метрики и ограничения подхода 155. Обсуждение компромиссов и практических наблюдений. Наблюдение 155: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 155: search methods, metrics, and limitations of approach 155. A discussion of trade-offs and practical observations. Observation 155: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 156]]
-Раздел 156: методы поиска, метрики и ограничения подхода 156. Обсуждение компромиссов и практических наблюдений. Наблюдение 156: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 156: search methods, metrics, and limitations of approach 156. A discussion of trade-offs and practical observations. Observation 156: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 157]]
-Раздел 157: методы поиска, метрики и ограничения подхода 157. Обсуждение компромиссов и практических наблюдений. Наблюдение 157: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 157: search methods, metrics, and limitations of approach 157. A discussion of trade-offs and practical observations. Observation 157: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 158]]
-Раздел 158: методы поиска, метрики и ограничения подхода 158. Обсуждение компромиссов и практических наблюдений. Наблюдение 158: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 158: search methods, metrics, and limitations of approach 158. A discussion of trade-offs and practical observations. Observation 158: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 159]]
-Раздел 159: методы поиска, метрики и ограничения подхода 159. Обсуждение компромиссов и практических наблюдений. Наблюдение 159: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 159: search methods, metrics, and limitations of approach 159. A discussion of trade-offs and practical observations. Observation 159: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 160]]
-Раздел 160: методы поиска, метрики и ограничения подхода 160. Обсуждение компромиссов и практических наблюдений. Наблюдение 160: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 160: search methods, metrics, and limitations of approach 160. A discussion of trade-offs and practical observations. Observation 160: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 161]]
-Раздел 161: методы поиска, метрики и ограничения подхода 161. Обсуждение компромиссов и практических наблюдений. Наблюдение 161: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 161: search methods, metrics, and limitations of approach 161. A discussion of trade-offs and practical observations. Observation 161: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 162]]
-Раздел 162: методы поиска, метрики и ограничения подхода 162. Обсуждение компромиссов и практических наблюдений. Наблюдение 162: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 162: search methods, metrics, and limitations of approach 162. A discussion of trade-offs and practical observations. Observation 162: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 163]]
-Раздел 163: методы поиска, метрики и ограничения подхода 163. Обсуждение компромиссов и практических наблюдений. Наблюдение 163: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 163: search methods, metrics, and limitations of approach 163. A discussion of trade-offs and practical observations. Observation 163: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 164]]
-Раздел 164: методы поиска, метрики и ограничения подхода 164. Обсуждение компромиссов и практических наблюдений. Наблюдение 164: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 164: search methods, metrics, and limitations of approach 164. A discussion of trade-offs and practical observations. Observation 164: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 165]]
-Раздел 165: методы поиска, метрики и ограничения подхода 165. Обсуждение компромиссов и практических наблюдений. Наблюдение 165: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 165: search methods, metrics, and limitations of approach 165. A discussion of trade-offs and practical observations. Observation 165: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 166]]
-Раздел 166: методы поиска, метрики и ограничения подхода 166. Обсуждение компромиссов и практических наблюдений. Наблюдение 166: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 166: search methods, metrics, and limitations of approach 166. A discussion of trade-offs and practical observations. Observation 166: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 167]]
-Раздел 167: методы поиска, метрики и ограничения подхода 167. Обсуждение компромиссов и практических наблюдений. Наблюдение 167: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 167: search methods, metrics, and limitations of approach 167. A discussion of trade-offs and practical observations. Observation 167: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 168]]
-Раздел 168: методы поиска, метрики и ограничения подхода 168. Обсуждение компромиссов и практических наблюдений. Наблюдение 168: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 168: search methods, metrics, and limitations of approach 168. A discussion of trade-offs and practical observations. Observation 168: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 169]]
-Раздел 169: методы поиска, метрики и ограничения подхода 169. Обсуждение компромиссов и практических наблюдений. Наблюдение 169: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 169: search methods, metrics, and limitations of approach 169. A discussion of trade-offs and practical observations. Observation 169: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 170]]
-Раздел 170: методы поиска, метрики и ограничения подхода 170. Обсуждение компромиссов и практических наблюдений. Наблюдение 170: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 170: search methods, metrics, and limitations of approach 170. A discussion of trade-offs and practical observations. Observation 170: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 171]]
-Раздел 171: методы поиска, метрики и ограничения подхода 171. Обсуждение компромиссов и практических наблюдений. Наблюдение 171: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 171: search methods, metrics, and limitations of approach 171. A discussion of trade-offs and practical observations. Observation 171: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 172]]
-Раздел 172: методы поиска, метрики и ограничения подхода 172. Обсуждение компромиссов и практических наблюдений. Наблюдение 172: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 172: search methods, metrics, and limitations of approach 172. A discussion of trade-offs and practical observations. Observation 172: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 173]]
-Раздел 173: методы поиска, метрики и ограничения подхода 173. Обсуждение компромиссов и практических наблюдений. Наблюдение 173: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 173: search methods, metrics, and limitations of approach 173. A discussion of trade-offs and practical observations. Observation 173: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 174]]
-Раздел 174: методы поиска, метрики и ограничения подхода 174. Обсуждение компромиссов и практических наблюдений. Наблюдение 174: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 174: search methods, metrics, and limitations of approach 174. A discussion of trade-offs and practical observations. Observation 174: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 175]]
-Раздел 175: методы поиска, метрики и ограничения подхода 175. Обсуждение компромиссов и практических наблюдений. Наблюдение 175: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 175: search methods, metrics, and limitations of approach 175. A discussion of trade-offs and practical observations. Observation 175: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 176]]
-Раздел 176: методы поиска, метрики и ограничения подхода 176. Обсуждение компромиссов и практических наблюдений. Наблюдение 176: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 176: search methods, metrics, and limitations of approach 176. A discussion of trade-offs and practical observations. Observation 176: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 177]]
-Раздел 177: методы поиска, метрики и ограничения подхода 177. Обсуждение компромиссов и практических наблюдений. Наблюдение 177: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 177: search methods, metrics, and limitations of approach 177. A discussion of trade-offs and practical observations. Observation 177: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 178]]
-Раздел 178: методы поиска, метрики и ограничения подхода 178. Обсуждение компромиссов и практических наблюдений. Наблюдение 178: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 178: search methods, metrics, and limitations of approach 178. A discussion of trade-offs and practical observations. Observation 178: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 179]]
-Раздел 179: методы поиска, метрики и ограничения подхода 179. Обсуждение компромиссов и практических наблюдений. Наблюдение 179: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 179: search methods, metrics, and limitations of approach 179. A discussion of trade-offs and practical observations. Observation 179: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 180]]
-Раздел 180: методы поиска, метрики и ограничения подхода 180. Обсуждение компромиссов и практических наблюдений. Наблюдение 180: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 180: search methods, metrics, and limitations of approach 180. A discussion of trade-offs and practical observations. Observation 180: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 181]]
-Раздел 181: методы поиска, метрики и ограничения подхода 181. Обсуждение компромиссов и практических наблюдений. Наблюдение 181: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 181: search methods, metrics, and limitations of approach 181. A discussion of trade-offs and practical observations. Observation 181: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 182]]
-Раздел 182: методы поиска, метрики и ограничения подхода 182. Обсуждение компромиссов и практических наблюдений. Наблюдение 182: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 182: search methods, metrics, and limitations of approach 182. A discussion of trade-offs and practical observations. Observation 182: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 183]]
-Раздел 183: методы поиска, метрики и ограничения подхода 183. Обсуждение компромиссов и практических наблюдений. Наблюдение 183: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 183: search methods, metrics, and limitations of approach 183. A discussion of trade-offs and practical observations. Observation 183: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 184]]
-Раздел 184: методы поиска, метрики и ограничения подхода 184. Обсуждение компромиссов и практических наблюдений. Наблюдение 184: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 184: search methods, metrics, and limitations of approach 184. A discussion of trade-offs and practical observations. Observation 184: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 185]]
-Раздел 185: методы поиска, метрики и ограничения подхода 185. Обсуждение компромиссов и практических наблюдений. Наблюдение 185: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 185: search methods, metrics, and limitations of approach 185. A discussion of trade-offs and practical observations. Observation 185: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 186]]
-Раздел 186: методы поиска, метрики и ограничения подхода 186. Обсуждение компромиссов и практических наблюдений. Наблюдение 186: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 186: search methods, metrics, and limitations of approach 186. A discussion of trade-offs and practical observations. Observation 186: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 187]]
-Раздел 187: методы поиска, метрики и ограничения подхода 187. Обсуждение компромиссов и практических наблюдений. Наблюдение 187: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 187: search methods, metrics, and limitations of approach 187. A discussion of trade-offs and practical observations. Observation 187: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 188]]
-Раздел 188: методы поиска, метрики и ограничения подхода 188. Обсуждение компромиссов и практических наблюдений. Наблюдение 188: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 188: search methods, metrics, and limitations of approach 188. A discussion of trade-offs and practical observations. Observation 188: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 189]]
-Раздел 189: методы поиска, метрики и ограничения подхода 189. Обсуждение компромиссов и практических наблюдений. Наблюдение 189: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 189: search methods, metrics, and limitations of approach 189. A discussion of trade-offs and practical observations. Observation 189: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 190]]
-Раздел 190: методы поиска, метрики и ограничения подхода 190. Обсуждение компромиссов и практических наблюдений. Наблюдение 190: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 190: search methods, metrics, and limitations of approach 190. A discussion of trade-offs and practical observations. Observation 190: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 191]]
-Раздел 191: методы поиска, метрики и ограничения подхода 191. Обсуждение компромиссов и практических наблюдений. Наблюдение 191: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 191: search methods, metrics, and limitations of approach 191. A discussion of trade-offs and practical observations. Observation 191: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 192]]
-Раздел 192: методы поиска, метрики и ограничения подхода 192. Обсуждение компромиссов и практических наблюдений. Наблюдение 192: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 192: search methods, metrics, and limitations of approach 192. A discussion of trade-offs and practical observations. Observation 192: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 193]]
-Раздел 193: методы поиска, метрики и ограничения подхода 193. Обсуждение компромиссов и практических наблюдений. Наблюдение 193: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 193: search methods, metrics, and limitations of approach 193. A discussion of trade-offs and practical observations. Observation 193: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 194]]
-Раздел 194: методы поиска, метрики и ограничения подхода 194. Обсуждение компромиссов и практических наблюдений. Наблюдение 194: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 194: search methods, metrics, and limitations of approach 194. A discussion of trade-offs and practical observations. Observation 194: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 195]]
-Раздел 195: методы поиска, метрики и ограничения подхода 195. Обсуждение компромиссов и практических наблюдений. Наблюдение 195: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 195: search methods, metrics, and limitations of approach 195. A discussion of trade-offs and practical observations. Observation 195: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 196]]
-Раздел 196: методы поиска, метрики и ограничения подхода 196. Обсуждение компромиссов и практических наблюдений. Наблюдение 196: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 196: search methods, metrics, and limitations of approach 196. A discussion of trade-offs and practical observations. Observation 196: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 197]]
-Раздел 197: методы поиска, метрики и ограничения подхода 197. Обсуждение компромиссов и практических наблюдений. Наблюдение 197: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 197: search methods, metrics, and limitations of approach 197. A discussion of trade-offs and practical observations. Observation 197: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 198]]
-Раздел 198: методы поиска, метрики и ограничения подхода 198. Обсуждение компромиссов и практических наблюдений. Наблюдение 198: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 198: search methods, metrics, and limitations of approach 198. A discussion of trade-offs and practical observations. Observation 198: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 199]]
-Раздел 199: методы поиска, метрики и ограничения подхода 199. Обсуждение компромиссов и практических наблюдений. Наблюдение 199: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 199: search methods, metrics, and limitations of approach 199. A discussion of trade-offs and practical observations. Observation 199: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 200]]
-Раздел 200: методы поиска, метрики и ограничения подхода 200. Обсуждение компромиссов и практических наблюдений. Наблюдение 200: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 200: search methods, metrics, and limitations of approach 200. A discussion of trade-offs and practical observations. Observation 200: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 201]]
-Раздел 201: методы поиска, метрики и ограничения подхода 201. Обсуждение компромиссов и практических наблюдений. Наблюдение 201: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 201: search methods, metrics, and limitations of approach 201. A discussion of trade-offs and practical observations. Observation 201: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 202]]
-Раздел 202: методы поиска, метрики и ограничения подхода 202. Обсуждение компромиссов и практических наблюдений. Наблюдение 202: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 202: search methods, metrics, and limitations of approach 202. A discussion of trade-offs and practical observations. Observation 202: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 203]]
-Раздел 203: методы поиска, метрики и ограничения подхода 203. Обсуждение компромиссов и практических наблюдений. Наблюдение 203: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 203: search methods, metrics, and limitations of approach 203. A discussion of trade-offs and practical observations. Observation 203: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 204]]
-Раздел 204: методы поиска, метрики и ограничения подхода 204. Обсуждение компромиссов и практических наблюдений. Наблюдение 204: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 204: search methods, metrics, and limitations of approach 204. A discussion of trade-offs and practical observations. Observation 204: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 205]]
-Раздел 205: методы поиска, метрики и ограничения подхода 205. Обсуждение компромиссов и практических наблюдений. Наблюдение 205: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 205: search methods, metrics, and limitations of approach 205. A discussion of trade-offs and practical observations. Observation 205: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 206]]
-Раздел 206: методы поиска, метрики и ограничения подхода 206. Обсуждение компромиссов и практических наблюдений. Наблюдение 206: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 206: search methods, metrics, and limitations of approach 206. A discussion of trade-offs and practical observations. Observation 206: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 207]]
-Раздел 207: методы поиска, метрики и ограничения подхода 207. Обсуждение компромиссов и практических наблюдений. Наблюдение 207: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 207: search methods, metrics, and limitations of approach 207. A discussion of trade-offs and practical observations. Observation 207: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 208]]
-Раздел 208: методы поиска, метрики и ограничения подхода 208. Обсуждение компромиссов и практических наблюдений. Наблюдение 208: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 208: search methods, metrics, and limitations of approach 208. A discussion of trade-offs and practical observations. Observation 208: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 209]]
-Раздел 209: методы поиска, метрики и ограничения подхода 209. Обсуждение компромиссов и практических наблюдений. Наблюдение 209: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 209: search methods, metrics, and limitations of approach 209. A discussion of trade-offs and practical observations. Observation 209: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 210]]
-Раздел 210: методы поиска, метрики и ограничения подхода 210. Обсуждение компромиссов и практических наблюдений. Наблюдение 210: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 210: search methods, metrics, and limitations of approach 210. A discussion of trade-offs and practical observations. Observation 210: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 211]]
-Раздел 211: методы поиска, метрики и ограничения подхода 211. Обсуждение компромиссов и практических наблюдений. Наблюдение 211: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 211: search methods, metrics, and limitations of approach 211. A discussion of trade-offs and practical observations. Observation 211: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 212]]
-Раздел 212: методы поиска, метрики и ограничения подхода 212. Обсуждение компромиссов и практических наблюдений. Наблюдение 212: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 212: search methods, metrics, and limitations of approach 212. A discussion of trade-offs and practical observations. Observation 212: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 213]]
-Раздел 213: методы поиска, метрики и ограничения подхода 213. Обсуждение компромиссов и практических наблюдений. Наблюдение 213: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 213: search methods, metrics, and limitations of approach 213. A discussion of trade-offs and practical observations. Observation 213: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 214]]
-Раздел 214: методы поиска, метрики и ограничения подхода 214. Обсуждение компромиссов и практических наблюдений. Наблюдение 214: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 214: search methods, metrics, and limitations of approach 214. A discussion of trade-offs and practical observations. Observation 214: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 215]]
-Раздел 215: методы поиска, метрики и ограничения подхода 215. Обсуждение компромиссов и практических наблюдений. Наблюдение 215: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 215: search methods, metrics, and limitations of approach 215. A discussion of trade-offs and practical observations. Observation 215: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 216]]
-Раздел 216: методы поиска, метрики и ограничения подхода 216. Обсуждение компромиссов и практических наблюдений. Наблюдение 216: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 216: search methods, metrics, and limitations of approach 216. A discussion of trade-offs and practical observations. Observation 216: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 217]]
-Раздел 217: методы поиска, метрики и ограничения подхода 217. Обсуждение компромиссов и практических наблюдений. Наблюдение 217: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 217: search methods, metrics, and limitations of approach 217. A discussion of trade-offs and practical observations. Observation 217: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 218]]
-Раздел 218: методы поиска, метрики и ограничения подхода 218. Обсуждение компромиссов и практических наблюдений. Наблюдение 218: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 218: search methods, metrics, and limitations of approach 218. A discussion of trade-offs and practical observations. Observation 218: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 219]]
-Раздел 219: методы поиска, метрики и ограничения подхода 219. Обсуждение компромиссов и практических наблюдений. Наблюдение 219: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 219: search methods, metrics, and limitations of approach 219. A discussion of trade-offs and practical observations. Observation 219: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 220]]
-Раздел 220: методы поиска, метрики и ограничения подхода 220. Обсуждение компромиссов и практических наблюдений. Наблюдение 220: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 220: search methods, metrics, and limitations of approach 220. A discussion of trade-offs and practical observations. Observation 220: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 221]]
-Раздел 221: методы поиска, метрики и ограничения подхода 221. Обсуждение компромиссов и практических наблюдений. Наблюдение 221: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 221: search methods, metrics, and limitations of approach 221. A discussion of trade-offs and practical observations. Observation 221: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 222]]
-Раздел 222: методы поиска, метрики и ограничения подхода 222. Обсуждение компромиссов и практических наблюдений. Наблюдение 222: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 222: search methods, metrics, and limitations of approach 222. A discussion of trade-offs and practical observations. Observation 222: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 223]]
-Раздел 223: методы поиска, метрики и ограничения подхода 223. Обсуждение компромиссов и практических наблюдений. Наблюдение 223: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 223: search methods, metrics, and limitations of approach 223. A discussion of trade-offs and practical observations. Observation 223: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 224]]
-Раздел 224: методы поиска, метрики и ограничения подхода 224. Обсуждение компромиссов и практических наблюдений. Наблюдение 224: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 224: search methods, metrics, and limitations of approach 224. A discussion of trade-offs and practical observations. Observation 224: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 225]]
-Раздел 225: методы поиска, метрики и ограничения подхода 225. Обсуждение компромиссов и практических наблюдений. Наблюдение 225: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 225: search methods, metrics, and limitations of approach 225. A discussion of trade-offs and practical observations. Observation 225: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 226]]
-Раздел 226: методы поиска, метрики и ограничения подхода 226. Обсуждение компромиссов и практических наблюдений. Наблюдение 226: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 226: search methods, metrics, and limitations of approach 226. A discussion of trade-offs and practical observations. Observation 226: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 227]]
-Раздел 227: методы поиска, метрики и ограничения подхода 227. Обсуждение компромиссов и практических наблюдений. Наблюдение 227: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 227: search methods, metrics, and limitations of approach 227. A discussion of trade-offs and practical observations. Observation 227: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 228]]
-Раздел 228: методы поиска, метрики и ограничения подхода 228. Обсуждение компромиссов и практических наблюдений. Наблюдение 228: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 228: search methods, metrics, and limitations of approach 228. A discussion of trade-offs and practical observations. Observation 228: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 229]]
-Раздел 229: методы поиска, метрики и ограничения подхода 229. Обсуждение компромиссов и практических наблюдений. Наблюдение 229: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 229: search methods, metrics, and limitations of approach 229. A discussion of trade-offs and practical observations. Observation 229: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 230]]
-Раздел 230: методы поиска, метрики и ограничения подхода 230. Обсуждение компромиссов и практических наблюдений. Наблюдение 230: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 230: search methods, metrics, and limitations of approach 230. A discussion of trade-offs and practical observations. Observation 230: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 231]]
-Раздел 231: методы поиска, метрики и ограничения подхода 231. Обсуждение компромиссов и практических наблюдений. Наблюдение 231: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 231: search methods, metrics, and limitations of approach 231. A discussion of trade-offs and practical observations. Observation 231: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 232]]
-Раздел 232: методы поиска, метрики и ограничения подхода 232. Обсуждение компромиссов и практических наблюдений. Наблюдение 232: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 232: search methods, metrics, and limitations of approach 232. A discussion of trade-offs and practical observations. Observation 232: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 233]]
-Раздел 233: методы поиска, метрики и ограничения подхода 233. Обсуждение компромиссов и практических наблюдений. Наблюдение 233: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 233: search methods, metrics, and limitations of approach 233. A discussion of trade-offs and practical observations. Observation 233: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 234]]
-Раздел 234: методы поиска, метрики и ограничения подхода 234. Обсуждение компромиссов и практических наблюдений. Наблюдение 234: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 234: search methods, metrics, and limitations of approach 234. A discussion of trade-offs and practical observations. Observation 234: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 235]]
-Раздел 235: методы поиска, метрики и ограничения подхода 235. Обсуждение компромиссов и практических наблюдений. Наблюдение 235: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 235: search methods, metrics, and limitations of approach 235. A discussion of trade-offs and practical observations. Observation 235: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 236]]
-Раздел 236: методы поиска, метрики и ограничения подхода 236. Обсуждение компромиссов и практических наблюдений. Наблюдение 236: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 236: search methods, metrics, and limitations of approach 236. A discussion of trade-offs and practical observations. Observation 236: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 237]]
-Раздел 237: методы поиска, метрики и ограничения подхода 237. Обсуждение компромиссов и практических наблюдений. Наблюдение 237: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 237: search methods, metrics, and limitations of approach 237. A discussion of trade-offs and practical observations. Observation 237: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 238]]
-Раздел 238: методы поиска, метрики и ограничения подхода 238. Обсуждение компромиссов и практических наблюдений. Наблюдение 238: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 238: search methods, metrics, and limitations of approach 238. A discussion of trade-offs and practical observations. Observation 238: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 239]]
-Раздел 239: методы поиска, метрики и ограничения подхода 239. Обсуждение компромиссов и практических наблюдений. Наблюдение 239: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 239: search methods, metrics, and limitations of approach 239. A discussion of trade-offs and practical observations. Observation 239: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 240]]
-Раздел 240: методы поиска, метрики и ограничения подхода 240. Обсуждение компромиссов и практических наблюдений. Наблюдение 240: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 240: search methods, metrics, and limitations of approach 240. A discussion of trade-offs and practical observations. Observation 240: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 241]]
-Раздел 241: методы поиска, метрики и ограничения подхода 241. Обсуждение компромиссов и практических наблюдений. Наблюдение 241: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 241: search methods, metrics, and limitations of approach 241. A discussion of trade-offs and practical observations. Observation 241: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 242]]
-Раздел 242: методы поиска, метрики и ограничения подхода 242. Обсуждение компромиссов и практических наблюдений. Наблюдение 242: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 242: search methods, metrics, and limitations of approach 242. A discussion of trade-offs and practical observations. Observation 242: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 243]]
-Раздел 243: методы поиска, метрики и ограничения подхода 243. Обсуждение компромиссов и практических наблюдений. Наблюдение 243: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 243: search methods, metrics, and limitations of approach 243. A discussion of trade-offs and practical observations. Observation 243: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 244]]
-Раздел 244: методы поиска, метрики и ограничения подхода 244. Обсуждение компромиссов и практических наблюдений. Наблюдение 244: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 244: search methods, metrics, and limitations of approach 244. A discussion of trade-offs and practical observations. Observation 244: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 245]]
-Раздел 245: методы поиска, метрики и ограничения подхода 245. Обсуждение компромиссов и практических наблюдений. Наблюдение 245: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 245: search methods, metrics, and limitations of approach 245. A discussion of trade-offs and practical observations. Observation 245: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 246]]
-Раздел 246: методы поиска, метрики и ограничения подхода 246. Обсуждение компромиссов и практических наблюдений. Наблюдение 246: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 246: search methods, metrics, and limitations of approach 246. A discussion of trade-offs and practical observations. Observation 246: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 247]]
-Раздел 247: методы поиска, метрики и ограничения подхода 247. Обсуждение компромиссов и практических наблюдений. Наблюдение 247: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 247: search methods, metrics, and limitations of approach 247. A discussion of trade-offs and practical observations. Observation 247: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 248]]
-Раздел 248: методы поиска, метрики и ограничения подхода 248. Обсуждение компромиссов и практических наблюдений. Наблюдение 248: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 248: search methods, metrics, and limitations of approach 248. A discussion of trade-offs and practical observations. Observation 248: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 249]]
-Раздел 249: методы поиска, метрики и ограничения подхода 249. Обсуждение компромиссов и практических наблюдений. Наблюдение 249: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 249: search methods, metrics, and limitations of approach 249. A discussion of trade-offs and practical observations. Observation 249: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 250]]
-Раздел 250: методы поиска, метрики и ограничения подхода 250. Обсуждение компромиссов и практических наблюдений. Наблюдение 250: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 250: search methods, metrics, and limitations of approach 250. A discussion of trade-offs and practical observations. Observation 250: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 251]]
-Раздел 251: методы поиска, метрики и ограничения подхода 251. Обсуждение компромиссов и практических наблюдений. Наблюдение 251: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 251: search methods, metrics, and limitations of approach 251. A discussion of trade-offs and practical observations. Observation 251: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 252]]
-Раздел 252: методы поиска, метрики и ограничения подхода 252. Обсуждение компромиссов и практических наблюдений. Наблюдение 252: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 252: search methods, metrics, and limitations of approach 252. A discussion of trade-offs and practical observations. Observation 252: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 253]]
-Раздел 253: методы поиска, метрики и ограничения подхода 253. Обсуждение компромиссов и практических наблюдений. Наблюдение 253: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 253: search methods, metrics, and limitations of approach 253. A discussion of trade-offs and practical observations. Observation 253: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 254]]
-Раздел 254: методы поиска, метрики и ограничения подхода 254. Обсуждение компромиссов и практических наблюдений. Наблюдение 254: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 254: search methods, metrics, and limitations of approach 254. A discussion of trade-offs and practical observations. Observation 254: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 255]]
-Раздел 255: методы поиска, метрики и ограничения подхода 255. Обсуждение компромиссов и практических наблюдений. Наблюдение 255: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 255: search methods, metrics, and limitations of approach 255. A discussion of trade-offs and practical observations. Observation 255: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 256]]
-Раздел 256: методы поиска, метрики и ограничения подхода 256. Обсуждение компромиссов и практических наблюдений. Наблюдение 256: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 256: search methods, metrics, and limitations of approach 256. A discussion of trade-offs and practical observations. Observation 256: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 257]]
-Раздел 257: методы поиска, метрики и ограничения подхода 257. Обсуждение компромиссов и практических наблюдений. Наблюдение 257: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 257: search methods, metrics, and limitations of approach 257. A discussion of trade-offs and practical observations. Observation 257: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 258]]
-Раздел 258: методы поиска, метрики и ограничения подхода 258. Обсуждение компромиссов и практических наблюдений. Наблюдение 258: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 258: search methods, metrics, and limitations of approach 258. A discussion of trade-offs and practical observations. Observation 258: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 259]]
-Раздел 259: методы поиска, метрики и ограничения подхода 259. Обсуждение компромиссов и практических наблюдений. Наблюдение 259: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 259: search methods, metrics, and limitations of approach 259. A discussion of trade-offs and practical observations. Observation 259: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 260]]
-Центральный раздел. FACT-MIDDLE: Гибридный поиск объединяет BM25 и векторное ранжирование. Гибридные схемы требуют настройки весов и контроля задержки. Приведены компромиссы между качеством и стоимостью.
-DECISION: компактификация режет только завершённые сегменты
+Central section. FACT-MIDDLE: Hybrid search combines BM25 and vector ranking. Hybrid schemes require weight tuning and latency control. The trade-offs between quality and cost are given.
+DECISION: compaction trims only completed segments
 
 [[page 261]]
-Раздел 261: методы поиска, метрики и ограничения подхода 261. Обсуждение компромиссов и практических наблюдений. Наблюдение 261: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 261: search methods, metrics, and limitations of approach 261. A discussion of trade-offs and practical observations. Observation 261: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 262]]
-Раздел 262: методы поиска, метрики и ограничения подхода 262. Обсуждение компромиссов и практических наблюдений. Наблюдение 262: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 262: search methods, metrics, and limitations of approach 262. A discussion of trade-offs and practical observations. Observation 262: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 263]]
-Раздел 263: методы поиска, метрики и ограничения подхода 263. Обсуждение компромиссов и практических наблюдений. Наблюдение 263: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 263: search methods, metrics, and limitations of approach 263. A discussion of trade-offs and practical observations. Observation 263: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 264]]
-Раздел 264: методы поиска, метрики и ограничения подхода 264. Обсуждение компромиссов и практических наблюдений. Наблюдение 264: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 264: search methods, metrics, and limitations of approach 264. A discussion of trade-offs and practical observations. Observation 264: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 265]]
-Раздел 265: методы поиска, метрики и ограничения подхода 265. Обсуждение компромиссов и практических наблюдений. Наблюдение 265: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 265: search methods, metrics, and limitations of approach 265. A discussion of trade-offs and practical observations. Observation 265: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 266]]
-Раздел 266: методы поиска, метрики и ограничения подхода 266. Обсуждение компромиссов и практических наблюдений. Наблюдение 266: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 266: search methods, metrics, and limitations of approach 266. A discussion of trade-offs and practical observations. Observation 266: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 267]]
-Раздел 267: методы поиска, метрики и ограничения подхода 267. Обсуждение компромиссов и практических наблюдений. Наблюдение 267: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 267: search methods, metrics, and limitations of approach 267. A discussion of trade-offs and practical observations. Observation 267: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 268]]
-Раздел 268: методы поиска, метрики и ограничения подхода 268. Обсуждение компромиссов и практических наблюдений. Наблюдение 268: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 268: search methods, metrics, and limitations of approach 268. A discussion of trade-offs and practical observations. Observation 268: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 269]]
-Раздел 269: методы поиска, метрики и ограничения подхода 269. Обсуждение компромиссов и практических наблюдений. Наблюдение 269: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 269: search methods, metrics, and limitations of approach 269. A discussion of trade-offs and practical observations. Observation 269: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 270]]
-Раздел 270: методы поиска, метрики и ограничения подхода 270. Обсуждение компромиссов и практических наблюдений. Наблюдение 270: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 270: search methods, metrics, and limitations of approach 270. A discussion of trade-offs and practical observations. Observation 270: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 271]]
-Раздел 271: методы поиска, метрики и ограничения подхода 271. Обсуждение компромиссов и практических наблюдений. Наблюдение 271: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 271: search methods, metrics, and limitations of approach 271. A discussion of trade-offs and practical observations. Observation 271: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 272]]
-Раздел 272: методы поиска, метрики и ограничения подхода 272. Обсуждение компромиссов и практических наблюдений. Наблюдение 272: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 272: search methods, metrics, and limitations of approach 272. A discussion of trade-offs and practical observations. Observation 272: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 273]]
-Раздел 273: методы поиска, метрики и ограничения подхода 273. Обсуждение компромиссов и практических наблюдений. Наблюдение 273: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 273: search methods, metrics, and limitations of approach 273. A discussion of trade-offs and practical observations. Observation 273: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 274]]
-Раздел 274: методы поиска, метрики и ограничения подхода 274. Обсуждение компромиссов и практических наблюдений. Наблюдение 274: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 274: search methods, metrics, and limitations of approach 274. A discussion of trade-offs and practical observations. Observation 274: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 275]]
-Раздел 275: методы поиска, метрики и ограничения подхода 275. Обсуждение компромиссов и практических наблюдений. Наблюдение 275: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 275: search methods, metrics, and limitations of approach 275. A discussion of trade-offs and practical observations. Observation 275: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 276]]
-Раздел 276: методы поиска, метрики и ограничения подхода 276. Обсуждение компромиссов и практических наблюдений. Наблюдение 276: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 276: search methods, metrics, and limitations of approach 276. A discussion of trade-offs and practical observations. Observation 276: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 277]]
-Раздел 277: методы поиска, метрики и ограничения подхода 277. Обсуждение компромиссов и практических наблюдений. Наблюдение 277: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 277: search methods, metrics, and limitations of approach 277. A discussion of trade-offs and practical observations. Observation 277: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 278]]
-Раздел 278: методы поиска, метрики и ограничения подхода 278. Обсуждение компромиссов и практических наблюдений. Наблюдение 278: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 278: search methods, metrics, and limitations of approach 278. A discussion of trade-offs and practical observations. Observation 278: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 279]]
-Раздел 279: методы поиска, метрики и ограничения подхода 279. Обсуждение компромиссов и практических наблюдений. Наблюдение 279: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 279: search methods, metrics, and limitations of approach 279. A discussion of trade-offs and practical observations. Observation 279: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 280]]
-Раздел 280: методы поиска, метрики и ограничения подхода 280. Обсуждение компромиссов и практических наблюдений. Наблюдение 280: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 280: search methods, metrics, and limitations of approach 280. A discussion of trade-offs and practical observations. Observation 280: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 281]]
-Раздел 281: методы поиска, метрики и ограничения подхода 281. Обсуждение компромиссов и практических наблюдений. Наблюдение 281: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 281: search methods, metrics, and limitations of approach 281. A discussion of trade-offs and practical observations. Observation 281: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 282]]
-Раздел 282: методы поиска, метрики и ограничения подхода 282. Обсуждение компромиссов и практических наблюдений. Наблюдение 282: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 282: search methods, metrics, and limitations of approach 282. A discussion of trade-offs and practical observations. Observation 282: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 283]]
-Раздел 283: методы поиска, метрики и ограничения подхода 283. Обсуждение компромиссов и практических наблюдений. Наблюдение 283: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 283: search methods, metrics, and limitations of approach 283. A discussion of trade-offs and practical observations. Observation 283: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 284]]
-Раздел 284: методы поиска, метрики и ограничения подхода 284. Обсуждение компромиссов и практических наблюдений. Наблюдение 284: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 284: search methods, metrics, and limitations of approach 284. A discussion of trade-offs and practical observations. Observation 284: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 285]]
-Раздел 285: методы поиска, метрики и ограничения подхода 285. Обсуждение компромиссов и практических наблюдений. Наблюдение 285: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 285: search methods, metrics, and limitations of approach 285. A discussion of trade-offs and practical observations. Observation 285: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 286]]
-Раздел 286: методы поиска, метрики и ограничения подхода 286. Обсуждение компромиссов и практических наблюдений. Наблюдение 286: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 286: search methods, metrics, and limitations of approach 286. A discussion of trade-offs and practical observations. Observation 286: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 287]]
-Раздел 287: методы поиска, метрики и ограничения подхода 287. Обсуждение компромиссов и практических наблюдений. Наблюдение 287: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 287: search methods, metrics, and limitations of approach 287. A discussion of trade-offs and practical observations. Observation 287: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 288]]
-Раздел 288: методы поиска, метрики и ограничения подхода 288. Обсуждение компромиссов и практических наблюдений. Наблюдение 288: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 288: search methods, metrics, and limitations of approach 288. A discussion of trade-offs and practical observations. Observation 288: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 289]]
-Раздел 289: методы поиска, метрики и ограничения подхода 289. Обсуждение компромиссов и практических наблюдений. Наблюдение 289: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 289: search methods, metrics, and limitations of approach 289. A discussion of trade-offs and practical observations. Observation 289: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 290]]
-Раздел 290: методы поиска, метрики и ограничения подхода 290. Обсуждение компромиссов и практических наблюдений. Наблюдение 290: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 290: search methods, metrics, and limitations of approach 290. A discussion of trade-offs and practical observations. Observation 290: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 291]]
-Раздел 291: методы поиска, метрики и ограничения подхода 291. Обсуждение компромиссов и практических наблюдений. Наблюдение 291: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 291: search methods, metrics, and limitations of approach 291. A discussion of trade-offs and practical observations. Observation 291: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 292]]
-Раздел 292: методы поиска, метрики и ограничения подхода 292. Обсуждение компромиссов и практических наблюдений. Наблюдение 292: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 292: search methods, metrics, and limitations of approach 292. A discussion of trade-offs and practical observations. Observation 292: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 293]]
-Раздел 293: методы поиска, метрики и ограничения подхода 293. Обсуждение компромиссов и практических наблюдений. Наблюдение 293: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 293: search methods, metrics, and limitations of approach 293. A discussion of trade-offs and practical observations. Observation 293: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 294]]
-Раздел 294: методы поиска, метрики и ограничения подхода 294. Обсуждение компромиссов и практических наблюдений. Наблюдение 294: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 294: search methods, metrics, and limitations of approach 294. A discussion of trade-offs and practical observations. Observation 294: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 295]]
-Раздел 295: методы поиска, метрики и ограничения подхода 295. Обсуждение компромиссов и практических наблюдений. Наблюдение 295: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 295: search methods, metrics, and limitations of approach 295. A discussion of trade-offs and practical observations. Observation 295: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 296]]
-Раздел 296: методы поиска, метрики и ограничения подхода 296. Обсуждение компромиссов и практических наблюдений. Наблюдение 296: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 296: search methods, metrics, and limitations of approach 296. A discussion of trade-offs and practical observations. Observation 296: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 297]]
-Раздел 297: методы поиска, метрики и ограничения подхода 297. Обсуждение компромиссов и практических наблюдений. Наблюдение 297: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 297: search methods, metrics, and limitations of approach 297. A discussion of trade-offs and practical observations. Observation 297: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 298]]
-Раздел 298: методы поиска, метрики и ограничения подхода 298. Обсуждение компромиссов и практических наблюдений. Наблюдение 298: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 298: search methods, metrics, and limitations of approach 298. A discussion of trade-offs and practical observations. Observation 298: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 299]]
-Раздел 299: методы поиска, метрики и ограничения подхода 299. Обсуждение компромиссов и практических наблюдений. Наблюдение 299: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 299: search methods, metrics, and limitations of approach 299. A discussion of trade-offs and practical observations. Observation 299: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 300]]
-Раздел 300: методы поиска, метрики и ограничения подхода 300. Обсуждение компромиссов и практических наблюдений. Наблюдение 300: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 300: search methods, metrics, and limitations of approach 300. A discussion of trade-offs and practical observations. Observation 300: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 301]]
-Раздел 301: методы поиска, метрики и ограничения подхода 301. Обсуждение компромиссов и практических наблюдений. Наблюдение 301: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 301: search methods, metrics, and limitations of approach 301. A discussion of trade-offs and practical observations. Observation 301: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 302]]
-Раздел 302: методы поиска, метрики и ограничения подхода 302. Обсуждение компромиссов и практических наблюдений. Наблюдение 302: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 302: search methods, metrics, and limitations of approach 302. A discussion of trade-offs and practical observations. Observation 302: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 303]]
-Раздел 303: методы поиска, метрики и ограничения подхода 303. Обсуждение компромиссов и практических наблюдений. Наблюдение 303: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 303: search methods, metrics, and limitations of approach 303. A discussion of trade-offs and practical observations. Observation 303: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 304]]
-Раздел 304: методы поиска, метрики и ограничения подхода 304. Обсуждение компромиссов и практических наблюдений. Наблюдение 304: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 304: search methods, metrics, and limitations of approach 304. A discussion of trade-offs and practical observations. Observation 304: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 305]]
-Раздел 305: методы поиска, метрики и ограничения подхода 305. Обсуждение компромиссов и практических наблюдений. Наблюдение 305: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 305: search methods, metrics, and limitations of approach 305. A discussion of trade-offs and practical observations. Observation 305: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 306]]
-Раздел 306: методы поиска, метрики и ограничения подхода 306. Обсуждение компромиссов и практических наблюдений. Наблюдение 306: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 306: search methods, metrics, and limitations of approach 306. A discussion of trade-offs and practical observations. Observation 306: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 307]]
-Раздел 307: методы поиска, метрики и ограничения подхода 307. Обсуждение компромиссов и практических наблюдений. Наблюдение 307: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 307: search methods, metrics, and limitations of approach 307. A discussion of trade-offs and practical observations. Observation 307: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 308]]
-Раздел 308: методы поиска, метрики и ограничения подхода 308. Обсуждение компромиссов и практических наблюдений. Наблюдение 308: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 308: search methods, metrics, and limitations of approach 308. A discussion of trade-offs and practical observations. Observation 308: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 309]]
-Раздел 309: методы поиска, метрики и ограничения подхода 309. Обсуждение компромиссов и практических наблюдений. Наблюдение 309: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 309: search methods, metrics, and limitations of approach 309. A discussion of trade-offs and practical observations. Observation 309: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 310]]
-Раздел 310: методы поиска, метрики и ограничения подхода 310. Обсуждение компромиссов и практических наблюдений. Наблюдение 310: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 310: search methods, metrics, and limitations of approach 310. A discussion of trade-offs and practical observations. Observation 310: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 311]]
-Раздел 311: методы поиска, метрики и ограничения подхода 311. Обсуждение компромиссов и практических наблюдений. Наблюдение 311: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 311: search methods, metrics, and limitations of approach 311. A discussion of trade-offs and practical observations. Observation 311: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 312]]
-Раздел 312: методы поиска, метрики и ограничения подхода 312. Обсуждение компромиссов и практических наблюдений. Наблюдение 312: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 312: search methods, metrics, and limitations of approach 312. A discussion of trade-offs and practical observations. Observation 312: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 313]]
-Раздел 313: методы поиска, метрики и ограничения подхода 313. Обсуждение компромиссов и практических наблюдений. Наблюдение 313: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 313: search methods, metrics, and limitations of approach 313. A discussion of trade-offs and practical observations. Observation 313: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 314]]
-Раздел 314: методы поиска, метрики и ограничения подхода 314. Обсуждение компромиссов и практических наблюдений. Наблюдение 314: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 314: search methods, metrics, and limitations of approach 314. A discussion of trade-offs and practical observations. Observation 314: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 315]]
-Раздел 315: методы поиска, метрики и ограничения подхода 315. Обсуждение компромиссов и практических наблюдений. Наблюдение 315: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 315: search methods, metrics, and limitations of approach 315. A discussion of trade-offs and practical observations. Observation 315: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 316]]
-Раздел 316: методы поиска, метрики и ограничения подхода 316. Обсуждение компромиссов и практических наблюдений. Наблюдение 316: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 316: search methods, metrics, and limitations of approach 316. A discussion of trade-offs and practical observations. Observation 316: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 317]]
-Раздел 317: методы поиска, метрики и ограничения подхода 317. Обсуждение компромиссов и практических наблюдений. Наблюдение 317: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 317: search methods, metrics, and limitations of approach 317. A discussion of trade-offs and practical observations. Observation 317: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 318]]
-Раздел 318: методы поиска, метрики и ограничения подхода 318. Обсуждение компромиссов и практических наблюдений. Наблюдение 318: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 318: search methods, metrics, and limitations of approach 318. A discussion of trade-offs and practical observations. Observation 318: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 319]]
-Раздел 319: методы поиска, метрики и ограничения подхода 319. Обсуждение компромиссов и практических наблюдений. Наблюдение 319: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 319: search methods, metrics, and limitations of approach 319. A discussion of trade-offs and practical observations. Observation 319: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 320]]
-Раздел 320: методы поиска, метрики и ограничения подхода 320. Обсуждение компромиссов и практических наблюдений. Наблюдение 320: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 320: search methods, metrics, and limitations of approach 320. A discussion of trade-offs and practical observations. Observation 320: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 321]]
-Раздел 321: методы поиска, метрики и ограничения подхода 321. Обсуждение компромиссов и практических наблюдений. Наблюдение 321: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 321: search methods, metrics, and limitations of approach 321. A discussion of trade-offs and practical observations. Observation 321: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 322]]
-Раздел 322: методы поиска, метрики и ограничения подхода 322. Обсуждение компромиссов и практических наблюдений. Наблюдение 322: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 322: search methods, metrics, and limitations of approach 322. A discussion of trade-offs and practical observations. Observation 322: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 323]]
-Раздел 323: методы поиска, метрики и ограничения подхода 323. Обсуждение компромиссов и практических наблюдений. Наблюдение 323: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 323: search methods, metrics, and limitations of approach 323. A discussion of trade-offs and practical observations. Observation 323: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 324]]
-Раздел 324: методы поиска, метрики и ограничения подхода 324. Обсуждение компромиссов и практических наблюдений. Наблюдение 324: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 324: search methods, metrics, and limitations of approach 324. A discussion of trade-offs and practical observations. Observation 324: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 325]]
-Раздел 325: методы поиска, метрики и ограничения подхода 325. Обсуждение компромиссов и практических наблюдений. Наблюдение 325: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 325: search methods, metrics, and limitations of approach 325. A discussion of trade-offs and practical observations. Observation 325: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 326]]
-Раздел 326: методы поиска, метрики и ограничения подхода 326. Обсуждение компромиссов и практических наблюдений. Наблюдение 326: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 326: search methods, metrics, and limitations of approach 326. A discussion of trade-offs and practical observations. Observation 326: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 327]]
-Раздел 327: методы поиска, метрики и ограничения подхода 327. Обсуждение компромиссов и практических наблюдений. Наблюдение 327: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 327: search methods, metrics, and limitations of approach 327. A discussion of trade-offs and practical observations. Observation 327: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 328]]
-Раздел 328: методы поиска, метрики и ограничения подхода 328. Обсуждение компромиссов и практических наблюдений. Наблюдение 328: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 328: search methods, metrics, and limitations of approach 328. A discussion of trade-offs and practical observations. Observation 328: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 329]]
-Раздел 329: методы поиска, метрики и ограничения подхода 329. Обсуждение компромиссов и практических наблюдений. Наблюдение 329: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 329: search methods, metrics, and limitations of approach 329. A discussion of trade-offs and practical observations. Observation 329: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 330]]
-Раздел 330: методы поиска, метрики и ограничения подхода 330. Обсуждение компромиссов и практических наблюдений. Наблюдение 330: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 330: search methods, metrics, and limitations of approach 330. A discussion of trade-offs and practical observations. Observation 330: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 331]]
-Раздел 331: методы поиска, метрики и ограничения подхода 331. Обсуждение компромиссов и практических наблюдений. Наблюдение 331: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 331: search methods, metrics, and limitations of approach 331. A discussion of trade-offs and practical observations. Observation 331: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 332]]
-Раздел 332: методы поиска, метрики и ограничения подхода 332. Обсуждение компромиссов и практических наблюдений. Наблюдение 332: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 332: search methods, metrics, and limitations of approach 332. A discussion of trade-offs and practical observations. Observation 332: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 333]]
-Раздел 333: методы поиска, метрики и ограничения подхода 333. Обсуждение компромиссов и практических наблюдений. Наблюдение 333: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 333: search methods, metrics, and limitations of approach 333. A discussion of trade-offs and practical observations. Observation 333: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 334]]
-Раздел 334: методы поиска, метрики и ограничения подхода 334. Обсуждение компромиссов и практических наблюдений. Наблюдение 334: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 334: search methods, metrics, and limitations of approach 334. A discussion of trade-offs and practical observations. Observation 334: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 335]]
-Раздел 335: методы поиска, метрики и ограничения подхода 335. Обсуждение компромиссов и практических наблюдений. Наблюдение 335: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 335: search methods, metrics, and limitations of approach 335. A discussion of trade-offs and practical observations. Observation 335: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 336]]
-Раздел 336: методы поиска, метрики и ограничения подхода 336. Обсуждение компромиссов и практических наблюдений. Наблюдение 336: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 336: search methods, metrics, and limitations of approach 336. A discussion of trade-offs and practical observations. Observation 336: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 337]]
-Раздел 337: методы поиска, метрики и ограничения подхода 337. Обсуждение компромиссов и практических наблюдений. Наблюдение 337: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 337: search methods, metrics, and limitations of approach 337. A discussion of trade-offs and practical observations. Observation 337: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 338]]
-Раздел 338: методы поиска, метрики и ограничения подхода 338. Обсуждение компромиссов и практических наблюдений. Наблюдение 338: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 338: search methods, metrics, and limitations of approach 338. A discussion of trade-offs and practical observations. Observation 338: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 339]]
-Раздел 339: методы поиска, метрики и ограничения подхода 339. Обсуждение компромиссов и практических наблюдений. Наблюдение 339: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 339: search methods, metrics, and limitations of approach 339. A discussion of trade-offs and practical observations. Observation 339: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 340]]
-Раздел 340: методы поиска, метрики и ограничения подхода 340. Обсуждение компромиссов и практических наблюдений. Наблюдение 340: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 340: search methods, metrics, and limitations of approach 340. A discussion of trade-offs and practical observations. Observation 340: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 341]]
-Раздел 341: методы поиска, метрики и ограничения подхода 341. Обсуждение компромиссов и практических наблюдений. Наблюдение 341: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 341: search methods, metrics, and limitations of approach 341. A discussion of trade-offs and practical observations. Observation 341: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 342]]
-Раздел 342: методы поиска, метрики и ограничения подхода 342. Обсуждение компромиссов и практических наблюдений. Наблюдение 342: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 342: search methods, metrics, and limitations of approach 342. A discussion of trade-offs and practical observations. Observation 342: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 343]]
-Раздел 343: методы поиска, метрики и ограничения подхода 343. Обсуждение компромиссов и практических наблюдений. Наблюдение 343: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 343: search methods, metrics, and limitations of approach 343. A discussion of trade-offs and practical observations. Observation 343: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 344]]
-Раздел 344: методы поиска, метрики и ограничения подхода 344. Обсуждение компромиссов и практических наблюдений. Наблюдение 344: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 344: search methods, metrics, and limitations of approach 344. A discussion of trade-offs and practical observations. Observation 344: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 345]]
-Раздел 345: методы поиска, метрики и ограничения подхода 345. Обсуждение компромиссов и практических наблюдений. Наблюдение 345: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 345: search methods, metrics, and limitations of approach 345. A discussion of trade-offs and practical observations. Observation 345: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 346]]
-Раздел 346: методы поиска, метрики и ограничения подхода 346. Обсуждение компромиссов и практических наблюдений. Наблюдение 346: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 346: search methods, metrics, and limitations of approach 346. A discussion of trade-offs and practical observations. Observation 346: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 347]]
-Раздел 347: методы поиска, метрики и ограничения подхода 347. Обсуждение компромиссов и практических наблюдений. Наблюдение 347: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 347: search methods, metrics, and limitations of approach 347. A discussion of trade-offs and practical observations. Observation 347: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 348]]
-Раздел 348: методы поиска, метрики и ограничения подхода 348. Обсуждение компромиссов и практических наблюдений. Наблюдение 348: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 348: search methods, metrics, and limitations of approach 348. A discussion of trade-offs and practical observations. Observation 348: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 349]]
-Раздел 349: методы поиска, метрики и ограничения подхода 349. Обсуждение компромиссов и практических наблюдений. Наблюдение 349: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 349: search methods, metrics, and limitations of approach 349. A discussion of trade-offs and practical observations. Observation 349: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 350]]
-Раздел 350: методы поиска, метрики и ограничения подхода 350. Обсуждение компромиссов и практических наблюдений. Наблюдение 350: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 350: search methods, metrics, and limitations of approach 350. A discussion of trade-offs and practical observations. Observation 350: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 351]]
-Раздел 351: методы поиска, метрики и ограничения подхода 351. Обсуждение компромиссов и практических наблюдений. Наблюдение 351: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 351: search methods, metrics, and limitations of approach 351. A discussion of trade-offs and practical observations. Observation 351: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 352]]
-Раздел 352: методы поиска, метрики и ограничения подхода 352. Обсуждение компромиссов и практических наблюдений. Наблюдение 352: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 352: search methods, metrics, and limitations of approach 352. A discussion of trade-offs and practical observations. Observation 352: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 353]]
-Раздел 353: методы поиска, метрики и ограничения подхода 353. Обсуждение компромиссов и практических наблюдений. Наблюдение 353: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 353: search methods, metrics, and limitations of approach 353. A discussion of trade-offs and practical observations. Observation 353: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 354]]
-Раздел 354: методы поиска, метрики и ограничения подхода 354. Обсуждение компромиссов и практических наблюдений. Наблюдение 354: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 354: search methods, metrics, and limitations of approach 354. A discussion of trade-offs and practical observations. Observation 354: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 355]]
-Раздел 355: методы поиска, метрики и ограничения подхода 355. Обсуждение компромиссов и практических наблюдений. Наблюдение 355: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 355: search methods, metrics, and limitations of approach 355. A discussion of trade-offs and practical observations. Observation 355: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 356]]
-Раздел 356: методы поиска, метрики и ограничения подхода 356. Обсуждение компромиссов и практических наблюдений. Наблюдение 356: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 356: search methods, metrics, and limitations of approach 356. A discussion of trade-offs and practical observations. Observation 356: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 357]]
-Раздел 357: методы поиска, метрики и ограничения подхода 357. Обсуждение компромиссов и практических наблюдений. Наблюдение 357: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 357: search methods, metrics, and limitations of approach 357. A discussion of trade-offs and practical observations. Observation 357: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 358]]
-Раздел 358: методы поиска, метрики и ограничения подхода 358. Обсуждение компромиссов и практических наблюдений. Наблюдение 358: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 358: search methods, metrics, and limitations of approach 358. A discussion of trade-offs and practical observations. Observation 358: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 359]]
-Раздел 359: методы поиска, метрики и ограничения подхода 359. Обсуждение компромиссов и практических наблюдений. Наблюдение 359: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 359: search methods, metrics, and limitations of approach 359. A discussion of trade-offs and practical observations. Observation 359: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 360]]
-Раздел 360: методы поиска, метрики и ограничения подхода 360. Обсуждение компромиссов и практических наблюдений. Наблюдение 360: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 360: search methods, metrics, and limitations of approach 360. A discussion of trade-offs and practical observations. Observation 360: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 361]]
-Раздел 361: методы поиска, метрики и ограничения подхода 361. Обсуждение компромиссов и практических наблюдений. Наблюдение 361: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 361: search methods, metrics, and limitations of approach 361. A discussion of trade-offs and practical observations. Observation 361: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 362]]
-Раздел 362: методы поиска, метрики и ограничения подхода 362. Обсуждение компромиссов и практических наблюдений. Наблюдение 362: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 362: search methods, metrics, and limitations of approach 362. A discussion of trade-offs and practical observations. Observation 362: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 363]]
-Раздел 363: методы поиска, метрики и ограничения подхода 363. Обсуждение компромиссов и практических наблюдений. Наблюдение 363: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 363: search methods, metrics, and limitations of approach 363. A discussion of trade-offs and practical observations. Observation 363: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 364]]
-Раздел 364: методы поиска, метрики и ограничения подхода 364. Обсуждение компромиссов и практических наблюдений. Наблюдение 364: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 364: search methods, metrics, and limitations of approach 364. A discussion of trade-offs and practical observations. Observation 364: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 365]]
-Раздел 365: методы поиска, метрики и ограничения подхода 365. Обсуждение компромиссов и практических наблюдений. Наблюдение 365: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 365: search methods, metrics, and limitations of approach 365. A discussion of trade-offs and practical observations. Observation 365: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 366]]
-Раздел 366: методы поиска, метрики и ограничения подхода 366. Обсуждение компромиссов и практических наблюдений. Наблюдение 366: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 366: search methods, metrics, and limitations of approach 366. A discussion of trade-offs and practical observations. Observation 366: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 367]]
-Раздел 367: методы поиска, метрики и ограничения подхода 367. Обсуждение компромиссов и практических наблюдений. Наблюдение 367: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 367: search methods, metrics, and limitations of approach 367. A discussion of trade-offs and practical observations. Observation 367: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 368]]
-Раздел 368: методы поиска, метрики и ограничения подхода 368. Обсуждение компромиссов и практических наблюдений. Наблюдение 368: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 368: search methods, metrics, and limitations of approach 368. A discussion of trade-offs and practical observations. Observation 368: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 369]]
-Раздел 369: методы поиска, метрики и ограничения подхода 369. Обсуждение компромиссов и практических наблюдений. Наблюдение 369: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 369: search methods, metrics, and limitations of approach 369. A discussion of trade-offs and practical observations. Observation 369: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 370]]
-Раздел 370: методы поиска, метрики и ограничения подхода 370. Обсуждение компромиссов и практических наблюдений. Наблюдение 370: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 370: search methods, metrics, and limitations of approach 370. A discussion of trade-offs and practical observations. Observation 370: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 371]]
-Раздел 371: методы поиска, метрики и ограничения подхода 371. Обсуждение компромиссов и практических наблюдений. Наблюдение 371: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 371: search methods, metrics, and limitations of approach 371. A discussion of trade-offs and practical observations. Observation 371: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 372]]
-Раздел 372: методы поиска, метрики и ограничения подхода 372. Обсуждение компромиссов и практических наблюдений. Наблюдение 372: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 372: search methods, metrics, and limitations of approach 372. A discussion of trade-offs and practical observations. Observation 372: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 373]]
-Раздел 373: методы поиска, метрики и ограничения подхода 373. Обсуждение компромиссов и практических наблюдений. Наблюдение 373: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 373: search methods, metrics, and limitations of approach 373. A discussion of trade-offs and practical observations. Observation 373: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 374]]
-Раздел 374: методы поиска, метрики и ограничения подхода 374. Обсуждение компромиссов и практических наблюдений. Наблюдение 374: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 374: search methods, metrics, and limitations of approach 374. A discussion of trade-offs and practical observations. Observation 374: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 375]]
-Раздел 375: методы поиска, метрики и ограничения подхода 375. Обсуждение компромиссов и практических наблюдений. Наблюдение 375: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 375: search methods, metrics, and limitations of approach 375. A discussion of trade-offs and practical observations. Observation 375: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 376]]
-Раздел 376: методы поиска, метрики и ограничения подхода 376. Обсуждение компромиссов и практических наблюдений. Наблюдение 376: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 376: search methods, metrics, and limitations of approach 376. A discussion of trade-offs and practical observations. Observation 376: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 377]]
-Раздел 377: методы поиска, метрики и ограничения подхода 377. Обсуждение компромиссов и практических наблюдений. Наблюдение 377: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 377: search methods, metrics, and limitations of approach 377. A discussion of trade-offs and practical observations. Observation 377: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 378]]
-Раздел 378: методы поиска, метрики и ограничения подхода 378. Обсуждение компромиссов и практических наблюдений. Наблюдение 378: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 378: search methods, metrics, and limitations of approach 378. A discussion of trade-offs and practical observations. Observation 378: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 379]]
-Раздел 379: методы поиска, метрики и ограничения подхода 379. Обсуждение компромиссов и практических наблюдений. Наблюдение 379: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 379: search methods, metrics, and limitations of approach 379. A discussion of trade-offs and practical observations. Observation 379: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 380]]
-Раздел 380: методы поиска, метрики и ограничения подхода 380. Обсуждение компромиссов и практических наблюдений. Наблюдение 380: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 380: search methods, metrics, and limitations of approach 380. A discussion of trade-offs and practical observations. Observation 380: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 381]]
-Раздел 381: методы поиска, метрики и ограничения подхода 381. Обсуждение компромиссов и практических наблюдений. Наблюдение 381: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 381: search methods, metrics, and limitations of approach 381. A discussion of trade-offs and practical observations. Observation 381: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 382]]
-Раздел 382: методы поиска, метрики и ограничения подхода 382. Обсуждение компромиссов и практических наблюдений. Наблюдение 382: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 382: search methods, metrics, and limitations of approach 382. A discussion of trade-offs and practical observations. Observation 382: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 383]]
-Раздел 383: методы поиска, метрики и ограничения подхода 383. Обсуждение компромиссов и практических наблюдений. Наблюдение 383: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 383: search methods, metrics, and limitations of approach 383. A discussion of trade-offs and practical observations. Observation 383: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 384]]
-Раздел 384: методы поиска, метрики и ограничения подхода 384. Обсуждение компромиссов и практических наблюдений. Наблюдение 384: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 384: search methods, metrics, and limitations of approach 384. A discussion of trade-offs and practical observations. Observation 384: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 385]]
-Раздел 385: методы поиска, метрики и ограничения подхода 385. Обсуждение компромиссов и практических наблюдений. Наблюдение 385: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 385: search methods, metrics, and limitations of approach 385. A discussion of trade-offs and practical observations. Observation 385: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 386]]
-Раздел 386: методы поиска, метрики и ограничения подхода 386. Обсуждение компромиссов и практических наблюдений. Наблюдение 386: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 386: search methods, metrics, and limitations of approach 386. A discussion of trade-offs and practical observations. Observation 386: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 387]]
-Раздел 387: методы поиска, метрики и ограничения подхода 387. Обсуждение компромиссов и практических наблюдений. Наблюдение 387: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 387: search methods, metrics, and limitations of approach 387. A discussion of trade-offs and practical observations. Observation 387: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 388]]
-Раздел 388: методы поиска, метрики и ограничения подхода 388. Обсуждение компромиссов и практических наблюдений. Наблюдение 388: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 388: search methods, metrics, and limitations of approach 388. A discussion of trade-offs and practical observations. Observation 388: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 389]]
-Раздел 389: методы поиска, метрики и ограничения подхода 389. Обсуждение компромиссов и практических наблюдений. Наблюдение 389: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 389: search methods, metrics, and limitations of approach 389. A discussion of trade-offs and practical observations. Observation 389: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 390]]
-Раздел 390: методы поиска, метрики и ограничения подхода 390. Обсуждение компромиссов и практических наблюдений. Наблюдение 390: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 390: search methods, metrics, and limitations of approach 390. A discussion of trade-offs and practical observations. Observation 390: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 391]]
-Раздел 391: методы поиска, метрики и ограничения подхода 391. Обсуждение компромиссов и практических наблюдений. Наблюдение 391: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 391: search methods, metrics, and limitations of approach 391. A discussion of trade-offs and practical observations. Observation 391: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 392]]
-Раздел 392: методы поиска, метрики и ограничения подхода 392. Обсуждение компромиссов и практических наблюдений. Наблюдение 392: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 392: search methods, metrics, and limitations of approach 392. A discussion of trade-offs and practical observations. Observation 392: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 393]]
-Раздел 393: методы поиска, метрики и ограничения подхода 393. Обсуждение компромиссов и практических наблюдений. Наблюдение 393: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 393: search methods, metrics, and limitations of approach 393. A discussion of trade-offs and practical observations. Observation 393: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 394]]
-Раздел 394: методы поиска, метрики и ограничения подхода 394. Обсуждение компромиссов и практических наблюдений. Наблюдение 394: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 394: search methods, metrics, and limitations of approach 394. A discussion of trade-offs and practical observations. Observation 394: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 395]]
-Раздел 395: методы поиска, метрики и ограничения подхода 395. Обсуждение компромиссов и практических наблюдений. Наблюдение 395: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 395: search methods, metrics, and limitations of approach 395. A discussion of trade-offs and practical observations. Observation 395: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 396]]
-Раздел 396: методы поиска, метрики и ограничения подхода 396. Обсуждение компромиссов и практических наблюдений. Наблюдение 396: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 396: search methods, metrics, and limitations of approach 396. A discussion of trade-offs and practical observations. Observation 396: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 397]]
-Раздел 397: методы поиска, метрики и ограничения подхода 397. Обсуждение компромиссов и практических наблюдений. Наблюдение 397: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 397: search methods, metrics, and limitations of approach 397. A discussion of trade-offs and practical observations. Observation 397: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 398]]
-Раздел 398: методы поиска, метрики и ограничения подхода 398. Обсуждение компромиссов и практических наблюдений. Наблюдение 398: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 398: search methods, metrics, and limitations of approach 398. A discussion of trade-offs and practical observations. Observation 398: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 399]]
-Раздел 399: методы поиска, метрики и ограничения подхода 399. Обсуждение компромиссов и практических наблюдений. Наблюдение 399: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 399: search methods, metrics, and limitations of approach 399. A discussion of trade-offs and practical observations. Observation 399: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 400]]
-Раздел 400: методы поиска, метрики и ограничения подхода 400. Обсуждение компромиссов и практических наблюдений. Наблюдение 400: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 400: search methods, metrics, and limitations of approach 400. A discussion of trade-offs and practical observations. Observation 400: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 401]]
-Раздел 401: методы поиска, метрики и ограничения подхода 401. Обсуждение компромиссов и практических наблюдений. Наблюдение 401: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 401: search methods, metrics, and limitations of approach 401. A discussion of trade-offs and practical observations. Observation 401: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 402]]
-Раздел 402: методы поиска, метрики и ограничения подхода 402. Обсуждение компромиссов и практических наблюдений. Наблюдение 402: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 402: search methods, metrics, and limitations of approach 402. A discussion of trade-offs and practical observations. Observation 402: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 403]]
-Раздел 403: методы поиска, метрики и ограничения подхода 403. Обсуждение компромиссов и практических наблюдений. Наблюдение 403: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 403: search methods, metrics, and limitations of approach 403. A discussion of trade-offs and practical observations. Observation 403: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 404]]
-Раздел 404: методы поиска, метрики и ограничения подхода 404. Обсуждение компромиссов и практических наблюдений. Наблюдение 404: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 404: search methods, metrics, and limitations of approach 404. A discussion of trade-offs and practical observations. Observation 404: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 405]]
-Раздел 405: методы поиска, метрики и ограничения подхода 405. Обсуждение компромиссов и практических наблюдений. Наблюдение 405: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 405: search methods, metrics, and limitations of approach 405. A discussion of trade-offs and practical observations. Observation 405: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 406]]
-Раздел 406: методы поиска, метрики и ограничения подхода 406. Обсуждение компромиссов и практических наблюдений. Наблюдение 406: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 406: search methods, metrics, and limitations of approach 406. A discussion of trade-offs and practical observations. Observation 406: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 407]]
-Раздел 407: методы поиска, метрики и ограничения подхода 407. Обсуждение компромиссов и практических наблюдений. Наблюдение 407: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 407: search methods, metrics, and limitations of approach 407. A discussion of trade-offs and practical observations. Observation 407: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 408]]
-Раздел 408: методы поиска, метрики и ограничения подхода 408. Обсуждение компромиссов и практических наблюдений. Наблюдение 408: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 408: search methods, metrics, and limitations of approach 408. A discussion of trade-offs and practical observations. Observation 408: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 409]]
-Раздел 409: методы поиска, метрики и ограничения подхода 409. Обсуждение компромиссов и практических наблюдений. Наблюдение 409: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 409: search methods, metrics, and limitations of approach 409. A discussion of trade-offs and practical observations. Observation 409: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 410]]
-Раздел 410: методы поиска, метрики и ограничения подхода 410. Обсуждение компромиссов и практических наблюдений. Наблюдение 410: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 410: search methods, metrics, and limitations of approach 410. A discussion of trade-offs and practical observations. Observation 410: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 411]]
-Раздел 411: методы поиска, метрики и ограничения подхода 411. Обсуждение компромиссов и практических наблюдений. Наблюдение 411: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 411: search methods, metrics, and limitations of approach 411. A discussion of trade-offs and practical observations. Observation 411: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 412]]
-Раздел 412: методы поиска, метрики и ограничения подхода 412. Обсуждение компромиссов и практических наблюдений. Наблюдение 412: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 412: search methods, metrics, and limitations of approach 412. A discussion of trade-offs and practical observations. Observation 412: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 413]]
-Раздел 413: методы поиска, метрики и ограничения подхода 413. Обсуждение компромиссов и практических наблюдений. Наблюдение 413: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 413: search methods, metrics, and limitations of approach 413. A discussion of trade-offs and practical observations. Observation 413: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 414]]
-Раздел 414: методы поиска, метрики и ограничения подхода 414. Обсуждение компромиссов и практических наблюдений. Наблюдение 414: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 414: search methods, metrics, and limitations of approach 414. A discussion of trade-offs and practical observations. Observation 414: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 415]]
-Раздел 415: методы поиска, метрики и ограничения подхода 415. Обсуждение компромиссов и практических наблюдений. Наблюдение 415: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 415: search methods, metrics, and limitations of approach 415. A discussion of trade-offs and practical observations. Observation 415: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 416]]
-Раздел 416: методы поиска, метрики и ограничения подхода 416. Обсуждение компромиссов и практических наблюдений. Наблюдение 416: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 416: search methods, metrics, and limitations of approach 416. A discussion of trade-offs and practical observations. Observation 416: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 417]]
-Раздел 417: методы поиска, метрики и ограничения подхода 417. Обсуждение компромиссов и практических наблюдений. Наблюдение 417: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 417: search methods, metrics, and limitations of approach 417. A discussion of trade-offs and practical observations. Observation 417: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 418]]
-Раздел 418: методы поиска, метрики и ограничения подхода 418. Обсуждение компромиссов и практических наблюдений. Наблюдение 418: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 418: search methods, metrics, and limitations of approach 418. A discussion of trade-offs and practical observations. Observation 418: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 419]]
-Раздел 419: методы поиска, метрики и ограничения подхода 419. Обсуждение компромиссов и практических наблюдений. Наблюдение 419: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 419: search methods, metrics, and limitations of approach 419. A discussion of trade-offs and practical observations. Observation 419: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 420]]
-Раздел 420: методы поиска, метрики и ограничения подхода 420. Обсуждение компромиссов и практических наблюдений. Наблюдение 420: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 420: search methods, metrics, and limitations of approach 420. A discussion of trade-offs and practical observations. Observation 420: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 421]]
-Раздел 421: методы поиска, метрики и ограничения подхода 421. Обсуждение компромиссов и практических наблюдений. Наблюдение 421: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 421: search methods, metrics, and limitations of approach 421. A discussion of trade-offs and practical observations. Observation 421: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 422]]
-Раздел 422: методы поиска, метрики и ограничения подхода 422. Обсуждение компромиссов и практических наблюдений. Наблюдение 422: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 422: search methods, metrics, and limitations of approach 422. A discussion of trade-offs and practical observations. Observation 422: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 423]]
-Раздел 423: методы поиска, метрики и ограничения подхода 423. Обсуждение компромиссов и практических наблюдений. Наблюдение 423: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 423: search methods, metrics, and limitations of approach 423. A discussion of trade-offs and practical observations. Observation 423: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 424]]
-Раздел 424: методы поиска, метрики и ограничения подхода 424. Обсуждение компромиссов и практических наблюдений. Наблюдение 424: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 424: search methods, metrics, and limitations of approach 424. A discussion of trade-offs and practical observations. Observation 424: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 425]]
-Раздел 425: методы поиска, метрики и ограничения подхода 425. Обсуждение компромиссов и практических наблюдений. Наблюдение 425: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 425: search methods, metrics, and limitations of approach 425. A discussion of trade-offs and practical observations. Observation 425: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 426]]
-Раздел 426: методы поиска, метрики и ограничения подхода 426. Обсуждение компромиссов и практических наблюдений. Наблюдение 426: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 426: search methods, metrics, and limitations of approach 426. A discussion of trade-offs and practical observations. Observation 426: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 427]]
-Раздел 427: методы поиска, метрики и ограничения подхода 427. Обсуждение компромиссов и практических наблюдений. Наблюдение 427: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 427: search methods, metrics, and limitations of approach 427. A discussion of trade-offs and practical observations. Observation 427: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 428]]
-Раздел 428: методы поиска, метрики и ограничения подхода 428. Обсуждение компромиссов и практических наблюдений. Наблюдение 428: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 428: search methods, metrics, and limitations of approach 428. A discussion of trade-offs and practical observations. Observation 428: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 429]]
-Раздел 429: методы поиска, метрики и ограничения подхода 429. Обсуждение компромиссов и практических наблюдений. Наблюдение 429: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 429: search methods, metrics, and limitations of approach 429. A discussion of trade-offs and practical observations. Observation 429: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 430]]
-Раздел 430: методы поиска, метрики и ограничения подхода 430. Обсуждение компромиссов и практических наблюдений. Наблюдение 430: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 430: search methods, metrics, and limitations of approach 430. A discussion of trade-offs and practical observations. Observation 430: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 431]]
-Раздел 431: методы поиска, метрики и ограничения подхода 431. Обсуждение компромиссов и практических наблюдений. Наблюдение 431: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 431: search methods, metrics, and limitations of approach 431. A discussion of trade-offs and practical observations. Observation 431: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 432]]
-Раздел 432: методы поиска, метрики и ограничения подхода 432. Обсуждение компромиссов и практических наблюдений. Наблюдение 432: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 432: search methods, metrics, and limitations of approach 432. A discussion of trade-offs and practical observations. Observation 432: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 433]]
-Раздел 433: методы поиска, метрики и ограничения подхода 433. Обсуждение компромиссов и практических наблюдений. Наблюдение 433: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 433: search methods, metrics, and limitations of approach 433. A discussion of trade-offs and practical observations. Observation 433: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 434]]
-Раздел 434: методы поиска, метрики и ограничения подхода 434. Обсуждение компромиссов и практических наблюдений. Наблюдение 434: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 434: search methods, metrics, and limitations of approach 434. A discussion of trade-offs and practical observations. Observation 434: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 435]]
-Раздел 435: методы поиска, метрики и ограничения подхода 435. Обсуждение компромиссов и практических наблюдений. Наблюдение 435: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 435: search methods, metrics, and limitations of approach 435. A discussion of trade-offs and practical observations. Observation 435: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 436]]
-Раздел 436: методы поиска, метрики и ограничения подхода 436. Обсуждение компромиссов и практических наблюдений. Наблюдение 436: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 436: search methods, metrics, and limitations of approach 436. A discussion of trade-offs and practical observations. Observation 436: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 437]]
-Раздел 437: методы поиска, метрики и ограничения подхода 437. Обсуждение компромиссов и практических наблюдений. Наблюдение 437: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 437: search methods, metrics, and limitations of approach 437. A discussion of trade-offs and practical observations. Observation 437: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 438]]
-Раздел 438: методы поиска, метрики и ограничения подхода 438. Обсуждение компромиссов и практических наблюдений. Наблюдение 438: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 438: search methods, metrics, and limitations of approach 438. A discussion of trade-offs and practical observations. Observation 438: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 439]]
-Раздел 439: методы поиска, метрики и ограничения подхода 439. Обсуждение компромиссов и практических наблюдений. Наблюдение 439: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 439: search methods, metrics, and limitations of approach 439. A discussion of trade-offs and practical observations. Observation 439: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 440]]
-Раздел 440: методы поиска, метрики и ограничения подхода 440. Обсуждение компромиссов и практических наблюдений. Наблюдение 440: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 440: search methods, metrics, and limitations of approach 440. A discussion of trade-offs and practical observations. Observation 440: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 441]]
-Раздел 441: методы поиска, метрики и ограничения подхода 441. Обсуждение компромиссов и практических наблюдений. Наблюдение 441: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 441: search methods, metrics, and limitations of approach 441. A discussion of trade-offs and practical observations. Observation 441: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 442]]
-Раздел 442: методы поиска, метрики и ограничения подхода 442. Обсуждение компромиссов и практических наблюдений. Наблюдение 442: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 442: search methods, metrics, and limitations of approach 442. A discussion of trade-offs and practical observations. Observation 442: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 443]]
-Раздел 443: методы поиска, метрики и ограничения подхода 443. Обсуждение компромиссов и практических наблюдений. Наблюдение 443: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 443: search methods, metrics, and limitations of approach 443. A discussion of trade-offs and practical observations. Observation 443: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 444]]
-Раздел 444: методы поиска, метрики и ограничения подхода 444. Обсуждение компромиссов и практических наблюдений. Наблюдение 444: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 444: search methods, metrics, and limitations of approach 444. A discussion of trade-offs and practical observations. Observation 444: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 445]]
-Раздел 445: методы поиска, метрики и ограничения подхода 445. Обсуждение компромиссов и практических наблюдений. Наблюдение 445: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 445: search methods, metrics, and limitations of approach 445. A discussion of trade-offs and practical observations. Observation 445: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 446]]
-Раздел 446: методы поиска, метрики и ограничения подхода 446. Обсуждение компромиссов и практических наблюдений. Наблюдение 446: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 446: search methods, metrics, and limitations of approach 446. A discussion of trade-offs and practical observations. Observation 446: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 447]]
-Раздел 447: методы поиска, метрики и ограничения подхода 447. Обсуждение компромиссов и практических наблюдений. Наблюдение 447: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 447: search methods, metrics, and limitations of approach 447. A discussion of trade-offs and practical observations. Observation 447: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 448]]
-Раздел 448: методы поиска, метрики и ограничения подхода 448. Обсуждение компромиссов и практических наблюдений. Наблюдение 448: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 448: search methods, metrics, and limitations of approach 448. A discussion of trade-offs and practical observations. Observation 448: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 449]]
-Раздел 449: методы поиска, метрики и ограничения подхода 449. Обсуждение компромиссов и практических наблюдений. Наблюдение 449: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 449: search methods, metrics, and limitations of approach 449. A discussion of trade-offs and practical observations. Observation 449: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 450]]
-Раздел 450: методы поиска, метрики и ограничения подхода 450. Обсуждение компромиссов и практических наблюдений. Наблюдение 450: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 450: search methods, metrics, and limitations of approach 450. A discussion of trade-offs and practical observations. Observation 450: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 451]]
-Раздел 451: методы поиска, метрики и ограничения подхода 451. Обсуждение компромиссов и практических наблюдений. Наблюдение 451: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 451: search methods, metrics, and limitations of approach 451. A discussion of trade-offs and practical observations. Observation 451: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 452]]
-Раздел 452: методы поиска, метрики и ограничения подхода 452. Обсуждение компромиссов и практических наблюдений. Наблюдение 452: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 452: search methods, metrics, and limitations of approach 452. A discussion of trade-offs and practical observations. Observation 452: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 453]]
-Раздел 453: методы поиска, метрики и ограничения подхода 453. Обсуждение компромиссов и практических наблюдений. Наблюдение 453: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 453: search methods, metrics, and limitations of approach 453. A discussion of trade-offs and practical observations. Observation 453: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 454]]
-Раздел 454: методы поиска, метрики и ограничения подхода 454. Обсуждение компромиссов и практических наблюдений. Наблюдение 454: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 454: search methods, metrics, and limitations of approach 454. A discussion of trade-offs and practical observations. Observation 454: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 455]]
-Раздел 455: методы поиска, метрики и ограничения подхода 455. Обсуждение компромиссов и практических наблюдений. Наблюдение 455: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 455: search methods, metrics, and limitations of approach 455. A discussion of trade-offs and practical observations. Observation 455: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 456]]
-Раздел 456: методы поиска, метрики и ограничения подхода 456. Обсуждение компромиссов и практических наблюдений. Наблюдение 456: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 456: search methods, metrics, and limitations of approach 456. A discussion of trade-offs and practical observations. Observation 456: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 457]]
-Раздел 457: методы поиска, метрики и ограничения подхода 457. Обсуждение компромиссов и практических наблюдений. Наблюдение 457: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 457: search methods, metrics, and limitations of approach 457. A discussion of trade-offs and practical observations. Observation 457: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 458]]
-Раздел 458: методы поиска, метрики и ограничения подхода 458. Обсуждение компромиссов и практических наблюдений. Наблюдение 458: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 458: search methods, metrics, and limitations of approach 458. A discussion of trade-offs and practical observations. Observation 458: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 459]]
-Раздел 459: методы поиска, метрики и ограничения подхода 459. Обсуждение компромиссов и практических наблюдений. Наблюдение 459: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 459: search methods, metrics, and limitations of approach 459. A discussion of trade-offs and practical observations. Observation 459: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 460]]
-Раздел 460: методы поиска, метрики и ограничения подхода 460. Обсуждение компромиссов и практических наблюдений. Наблюдение 460: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 460: search methods, metrics, and limitations of approach 460. A discussion of trade-offs and practical observations. Observation 460: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 461]]
-Раздел 461: методы поиска, метрики и ограничения подхода 461. Обсуждение компромиссов и практических наблюдений. Наблюдение 461: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 461: search methods, metrics, and limitations of approach 461. A discussion of trade-offs and practical observations. Observation 461: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 462]]
-Раздел 462: методы поиска, метрики и ограничения подхода 462. Обсуждение компромиссов и практических наблюдений. Наблюдение 462: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 462: search methods, metrics, and limitations of approach 462. A discussion of trade-offs and practical observations. Observation 462: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 463]]
-Раздел 463: методы поиска, метрики и ограничения подхода 463. Обсуждение компромиссов и практических наблюдений. Наблюдение 463: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 463: search methods, metrics, and limitations of approach 463. A discussion of trade-offs and practical observations. Observation 463: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 464]]
-Раздел 464: методы поиска, метрики и ограничения подхода 464. Обсуждение компромиссов и практических наблюдений. Наблюдение 464: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 464: search methods, metrics, and limitations of approach 464. A discussion of trade-offs and practical observations. Observation 464: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 465]]
-Раздел 465: методы поиска, метрики и ограничения подхода 465. Обсуждение компромиссов и практических наблюдений. Наблюдение 465: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 465: search methods, metrics, and limitations of approach 465. A discussion of trade-offs and practical observations. Observation 465: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 466]]
-Раздел 466: методы поиска, метрики и ограничения подхода 466. Обсуждение компромиссов и практических наблюдений. Наблюдение 466: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 466: search methods, metrics, and limitations of approach 466. A discussion of trade-offs and practical observations. Observation 466: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 467]]
-Раздел 467: методы поиска, метрики и ограничения подхода 467. Обсуждение компромиссов и практических наблюдений. Наблюдение 467: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 467: search methods, metrics, and limitations of approach 467. A discussion of trade-offs and practical observations. Observation 467: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 468]]
-Раздел 468: методы поиска, метрики и ограничения подхода 468. Обсуждение компромиссов и практических наблюдений. Наблюдение 468: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 468: search methods, metrics, and limitations of approach 468. A discussion of trade-offs and practical observations. Observation 468: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 469]]
-Раздел 469: методы поиска, метрики и ограничения подхода 469. Обсуждение компромиссов и практических наблюдений. Наблюдение 469: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 469: search methods, metrics, and limitations of approach 469. A discussion of trade-offs and practical observations. Observation 469: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 470]]
-Раздел 470: методы поиска, метрики и ограничения подхода 470. Обсуждение компромиссов и практических наблюдений. Наблюдение 470: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 470: search methods, metrics, and limitations of approach 470. A discussion of trade-offs and practical observations. Observation 470: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 471]]
-Раздел 471: методы поиска, метрики и ограничения подхода 471. Обсуждение компромиссов и практических наблюдений. Наблюдение 471: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 471: search methods, metrics, and limitations of approach 471. A discussion of trade-offs and practical observations. Observation 471: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 472]]
-Раздел 472: методы поиска, метрики и ограничения подхода 472. Обсуждение компромиссов и практических наблюдений. Наблюдение 472: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 472: search methods, metrics, and limitations of approach 472. A discussion of trade-offs and practical observations. Observation 472: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 473]]
-Раздел 473: методы поиска, метрики и ограничения подхода 473. Обсуждение компромиссов и практических наблюдений. Наблюдение 473: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 473: search methods, metrics, and limitations of approach 473. A discussion of trade-offs and practical observations. Observation 473: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 474]]
-Раздел 474: методы поиска, метрики и ограничения подхода 474. Обсуждение компромиссов и практических наблюдений. Наблюдение 474: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 474: search methods, metrics, and limitations of approach 474. A discussion of trade-offs and practical observations. Observation 474: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 475]]
-Раздел 475: методы поиска, метрики и ограничения подхода 475. Обсуждение компромиссов и практических наблюдений. Наблюдение 475: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 475: search methods, metrics, and limitations of approach 475. A discussion of trade-offs and practical observations. Observation 475: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 476]]
-Раздел 476: методы поиска, метрики и ограничения подхода 476. Обсуждение компромиссов и практических наблюдений. Наблюдение 476: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 476: search methods, metrics, and limitations of approach 476. A discussion of trade-offs and practical observations. Observation 476: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 477]]
-Раздел 477: методы поиска, метрики и ограничения подхода 477. Обсуждение компромиссов и практических наблюдений. Наблюдение 477: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 477: search methods, metrics, and limitations of approach 477. A discussion of trade-offs and practical observations. Observation 477: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 478]]
-Раздел 478: методы поиска, метрики и ограничения подхода 478. Обсуждение компромиссов и практических наблюдений. Наблюдение 478: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 478: search methods, metrics, and limitations of approach 478. A discussion of trade-offs and practical observations. Observation 478: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 479]]
-Раздел 479: методы поиска, метрики и ограничения подхода 479. Обсуждение компромиссов и практических наблюдений. Наблюдение 479: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 479: search methods, metrics, and limitations of approach 479. A discussion of trade-offs and practical observations. Observation 479: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 480]]
-Раздел 480: методы поиска, метрики и ограничения подхода 480. Обсуждение компромиссов и практических наблюдений. Наблюдение 480: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 480: search methods, metrics, and limitations of approach 480. A discussion of trade-offs and practical observations. Observation 480: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 481]]
-Раздел 481: методы поиска, метрики и ограничения подхода 481. Обсуждение компромиссов и практических наблюдений. Наблюдение 481: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 481: search methods, metrics, and limitations of approach 481. A discussion of trade-offs and practical observations. Observation 481: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 482]]
-Раздел 482: методы поиска, метрики и ограничения подхода 482. Обсуждение компромиссов и практических наблюдений. Наблюдение 482: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 482: search methods, metrics, and limitations of approach 482. A discussion of trade-offs and practical observations. Observation 482: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 483]]
-Раздел 483: методы поиска, метрики и ограничения подхода 483. Обсуждение компромиссов и практических наблюдений. Наблюдение 483: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 483: search methods, metrics, and limitations of approach 483. A discussion of trade-offs and practical observations. Observation 483: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 484]]
-Раздел 484: методы поиска, метрики и ограничения подхода 484. Обсуждение компромиссов и практических наблюдений. Наблюдение 484: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 484: search methods, metrics, and limitations of approach 484. A discussion of trade-offs and practical observations. Observation 484: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 485]]
-Раздел 485: методы поиска, метрики и ограничения подхода 485. Обсуждение компромиссов и практических наблюдений. Наблюдение 485: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 485: search methods, metrics, and limitations of approach 485. A discussion of trade-offs and practical observations. Observation 485: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 486]]
-Раздел 486: методы поиска, метрики и ограничения подхода 486. Обсуждение компромиссов и практических наблюдений. Наблюдение 486: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 486: search methods, metrics, and limitations of approach 486. A discussion of trade-offs and practical observations. Observation 486: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 487]]
-Раздел 487: методы поиска, метрики и ограничения подхода 487. Обсуждение компромиссов и практических наблюдений. Наблюдение 487: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 487: search methods, metrics, and limitations of approach 487. A discussion of trade-offs and practical observations. Observation 487: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 488]]
-Раздел 488: методы поиска, метрики и ограничения подхода 488. Обсуждение компромиссов и практических наблюдений. Наблюдение 488: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 488: search methods, metrics, and limitations of approach 488. A discussion of trade-offs and practical observations. Observation 488: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 489]]
-Раздел 489: методы поиска, метрики и ограничения подхода 489. Обсуждение компромиссов и практических наблюдений. Наблюдение 489: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 489: search methods, metrics, and limitations of approach 489. A discussion of trade-offs and practical observations. Observation 489: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 490]]
-Раздел 490: методы поиска, метрики и ограничения подхода 490. Обсуждение компромиссов и практических наблюдений. Наблюдение 490: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 490: search methods, metrics, and limitations of approach 490. A discussion of trade-offs and practical observations. Observation 490: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 491]]
-Раздел 491: методы поиска, метрики и ограничения подхода 491. Обсуждение компромиссов и практических наблюдений. Наблюдение 491: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 491: search methods, metrics, and limitations of approach 491. A discussion of trade-offs and practical observations. Observation 491: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 492]]
-Раздел 492: методы поиска, метрики и ограничения подхода 492. Обсуждение компромиссов и практических наблюдений. Наблюдение 492: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 492: search methods, metrics, and limitations of approach 492. A discussion of trade-offs and practical observations. Observation 492: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 493]]
-Раздел 493: методы поиска, метрики и ограничения подхода 493. Обсуждение компромиссов и практических наблюдений. Наблюдение 493: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 493: search methods, metrics, and limitations of approach 493. A discussion of trade-offs and practical observations. Observation 493: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 494]]
-Раздел 494: методы поиска, метрики и ограничения подхода 494. Обсуждение компромиссов и практических наблюдений. Наблюдение 494: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 494: search methods, metrics, and limitations of approach 494. A discussion of trade-offs and practical observations. Observation 494: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 495]]
-Раздел 495: методы поиска, метрики и ограничения подхода 495. Обсуждение компромиссов и практических наблюдений. Наблюдение 495: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 495: search methods, metrics, and limitations of approach 495. A discussion of trade-offs and practical observations. Observation 495: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 496]]
-Раздел 496: методы поиска, метрики и ограничения подхода 496. Обсуждение компромиссов и практических наблюдений. Наблюдение 496: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 496: search methods, metrics, and limitations of approach 496. A discussion of trade-offs and practical observations. Observation 496: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 497]]
-Раздел 497: методы поиска, метрики и ограничения подхода 497. Обсуждение компромиссов и практических наблюдений. Наблюдение 497: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 497: search methods, metrics, and limitations of approach 497. A discussion of trade-offs and practical observations. Observation 497: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 498]]
-Раздел 498: методы поиска, метрики и ограничения подхода 498. Обсуждение компромиссов и практических наблюдений. Наблюдение 498: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 498: search methods, metrics, and limitations of approach 498. A discussion of trade-offs and practical observations. Observation 498: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 499]]
-Раздел 499: методы поиска, метрики и ограничения подхода 499. Обсуждение компромиссов и практических наблюдений. Наблюдение 499: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 499: search methods, metrics, and limitations of approach 499. A discussion of trade-offs and practical observations. Observation 499: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 500]]
-Раздел 500: методы поиска, метрики и ограничения подхода 500. Обсуждение компромиссов и практических наблюдений. Наблюдение 500: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 500: search methods, metrics, and limitations of approach 500. A discussion of trade-offs and practical observations. Observation 500: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 501]]
-Раздел 501: методы поиска, метрики и ограничения подхода 501. Обсуждение компромиссов и практических наблюдений. Наблюдение 501: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 501: search methods, metrics, and limitations of approach 501. A discussion of trade-offs and practical observations. Observation 501: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 502]]
-Раздел 502: методы поиска, метрики и ограничения подхода 502. Обсуждение компромиссов и практических наблюдений. Наблюдение 502: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 502: search methods, metrics, and limitations of approach 502. A discussion of trade-offs and practical observations. Observation 502: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 503]]
-Раздел 503: методы поиска, метрики и ограничения подхода 503. Обсуждение компромиссов и практических наблюдений. Наблюдение 503: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 503: search methods, metrics, and limitations of approach 503. A discussion of trade-offs and practical observations. Observation 503: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 504]]
-Раздел 504: методы поиска, метрики и ограничения подхода 504. Обсуждение компромиссов и практических наблюдений. Наблюдение 504: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 504: search methods, metrics, and limitations of approach 504. A discussion of trade-offs and practical observations. Observation 504: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 505]]
-Раздел 505: методы поиска, метрики и ограничения подхода 505. Обсуждение компромиссов и практических наблюдений. Наблюдение 505: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 505: search methods, metrics, and limitations of approach 505. A discussion of trade-offs and practical observations. Observation 505: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 506]]
-Раздел 506: методы поиска, метрики и ограничения подхода 506. Обсуждение компромиссов и практических наблюдений. Наблюдение 506: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 506: search methods, metrics, and limitations of approach 506. A discussion of trade-offs and practical observations. Observation 506: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 507]]
-Раздел 507: методы поиска, метрики и ограничения подхода 507. Обсуждение компромиссов и практических наблюдений. Наблюдение 507: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 507: search methods, metrics, and limitations of approach 507. A discussion of trade-offs and practical observations. Observation 507: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 508]]
-Раздел 508: методы поиска, метрики и ограничения подхода 508. Обсуждение компромиссов и практических наблюдений. Наблюдение 508: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 508: search methods, metrics, and limitations of approach 508. A discussion of trade-offs and practical observations. Observation 508: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 509]]
-Раздел 509: методы поиска, метрики и ограничения подхода 509. Обсуждение компромиссов и практических наблюдений. Наблюдение 509: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 509: search methods, metrics, and limitations of approach 509. A discussion of trade-offs and practical observations. Observation 509: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 510]]
-Раздел 510: методы поиска, метрики и ограничения подхода 510. Обсуждение компромиссов и практических наблюдений. Наблюдение 510: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 510: search methods, metrics, and limitations of approach 510. A discussion of trade-offs and practical observations. Observation 510: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 511]]
-Раздел 511: методы поиска, метрики и ограничения подхода 511. Обсуждение компромиссов и практических наблюдений. Наблюдение 511: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 511: search methods, metrics, and limitations of approach 511. A discussion of trade-offs and practical observations. Observation 511: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 512]]
-Раздел 512: методы поиска, метрики и ограничения подхода 512. Обсуждение компромиссов и практических наблюдений. Наблюдение 512: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 512: search methods, metrics, and limitations of approach 512. A discussion of trade-offs and practical observations. Observation 512: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 513]]
-Раздел 513: методы поиска, метрики и ограничения подхода 513. Обсуждение компромиссов и практических наблюдений. Наблюдение 513: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 513: search methods, metrics, and limitations of approach 513. A discussion of trade-offs and practical observations. Observation 513: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 514]]
-Раздел 514: методы поиска, метрики и ограничения подхода 514. Обсуждение компромиссов и практических наблюдений. Наблюдение 514: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 514: search methods, metrics, and limitations of approach 514. A discussion of trade-offs and practical observations. Observation 514: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 515]]
-Раздел 515: методы поиска, метрики и ограничения подхода 515. Обсуждение компромиссов и практических наблюдений. Наблюдение 515: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-DECISION: компактификация режет только завершённые сегменты
+Section 515: search methods, metrics, and limitations of approach 515. A discussion of trade-offs and practical observations. Observation 515: ranking quality depends on the domain and language. Examples and references to related sections are given.
+DECISION: compaction trims only completed segments
 
 [[page 516]]
-Раздел 516: методы поиска, метрики и ограничения подхода 516. Обсуждение компромиссов и практических наблюдений. Наблюдение 516: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: бюджет шагов конечен, лишние вызовы не стартуют
+Section 516: search methods, metrics, and limitations of approach 516. A discussion of trade-offs and practical observations. Observation 516: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the step budget is finite, extra calls do not start
 
 [[page 517]]
-Раздел 517: методы поиска, метрики и ограничения подхода 517. Обсуждение компромиссов и практических наблюдений. Наблюдение 517: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-LIMIT: корень задачи нельзя покинуть (../, абсолютный путь, symlink)
+Section 517: search methods, metrics, and limitations of approach 517. A discussion of trade-offs and practical observations. Observation 517: ranking quality depends on the domain and language. Examples and references to related sections are given.
+LIMIT: the task root must not be left (../, absolute path, symlink)
 
 [[page 518]]
-Раздел 518: методы поиска, метрики и ограничения подхода 518. Обсуждение компромиссов и практических наблюдений. Наблюдение 518: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: кэш-попадание веб-страницы не тратит сетевой запрос
+Section 518: search methods, metrics, and limitations of approach 518. A discussion of trade-offs and practical observations. Observation 518: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: a web-page cache hit spends no network request
 
 [[page 519]]
-Раздел 519: методы поиска, метрики и ограничения подхода 519. Обсуждение компромиссов и практических наблюдений. Наблюдение 519: качество ранжирования зависит от домена и языка. Приведены примеры и ссылки на смежные разделы.
-FACT: полный вывод инструмента доступен через artifact_id
+Section 519: search methods, metrics, and limitations of approach 519. A discussion of trade-offs and practical observations. Observation 519: ranking quality depends on the domain and language. Examples and references to related sections are given.
+FACT: the full tool output is available via artifact_id
 
 [[page 520]]
-Итоги исследования. FACT-END: Реранжирование кросс-энкодером улучшает top-k, но дороже по latency. Отмечены открытые вопросы и направления дальнейшей работы. Выводы ссылаются на разделы и страницы документа.
-DECISION: компактификация режет только завершённые сегменты
+Summary of the study. FACT-END: Cross-encoder reranking improves top-k, but costs more latency. Open questions and directions for further work are noted. The conclusions reference the document's sections and pages.
+DECISION: compaction trims only completed segments

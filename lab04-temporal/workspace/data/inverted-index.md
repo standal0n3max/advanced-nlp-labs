@@ -1,23 +1,23 @@
-# Индекс инвертированный: устройство
+# Inverted index: structure
 
-Инвертированный индекс отображает термин в список документов, где он встречается.
-Это основа полнотекстового поиска.
+An inverted index maps a term to the list of documents where it occurs.
+It is the basis of full-text search.
 
-## Обзор
+## Overview
 
-Инвертированный индекс хранит словарь терминов и posting-списки: для каждого
-термина — документы и позиции. Такой индекс позволяет быстро находить документы
-по слову без полного перебора.
+An inverted index stores a dictionary of terms and posting lists: for each term —
+documents and positions. Such an index finds documents by a word quickly, without a
+full scan.
 
-## Детали
+## Details
 
-FACT-CONTROL: инвертированный индекс ускоряет полнотекстовый поиск за счёт словаря терминов.
+FACT-CONTROL: an inverted index speeds up full-text search through a term dictionary.
 
-Словарь строится при индексации: текст токенизируется, нормализуется (стемминг,
-лемматизация) и раскладывается по posting-спискам. Это роднит его с поиском по
-ключевым словам, но отличается от векторного поиска.
+The dictionary is built at indexing time: text is tokenized, normalized (stemming,
+lemmatization) and laid out into posting lists. This makes it akin to keyword search,
+but different from vector search.
 
-## Ограничения
+## Limitations
 
-Индекс требует переиндексации при изменении анализатора; размер словаря растёт с
-корпусом. Точное совпадение не покрывает семантические парафразы.
+The index requires reindexing when the analyzer changes; the dictionary grows with the
+corpus. Exact matching does not cover semantic paraphrases.

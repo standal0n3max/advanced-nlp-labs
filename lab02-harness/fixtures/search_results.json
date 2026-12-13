@@ -3,304 +3,304 @@
   "count": 60,
   "results": [
     {
-      "title": "Search — обзор 1",
+      "title": "Search — overview 1",
       "href": "https://fixtures.local/search/page-1.html",
-      "body": "Материал по теме «search» (документ 1). Ключевые аспекты, ограничения и спорные утверждения темы search."
+      "body": "Material on the topic \"search\" (document 1). Key aspects, limitations, and contested claims of the topic search."
     },
     {
-      "title": "Ranking — обзор 2",
+      "title": "Ranking — overview 2",
       "href": "https://fixtures.local/ranking/page-2.html",
-      "body": "Материал по теме «ranking» (документ 2). Ключевые аспекты, ограничения и спорные утверждения темы ranking."
+      "body": "Material on the topic \"ranking\" (document 2). Key aspects, limitations, and contested claims of the topic ranking."
     },
     {
-      "title": "Indexing — обзор 3",
+      "title": "Indexing — overview 3",
       "href": "https://fixtures.local/indexing/page-3.html",
-      "body": "Материал по теме «indexing» (документ 3). Ключевые аспекты, ограничения и спорные утверждения темы indexing."
+      "body": "Material on the topic \"indexing\" (document 3). Key aspects, limitations, and contested claims of the topic indexing."
     },
     {
-      "title": "Embeddings — обзор 4",
+      "title": "Embeddings — overview 4",
       "href": "https://fixtures.local/embeddings/page-4.html",
-      "body": "Материал по теме «embeddings» (документ 4). Ключевые аспекты, ограничения и спорные утверждения темы embeddings."
+      "body": "Material on the topic \"embeddings\" (document 4). Key aspects, limitations, and contested claims of the topic embeddings."
     },
     {
-      "title": "Vector Search — обзор 5",
+      "title": "Vector Search — overview 5",
       "href": "https://fixtures.local/vector-search/page-5.html",
-      "body": "Материал по теме «vector search» (документ 5). Ключевые аспекты, ограничения и спорные утверждения темы vector search."
+      "body": "Material on the topic \"vector search\" (document 5). Key aspects, limitations, and contested claims of the topic vector search."
     },
     {
-      "title": "Hybrid Retrieval — обзор 6",
+      "title": "Hybrid Retrieval — overview 6",
       "href": "https://fixtures.local/hybrid-retrieval/page-6.html",
-      "body": "Материал по теме «hybrid retrieval» (документ 6). Ключевые аспекты, ограничения и спорные утверждения темы hybrid retrieval."
+      "body": "Material on the topic \"hybrid retrieval\" (document 6). Key aspects, limitations, and contested claims of the topic hybrid retrieval."
     },
     {
-      "title": "Reranking — обзор 7",
+      "title": "Reranking — overview 7",
       "href": "https://fixtures.local/reranking/page-7.html",
-      "body": "Материал по теме «reranking» (документ 7). Ключевые аспекты, ограничения и спорные утверждения темы reranking."
+      "body": "Material on the topic \"reranking\" (document 7). Key aspects, limitations, and contested claims of the topic reranking."
     },
     {
-      "title": "Context Window — обзор 8",
+      "title": "Context Window — overview 8",
       "href": "https://fixtures.local/context-window/page-8.html",
-      "body": "Материал по теме «context window» (документ 8). Ключевые аспекты, ограничения и спорные утверждения темы context window."
+      "body": "Material on the topic \"context window\" (document 8). Key aspects, limitations, and contested claims of the topic context window."
     },
     {
-      "title": "Compaction — обзор 9",
+      "title": "Compaction — overview 9",
       "href": "https://fixtures.local/compaction/page-9.html",
-      "body": "Материал по теме «compaction» (документ 9). Ключевые аспекты, ограничения и спорные утверждения темы compaction."
+      "body": "Material on the topic \"compaction\" (document 9). Key aspects, limitations, and contested claims of the topic compaction."
     },
     {
-      "title": "Agent Memory — обзор 10",
+      "title": "Agent Memory — overview 10",
       "href": "https://fixtures.local/agent-memory/page-10.html",
-      "body": "Материал по теме «agent memory» (документ 10). Ключевые аспекты, ограничения и спорные утверждения темы agent memory."
+      "body": "Material on the topic \"agent memory\" (document 10). Key aspects, limitations, and contested claims of the topic agent memory."
     },
     {
-      "title": "Search — обзор 11",
+      "title": "Search — overview 11",
       "href": "https://fixtures.local/search/page-11.html",
-      "body": "Материал по теме «search» (документ 11). Ключевые аспекты, ограничения и спорные утверждения темы search."
+      "body": "Material on the topic \"search\" (document 11). Key aspects, limitations, and contested claims of the topic search."
     },
     {
-      "title": "Ranking — обзор 12",
+      "title": "Ranking — overview 12",
       "href": "https://fixtures.local/ranking/page-12.html",
-      "body": "Материал по теме «ranking» (документ 12). Ключевые аспекты, ограничения и спорные утверждения темы ranking."
+      "body": "Material on the topic \"ranking\" (document 12). Key aspects, limitations, and contested claims of the topic ranking."
     },
     {
-      "title": "Indexing — обзор 13",
+      "title": "Indexing — overview 13",
       "href": "https://fixtures.local/indexing/page-13.html",
-      "body": "Материал по теме «indexing» (документ 13). Ключевые аспекты, ограничения и спорные утверждения темы indexing."
+      "body": "Material on the topic \"indexing\" (document 13). Key aspects, limitations, and contested claims of the topic indexing."
     },
     {
-      "title": "Embeddings — обзор 14",
+      "title": "Embeddings — overview 14",
       "href": "https://fixtures.local/embeddings/page-14.html",
-      "body": "Материал по теме «embeddings» (документ 14). Ключевые аспекты, ограничения и спорные утверждения темы embeddings."
+      "body": "Material on the topic \"embeddings\" (document 14). Key aspects, limitations, and contested claims of the topic embeddings."
     },
     {
-      "title": "Vector Search — обзор 15",
+      "title": "Vector Search — overview 15",
       "href": "https://fixtures.local/vector-search/page-15.html",
-      "body": "Материал по теме «vector search» (документ 15). Ключевые аспекты, ограничения и спорные утверждения темы vector search."
+      "body": "Material on the topic \"vector search\" (document 15). Key aspects, limitations, and contested claims of the topic vector search."
     },
     {
-      "title": "Hybrid Retrieval — обзор 16",
+      "title": "Hybrid Retrieval — overview 16",
       "href": "https://fixtures.local/hybrid-retrieval/page-16.html",
-      "body": "Материал по теме «hybrid retrieval» (документ 16). Ключевые аспекты, ограничения и спорные утверждения темы hybrid retrieval."
+      "body": "Material on the topic \"hybrid retrieval\" (document 16). Key aspects, limitations, and contested claims of the topic hybrid retrieval."
     },
     {
-      "title": "Reranking — обзор 17",
+      "title": "Reranking — overview 17",
       "href": "https://fixtures.local/reranking/page-17.html",
-      "body": "Материал по теме «reranking» (документ 17). Ключевые аспекты, ограничения и спорные утверждения темы reranking."
+      "body": "Material on the topic \"reranking\" (document 17). Key aspects, limitations, and contested claims of the topic reranking."
     },
     {
-      "title": "Context Window — обзор 18",
+      "title": "Context Window — overview 18",
       "href": "https://fixtures.local/context-window/page-18.html",
-      "body": "Материал по теме «context window» (документ 18). Ключевые аспекты, ограничения и спорные утверждения темы context window."
+      "body": "Material on the topic \"context window\" (document 18). Key aspects, limitations, and contested claims of the topic context window."
     },
     {
-      "title": "Compaction — обзор 19",
+      "title": "Compaction — overview 19",
       "href": "https://fixtures.local/compaction/page-19.html",
-      "body": "Материал по теме «compaction» (документ 19). Ключевые аспекты, ограничения и спорные утверждения темы compaction."
+      "body": "Material on the topic \"compaction\" (document 19). Key aspects, limitations, and contested claims of the topic compaction."
     },
     {
-      "title": "Agent Memory — обзор 20",
+      "title": "Agent Memory — overview 20",
       "href": "https://fixtures.local/agent-memory/page-20.html",
-      "body": "Материал по теме «agent memory» (документ 20). Ключевые аспекты, ограничения и спорные утверждения темы agent memory."
+      "body": "Material on the topic \"agent memory\" (document 20). Key aspects, limitations, and contested claims of the topic agent memory."
     },
     {
-      "title": "Search — обзор 21",
+      "title": "Search — overview 21",
       "href": "https://fixtures.local/search/page-21.html",
-      "body": "Материал по теме «search» (документ 21). Ключевые аспекты, ограничения и спорные утверждения темы search."
+      "body": "Material on the topic \"search\" (document 21). Key aspects, limitations, and contested claims of the topic search."
     },
     {
-      "title": "Ranking — обзор 22",
+      "title": "Ranking — overview 22",
       "href": "https://fixtures.local/ranking/page-22.html",
-      "body": "Материал по теме «ranking» (документ 22). Ключевые аспекты, ограничения и спорные утверждения темы ranking."
+      "body": "Material on the topic \"ranking\" (document 22). Key aspects, limitations, and contested claims of the topic ranking."
     },
     {
-      "title": "Indexing — обзор 23",
+      "title": "Indexing — overview 23",
       "href": "https://fixtures.local/indexing/page-23.html",
-      "body": "Материал по теме «indexing» (документ 23). Ключевые аспекты, ограничения и спорные утверждения темы indexing."
+      "body": "Material on the topic \"indexing\" (document 23). Key aspects, limitations, and contested claims of the topic indexing."
     },
     {
-      "title": "Embeddings — обзор 24",
+      "title": "Embeddings — overview 24",
       "href": "https://fixtures.local/embeddings/page-24.html",
-      "body": "Материал по теме «embeddings» (документ 24). Ключевые аспекты, ограничения и спорные утверждения темы embeddings."
+      "body": "Material on the topic \"embeddings\" (document 24). Key aspects, limitations, and contested claims of the topic embeddings."
     },
     {
-      "title": "Vector Search — обзор 25",
+      "title": "Vector Search — overview 25",
       "href": "https://fixtures.local/vector-search/page-25.html",
-      "body": "Материал по теме «vector search» (документ 25). Ключевые аспекты, ограничения и спорные утверждения темы vector search."
+      "body": "Material on the topic \"vector search\" (document 25). Key aspects, limitations, and contested claims of the topic vector search."
     },
     {
-      "title": "Hybrid Retrieval — обзор 26",
+      "title": "Hybrid Retrieval — overview 26",
       "href": "https://fixtures.local/hybrid-retrieval/page-26.html",
-      "body": "Материал по теме «hybrid retrieval» (документ 26). Ключевые аспекты, ограничения и спорные утверждения темы hybrid retrieval."
+      "body": "Material on the topic \"hybrid retrieval\" (document 26). Key aspects, limitations, and contested claims of the topic hybrid retrieval."
     },
     {
-      "title": "Reranking — обзор 27",
+      "title": "Reranking — overview 27",
       "href": "https://fixtures.local/reranking/page-27.html",
-      "body": "Материал по теме «reranking» (документ 27). Ключевые аспекты, ограничения и спорные утверждения темы reranking."
+      "body": "Material on the topic \"reranking\" (document 27). Key aspects, limitations, and contested claims of the topic reranking."
     },
     {
-      "title": "Context Window — обзор 28",
+      "title": "Context Window — overview 28",
       "href": "https://fixtures.local/context-window/page-28.html",
-      "body": "Материал по теме «context window» (документ 28). Ключевые аспекты, ограничения и спорные утверждения темы context window."
+      "body": "Material on the topic \"context window\" (document 28). Key aspects, limitations, and contested claims of the topic context window."
     },
     {
-      "title": "Compaction — обзор 29",
+      "title": "Compaction — overview 29",
       "href": "https://fixtures.local/compaction/page-29.html",
-      "body": "Материал по теме «compaction» (документ 29). Ключевые аспекты, ограничения и спорные утверждения темы compaction."
+      "body": "Material on the topic \"compaction\" (document 29). Key aspects, limitations, and contested claims of the topic compaction."
     },
     {
-      "title": "Agent Memory — обзор 30",
+      "title": "Agent Memory — overview 30",
       "href": "https://fixtures.local/agent-memory/page-30.html",
-      "body": "Материал по теме «agent memory» (документ 30). Ключевые аспекты, ограничения и спорные утверждения темы agent memory."
+      "body": "Material on the topic \"agent memory\" (document 30). Key aspects, limitations, and contested claims of the topic agent memory."
     },
     {
-      "title": "Search — обзор 31",
+      "title": "Search — overview 31",
       "href": "https://fixtures.local/search/page-31.html",
-      "body": "Материал по теме «search» (документ 31). Ключевые аспекты, ограничения и спорные утверждения темы search."
+      "body": "Material on the topic \"search\" (document 31). Key aspects, limitations, and contested claims of the topic search."
     },
     {
-      "title": "Ranking — обзор 32",
+      "title": "Ranking — overview 32",
       "href": "https://fixtures.local/ranking/page-32.html",
-      "body": "Материал по теме «ranking» (документ 32). Ключевые аспекты, ограничения и спорные утверждения темы ranking."
+      "body": "Material on the topic \"ranking\" (document 32). Key aspects, limitations, and contested claims of the topic ranking."
     },
     {
-      "title": "Indexing — обзор 33",
+      "title": "Indexing — overview 33",
       "href": "https://fixtures.local/indexing/page-33.html",
-      "body": "Материал по теме «indexing» (документ 33). Ключевые аспекты, ограничения и спорные утверждения темы indexing."
+      "body": "Material on the topic \"indexing\" (document 33). Key aspects, limitations, and contested claims of the topic indexing."
     },
     {
-      "title": "Embeddings — обзор 34",
+      "title": "Embeddings — overview 34",
       "href": "https://fixtures.local/embeddings/page-34.html",
-      "body": "Материал по теме «embeddings» (документ 34). Ключевые аспекты, ограничения и спорные утверждения темы embeddings."
+      "body": "Material on the topic \"embeddings\" (document 34). Key aspects, limitations, and contested claims of the topic embeddings."
     },
     {
-      "title": "Vector Search — обзор 35",
+      "title": "Vector Search — overview 35",
       "href": "https://fixtures.local/vector-search/page-35.html",
-      "body": "Материал по теме «vector search» (документ 35). Ключевые аспекты, ограничения и спорные утверждения темы vector search."
+      "body": "Material on the topic \"vector search\" (document 35). Key aspects, limitations, and contested claims of the topic vector search."
     },
     {
-      "title": "Hybrid Retrieval — обзор 36",
+      "title": "Hybrid Retrieval — overview 36",
       "href": "https://fixtures.local/hybrid-retrieval/page-36.html",
-      "body": "Материал по теме «hybrid retrieval» (документ 36). Ключевые аспекты, ограничения и спорные утверждения темы hybrid retrieval."
+      "body": "Material on the topic \"hybrid retrieval\" (document 36). Key aspects, limitations, and contested claims of the topic hybrid retrieval."
     },
     {
-      "title": "Reranking — обзор 37",
+      "title": "Reranking — overview 37",
       "href": "https://fixtures.local/reranking/page-37.html",
-      "body": "Материал по теме «reranking» (документ 37). Ключевые аспекты, ограничения и спорные утверждения темы reranking."
+      "body": "Material on the topic \"reranking\" (document 37). Key aspects, limitations, and contested claims of the topic reranking."
     },
     {
-      "title": "Context Window — обзор 38",
+      "title": "Context Window — overview 38",
       "href": "https://fixtures.local/context-window/page-38.html",
-      "body": "Материал по теме «context window» (документ 38). Ключевые аспекты, ограничения и спорные утверждения темы context window."
+      "body": "Material on the topic \"context window\" (document 38). Key aspects, limitations, and contested claims of the topic context window."
     },
     {
-      "title": "Compaction — обзор 39",
+      "title": "Compaction — overview 39",
       "href": "https://fixtures.local/compaction/page-39.html",
-      "body": "Материал по теме «compaction» (документ 39). Ключевые аспекты, ограничения и спорные утверждения темы compaction."
+      "body": "Material on the topic \"compaction\" (document 39). Key aspects, limitations, and contested claims of the topic compaction."
     },
     {
-      "title": "Agent Memory — обзор 40",
+      "title": "Agent Memory — overview 40",
       "href": "https://fixtures.local/agent-memory/page-40.html",
-      "body": "Материал по теме «agent memory» (документ 40). Ключевые аспекты, ограничения и спорные утверждения темы agent memory."
+      "body": "Material on the topic \"agent memory\" (document 40). Key aspects, limitations, and contested claims of the topic agent memory."
     },
     {
-      "title": "Search — обзор 41",
+      "title": "Search — overview 41",
       "href": "https://fixtures.local/search/page-41.html",
-      "body": "Материал по теме «search» (документ 41). Ключевые аспекты, ограничения и спорные утверждения темы search."
+      "body": "Material on the topic \"search\" (document 41). Key aspects, limitations, and contested claims of the topic search."
     },
     {
-      "title": "Ranking — обзор 42",
+      "title": "Ranking — overview 42",
       "href": "https://fixtures.local/ranking/page-42.html",
-      "body": "Материал по теме «ranking» (документ 42). Ключевые аспекты, ограничения и спорные утверждения темы ranking."
+      "body": "Material on the topic \"ranking\" (document 42). Key aspects, limitations, and contested claims of the topic ranking."
     },
     {
-      "title": "Indexing — обзор 43",
+      "title": "Indexing — overview 43",
       "href": "https://fixtures.local/indexing/page-43.html",
-      "body": "Материал по теме «indexing» (документ 43). Ключевые аспекты, ограничения и спорные утверждения темы indexing."
+      "body": "Material on the topic \"indexing\" (document 43). Key aspects, limitations, and contested claims of the topic indexing."
     },
     {
-      "title": "Embeddings — обзор 44",
+      "title": "Embeddings — overview 44",
       "href": "https://fixtures.local/embeddings/page-44.html",
-      "body": "Материал по теме «embeddings» (документ 44). Ключевые аспекты, ограничения и спорные утверждения темы embeddings."
+      "body": "Material on the topic \"embeddings\" (document 44). Key aspects, limitations, and contested claims of the topic embeddings."
     },
     {
-      "title": "Vector Search — обзор 45",
+      "title": "Vector Search — overview 45",
       "href": "https://fixtures.local/vector-search/page-45.html",
-      "body": "Материал по теме «vector search» (документ 45). Ключевые аспекты, ограничения и спорные утверждения темы vector search."
+      "body": "Material on the topic \"vector search\" (document 45). Key aspects, limitations, and contested claims of the topic vector search."
     },
     {
-      "title": "Hybrid Retrieval — обзор 46",
+      "title": "Hybrid Retrieval — overview 46",
       "href": "https://fixtures.local/hybrid-retrieval/page-46.html",
-      "body": "Материал по теме «hybrid retrieval» (документ 46). Ключевые аспекты, ограничения и спорные утверждения темы hybrid retrieval."
+      "body": "Material on the topic \"hybrid retrieval\" (document 46). Key aspects, limitations, and contested claims of the topic hybrid retrieval."
     },
     {
-      "title": "Reranking — обзор 47",
+      "title": "Reranking — overview 47",
       "href": "https://fixtures.local/reranking/page-47.html",
-      "body": "Материал по теме «reranking» (документ 47). Ключевые аспекты, ограничения и спорные утверждения темы reranking."
+      "body": "Material on the topic \"reranking\" (document 47). Key aspects, limitations, and contested claims of the topic reranking."
     },
     {
-      "title": "Context Window — обзор 48",
+      "title": "Context Window — overview 48",
       "href": "https://fixtures.local/context-window/page-48.html",
-      "body": "Материал по теме «context window» (документ 48). Ключевые аспекты, ограничения и спорные утверждения темы context window."
+      "body": "Material on the topic \"context window\" (document 48). Key aspects, limitations, and contested claims of the topic context window."
     },
     {
-      "title": "Compaction — обзор 49",
+      "title": "Compaction — overview 49",
       "href": "https://fixtures.local/compaction/page-49.html",
-      "body": "Материал по теме «compaction» (документ 49). Ключевые аспекты, ограничения и спорные утверждения темы compaction."
+      "body": "Material on the topic \"compaction\" (document 49). Key aspects, limitations, and contested claims of the topic compaction."
     },
     {
-      "title": "Agent Memory — обзор 50",
+      "title": "Agent Memory — overview 50",
       "href": "https://fixtures.local/agent-memory/page-50.html",
-      "body": "Материал по теме «agent memory» (документ 50). Ключевые аспекты, ограничения и спорные утверждения темы agent memory."
+      "body": "Material on the topic \"agent memory\" (document 50). Key aspects, limitations, and contested claims of the topic agent memory."
     },
     {
-      "title": "Search — обзор 51",
+      "title": "Search — overview 51",
       "href": "https://fixtures.local/search/page-51.html",
-      "body": "Материал по теме «search» (документ 51). Ключевые аспекты, ограничения и спорные утверждения темы search."
+      "body": "Material on the topic \"search\" (document 51). Key aspects, limitations, and contested claims of the topic search."
     },
     {
-      "title": "Ranking — обзор 52",
+      "title": "Ranking — overview 52",
       "href": "https://fixtures.local/ranking/page-52.html",
-      "body": "Материал по теме «ranking» (документ 52). Ключевые аспекты, ограничения и спорные утверждения темы ranking."
+      "body": "Material on the topic \"ranking\" (document 52). Key aspects, limitations, and contested claims of the topic ranking."
     },
     {
-      "title": "Indexing — обзор 53",
+      "title": "Indexing — overview 53",
       "href": "https://fixtures.local/indexing/page-53.html",
-      "body": "Материал по теме «indexing» (документ 53). Ключевые аспекты, ограничения и спорные утверждения темы indexing."
+      "body": "Material on the topic \"indexing\" (document 53). Key aspects, limitations, and contested claims of the topic indexing."
     },
     {
-      "title": "Embeddings — обзор 54",
+      "title": "Embeddings — overview 54",
       "href": "https://fixtures.local/embeddings/page-54.html",
-      "body": "Материал по теме «embeddings» (документ 54). Ключевые аспекты, ограничения и спорные утверждения темы embeddings."
+      "body": "Material on the topic \"embeddings\" (document 54). Key aspects, limitations, and contested claims of the topic embeddings."
     },
     {
-      "title": "Vector Search — обзор 55",
+      "title": "Vector Search — overview 55",
       "href": "https://fixtures.local/vector-search/page-55.html",
-      "body": "Материал по теме «vector search» (документ 55). Ключевые аспекты, ограничения и спорные утверждения темы vector search."
+      "body": "Material on the topic \"vector search\" (document 55). Key aspects, limitations, and contested claims of the topic vector search."
     },
     {
-      "title": "Hybrid Retrieval — обзор 56",
+      "title": "Hybrid Retrieval — overview 56",
       "href": "https://fixtures.local/hybrid-retrieval/page-56.html",
-      "body": "Материал по теме «hybrid retrieval» (документ 56). Ключевые аспекты, ограничения и спорные утверждения темы hybrid retrieval."
+      "body": "Material on the topic \"hybrid retrieval\" (document 56). Key aspects, limitations, and contested claims of the topic hybrid retrieval."
     },
     {
-      "title": "Reranking — обзор 57",
+      "title": "Reranking — overview 57",
       "href": "https://fixtures.local/reranking/page-57.html",
-      "body": "Материал по теме «reranking» (документ 57). Ключевые аспекты, ограничения и спорные утверждения темы reranking."
+      "body": "Material on the topic \"reranking\" (document 57). Key aspects, limitations, and contested claims of the topic reranking."
     },
     {
-      "title": "Context Window — обзор 58",
+      "title": "Context Window — overview 58",
       "href": "https://fixtures.local/context-window/page-58.html",
-      "body": "Материал по теме «context window» (документ 58). Ключевые аспекты, ограничения и спорные утверждения темы context window."
+      "body": "Material on the topic \"context window\" (document 58). Key aspects, limitations, and contested claims of the topic context window."
     },
     {
-      "title": "Compaction — обзор 59",
+      "title": "Compaction — overview 59",
       "href": "https://fixtures.local/compaction/page-59.html",
-      "body": "Материал по теме «compaction» (документ 59). Ключевые аспекты, ограничения и спорные утверждения темы compaction."
+      "body": "Material on the topic \"compaction\" (document 59). Key aspects, limitations, and contested claims of the topic compaction."
     },
     {
-      "title": "Agent Memory — обзор 60",
+      "title": "Agent Memory — overview 60",
       "href": "https://fixtures.local/agent-memory/page-60.html",
-      "body": "Материал по теме «agent memory» (документ 60). Ключевые аспекты, ограничения и спорные утверждения темы agent memory."
+      "body": "Material on the topic \"agent memory\" (document 60). Key aspects, limitations, and contested claims of the topic agent memory."
     }
   ]
 }

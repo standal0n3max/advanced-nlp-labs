@@ -1,25 +1,25 @@
-# Сети: DNS
+# Networking: DNS
 
-## Обзор
+## Overview
 
-Документ 7 темы «Сети» описывает «DNS». Раздел вводит понятие и его место в системе.
+Document 7 of the theme "Networking" describes "DNS". The section introduces the concept and its place in the system.
 
-Ключевой термин раздела: dns. Далее рассматриваются механизм, параметры и практические примеры.
+Key term of the section: dns. Next, the mechanism, parameters, and practical examples are covered.
 
-## Детали
+## Details
 
-В деталях рассматривается dns: механизм, параметры и влияние на производительность.
+The details cover dns: the mechanism, parameters, and impact on performance.
 
-Приведены примеры конфигурации и наблюдения из практики. Это утверждение перефразирует идею, не совпадая дословно.
+Configuration examples and observations from practice are given. This statement paraphrases the idea without matching it word for word.
 
-## Ограничения
+## Limitations
 
-Раздел перечисляет ограничения «DNS»: границы применимости, влияние на задержку и стоимость.
+The section lists the limitations of "DNS": applicability boundaries, impact on latency and cost.
 
-Отмечены спорные утверждения, которые нельзя принимать без проверки, и условия, при которых подход перестаёт работать.
+Contested claims that must not be accepted without verification are noted, along with the conditions under which the approach stops working.
 
-## Связи
+## Relations
 
-Тема пересекается с документом «Сети: TLS» (networking/08-tls.md).
+The topic intersects with the document "Networking: TLS" (networking/08-tls.md).
 
-Смежные разделы: сети, надёжность, наблюдаемость.
+Related sections: networking, reliability, observability.
