@@ -1,4 +1,4 @@
-"""M1: mapping индексов L0/L1/L2 и идемпотентная запись через фейковый ES."""
+"""Index mapping for L0/L1/L2 and idempotent writes through a fake ES."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from . import seed_corpus
 
 
 class FakeIndices:
-    """Заглушка `client.indices`: фиксирует refresh-вызовы."""
+    """A stub for `client.indices` that records refresh calls."""
 
     def __init__(self) -> None:
         self.refreshed: list[str] = []
@@ -27,7 +27,7 @@ class FakeIndices:
 
 
 class FakeES:
-    """Мини-заглушка Elasticsearch: хранит документы по (index, id)."""
+    """A mini Elasticsearch stub: stores documents by (index, id)."""
 
     def __init__(self) -> None:
         self.docs: dict[tuple[str, str], dict[str, Any]] = {}
@@ -47,7 +47,7 @@ def _nav_settings(lab_root: Path) -> NavSettings:
 
 
 def test_l1_l2_mappings_have_dense_vector() -> None:
-    """L1/L2 содержат dense_vector с dims/index/similarity; L0 — без векторов."""
+    """L1/L2 carry a dense_vector with dims/index/similarity; L0 has no vectors."""
     dim = 1536
     for mapping in (l1_mapping(dim), l2_mapping(dim)):
         embedding = mapping["properties"]["embedding"]
@@ -59,14 +59,14 @@ def test_l1_l2_mappings_have_dense_vector() -> None:
 
 
 def test_l1_mapping_has_nested_structure() -> None:
-    """Структура L1 описана как nested с полями секции."""
+    """The L1 structure is described as nested with section fields."""
     structure = l1_mapping(1536)["properties"]["structure"]
     assert structure["type"] == "nested"
     assert {"section_id", "title", "start_line", "end_line"} <= set(structure["properties"])
 
 
 def test_l2_mapping_has_positions() -> None:
-    """L2 содержит позицию, диапазон строк и текст."""
+    """L2 carries the position, the line range, and the text."""
     properties = l2_mapping(1536)["properties"]
     assert {
         "fragment_id",
@@ -80,7 +80,7 @@ def test_l2_mapping_has_positions() -> None:
 
 
 def test_index_levels_writes_by_stable_id(tmp_path: Path) -> None:
-    """Запись идёт по стабильным ID: document_id (L0/L1) и fragment_id (L2)."""
+    """Writes use stable IDs: document_id (L0/L1) and fragment_id (L2)."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     levels = build_corpus_levels(data_dir, CORPUS_ID)
@@ -100,7 +100,7 @@ def test_index_levels_writes_by_stable_id(tmp_path: Path) -> None:
 
 
 def test_index_levels_is_idempotent(tmp_path: Path) -> None:
-    """Повторная запись не создаёт дублей: число записей не меняется."""
+    """A repeat write creates no duplicates: the record count stays the same."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     levels = build_corpus_levels(data_dir, CORPUS_ID)
@@ -114,7 +114,7 @@ def test_index_levels_is_idempotent(tmp_path: Path) -> None:
 
 
 def test_index_levels_with_embeddings(tmp_path: Path) -> None:
-    """При переданной функции эмбеддингов вектор пишется в L1/L2."""
+    """With an embedding function, the vector is written to L1/L2."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     levels = build_corpus_levels(data_dir, CORPUS_ID)
@@ -134,7 +134,7 @@ def test_index_levels_with_embeddings(tmp_path: Path) -> None:
 
 
 def test_index_levels_rejects_wrong_embedding_dim(tmp_path: Path) -> None:
-    """Размерность эмбеддинга ≠ LAB03_EMBEDDING_DIM — понятная ошибка до записи в ES."""
+    """An embedding dim != LAB03_EMBEDDING_DIM gives a clear error before the ES write."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     levels = build_corpus_levels(data_dir, CORPUS_ID)

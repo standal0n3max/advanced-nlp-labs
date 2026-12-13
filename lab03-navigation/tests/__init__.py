@@ -1,7 +1,7 @@
-"""Пакет тестов Lab 03.
+"""The Lab 03 test package.
 
-Пакет (а не набор top-level модулей) выбран намеренно: у Lab 02 уже есть
-`tests/conftest.py` и `tests/seed_corpus.py` без `__init__.py`, и mypy при
-`mypy_path`, включающем оба каталога тестов, ругался на дублирование модулей.
-С пакетом модули Lab 03 живут в пространстве `tests.*` и не конфликтуют.
+A package (rather than a set of top-level modules) is deliberate: Lab 02 already has
+`tests/conftest.py` and `tests/seed_corpus.py` without an `__init__.py`, and mypy complained
+about duplicate modules when `mypy_path` included both test directories. With a package, the
+Lab 03 modules live in the `tests.*` namespace and do not clash.
 """

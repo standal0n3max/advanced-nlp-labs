@@ -1,19 +1,19 @@
-"""CLI Lab 03: навигационный поиск, ingestion, coverage и управление задачей.
+"""The Lab 03 CLI: navigational search, ingestion, coverage, and task control.
 
-Команды:
+Commands:
 
-- `bootstrap-es` — создать индексы L0/L1/L2 (M0/M1);
-- `ingest --folder <папка>` — построить L0/L1/L2 и записать в ES (M2);
-- `nav <document_id>` — структура L1 и секции L2 (M3);
-- `search <level> <mode> <query>` — одна из 6 комбинаций поиска (M3);
-- `ask "текст"` / `chat` — главный агент с делегированием deep/exhaustive (M4);
-- `coverage` — покрытие exhaustive-обхода (covered/uncovered) из durable-реестра (M5);
-- `state` / `history` / `graph` — состояние, история и граф из харнесса (Lab 02);
-- `pause` / `resume` / `cancel` / `limits` — управление задачей из харнесса (Lab 02).
+- `bootstrap-es` — create the L0/L1/L2 indexes;
+- `ingest --folder <folder>` — build L0/L1/L2 and write them to ES;
+- `nav <document_id>` — the L1 structure and L2 sections;
+- `search <level> <mode> <query>` — one of the six search combinations;
+- `ask "text"` / `chat` — the main agent with deep/exhaustive delegation;
+- `coverage` — exhaustive scan coverage (covered/uncovered) from the durable registry;
+- `state` / `history` / `graph` — state, history, and graph from the harness (Lab 02);
+- `pause` / `resume` / `cancel` / `limits` — task control from the harness (Lab 02).
 
-Каждый вызов CLI — новый процесс; состояние графа/задачи/бюджета/покрытия лежит в
-SQLite (`runtime/lab03-navigation/`) и переживает рестарт. `settings` передаётся явно
-(изоляция путей Lab 03).
+Every CLI call is a new process; the graph/task/budget/coverage state lives in SQLite
+(`runtime/lab03-navigation/`) and survives a restart. `settings` is passed explicitly
+(Lab 03 path isolation).
 """
 
 from __future__ import annotations
@@ -40,55 +40,55 @@ from anlp_nav.registry import CoverageRegistry
 
 EXIT_WORDS = {"/quit", "/exit", "exit", "quit"}
 
-# Команды, работающие с состоянием/бюджетом без хода модели.
+# Commands that work with state/budget without a model turn.
 STATE_COMMANDS = {
     "status", "pause", "resume", "cancel", "limits", "state", "history", "graph",
 }
 
-# Команды, требующие главного агента (ES-бэкенд + харнесс).
+# Commands that require the main agent (ES backend + harness).
 AGENT_COMMANDS = {"ask", "chat"}
 
 
 def _dump(value: Any) -> str:
-    """Сериализовать значение в читаемый JSON."""
+    """Serialize a value to readable JSON."""
     return json.dumps(value, ensure_ascii=False, indent=2, default=str)
 
 
-# --- синхронные команды (без LLM) ---
+# --- synchronous commands (no LLM) ---
 
 
 @beartype
 def _cmd_bootstrap() -> int:
-    """Создать индексы L0/L1/L2 (идемпотентно)."""
+    """Create the L0/L1/L2 indexes (idempotently)."""
     indexes = bootstrap_indexes()
-    print(f"Индексы созданы: {indexes}")
+    print(f"Indexes created: {indexes}")
     return 0
 
 
 @beartype
 def _cmd_ingest(folder: str, *, with_embeddings: bool = True) -> int:
-    """Детерминированно построить уровни корпуса и записать в ES.
+    """Build the corpus levels deterministically and write them to ES.
 
-    Относительный `folder` считается от корня лабы (как в README:
-    `anlp-nav ingest --folder workspace/data`). Agentic-режим (LLM организует
-    папку) — `--agentic` и `_async_main`.
+    A relative `folder` is resolved from the lab root (as in the README:
+    `anlp-nav ingest --folder workspace/data`). The agentic mode (the LLM organizes the
+    folder) is `--agentic` and `_async_main`.
     """
     cfg = nav_settings()
     target = Path(folder)
     if not target.is_absolute():
         target = cfg.base.lab_root / folder
     result = ingest_folder(target, cfg, with_embeddings=with_embeddings)
-    print(f"Ingestion: {result.documents} документов, {result.fragments} фрагментов L2")
+    print(f"Ingestion: {result.documents} documents, {result.fragments} L2 fragments")
     return 0
 
 
 @beartype
 def _cmd_nav(document_id: str) -> int:
-    """Показать структуру L1 и секции L2 документа."""
+    """Show a document's L1 structure and L2 sections."""
     backend = elastic_backend()
     summary = backend.get_l1(document_id)
     if summary is None:
-        print(f"L1 не найден: {document_id}")
+        print(f"L1 not found: {document_id}")
         return 1
     print(f"{summary.title} ({summary.document_id})")
     print(summary.summary)
@@ -99,7 +99,7 @@ def _cmd_nav(document_id: str) -> int:
 
 @beartype
 def _cmd_search(level: str, mode: str, query: str) -> int:
-    """Выполнить одну из 6 комбинаций поиска и напечатать выдачу."""
+    """Run one of the six search combinations and print the results."""
     backend = elastic_backend()
     if mode == "full-text":
         page = backend.full_text(level, query, scope=None, page=1, page_size=5, complete=False, cursor=None)  # type: ignore[arg-type]
@@ -108,7 +108,7 @@ def _cmd_search(level: str, mode: str, query: str) -> int:
     elif mode == "vector":
         page = backend.vector(level, query, scope=None, page=1, page_size=5, complete=False, cursor=None)  # type: ignore[arg-type]
     else:
-        print("mode должен быть full-text | grep | vector")
+        print("mode must be full-text | grep | vector")
         return 1
     print(f"{mode} {level}: total={page.total}")
     for hit in page.hits:
@@ -118,19 +118,19 @@ def _cmd_search(level: str, mode: str, query: str) -> int:
 
 @beartype
 def coverage_report(path: Path, task_id: str) -> int:
-    """Напечатать покрытие обхода из реестра по указанному пути. Вернуть код выхода."""
+    """Print the scan coverage from the registry at the given path. Return an exit code."""
     if not path.exists():
-        print(f"Реестр покрытия не найден: {path}")
+        print(f"Coverage registry not found: {path}")
         return 1
     registry = CoverageRegistry(path)
     scan_task = task_id if task_id.endswith(":exhaustive") else f"{task_id}:exhaustive"
     status = registry.status(scan_task)
     if status is None:
-        print(f"Задача обхода не найдена: {scan_task}")
+        print(f"Scan task not found: {scan_task}")
         registry.close()
         return 1
     coverage = registry.coverage(scan_task)
-    print(f"Статус: {status}")
+    print(f"Status: {status}")
     print(_dump(coverage.to_dict()))
     registry.close()
     return 0
@@ -138,19 +138,19 @@ def coverage_report(path: Path, task_id: str) -> int:
 
 @beartype
 def _cmd_coverage(task_id: str, settings: NavSettings | None = None) -> int:
-    """Показать покрытие exhaustive-обхода (covered/uncovered) из durable-реестра."""
+    """Show exhaustive scan coverage (covered/uncovered) from the durable registry."""
     cfg = settings if settings is not None else nav_settings()
     return coverage_report(cfg.base.runtime_dir / COVERAGE_DB, task_id)
 
 
-# --- сборка агента и запуск хода ---
+# --- agent assembly and turn execution ---
 
 
 @beartype
 def _nav_stack(
     cfg: NavSettings, *, tracer: Tracer | None, task_id: str, checkpointer: Any
 ) -> NavStack:
-    """Собрать `NavStack` для CLI: ES-бэкенд, трейс, общий бюджет/состояние."""
+    """Build a `NavStack` for the CLI: ES backend, trace, shared budget/state."""
     return NavStack(
         nav=cfg,
         backend=elastic_backend(cfg),
@@ -162,7 +162,7 @@ def _nav_stack(
 
 @beartype
 async def _run_turn(harness: Harness, text: str, thread_id: str) -> None:
-    """Выполнить один ход и напечатать финальный ответ."""
+    """Run one turn and print the final answer."""
     result = await harness.run_turn(text, thread_id=thread_id)
     messages = cast(list[Any], result.get("messages", []))
     for message in reversed(messages):
@@ -173,7 +173,7 @@ async def _run_turn(harness: Harness, text: str, thread_id: str) -> None:
 
 
 def _limits_payload(args: argparse.Namespace) -> dict[BudgetKind, int]:
-    """Собрать словарь новых лимитов из аргументов CLI (только заданные)."""
+    """Build the new-limit dict from the CLI arguments (only those set)."""
     payload: dict[BudgetKind, int] = {}
     names: tuple[BudgetKind, ...] = (
         "llm_input_tokens", "llm_output_tokens", "steps", "tool_calls",
@@ -187,7 +187,7 @@ def _limits_payload(args: argparse.Namespace) -> dict[BudgetKind, int]:
 
 
 def _handle_state_command(args: argparse.Namespace, harness: Harness) -> bool:
-    """Обработать команду состояния/бюджета. `True`, если команда обработана."""
+    """Handle a state/budget command. `True` if the command was handled."""
     if args.cmd == "graph":
         print(harness.agent.get_graph().draw_mermaid())
         return True
@@ -226,7 +226,7 @@ def _handle_state_command(args: argparse.Namespace, harness: Harness) -> bool:
 
 @beartype
 async def _agentic_ingest(folder: str, *, tracer_label: str) -> int:
-    """Agentic ingestion: LLM организует папку, затем детерминированно пишутся уровни."""
+    """Agentic ingestion: the LLM organizes the folder, then the levels are written deterministically."""
     from anlp_nav.ingest import run_ingestion
 
     cfg = nav_settings()
@@ -234,17 +234,17 @@ async def _agentic_ingest(folder: str, *, tracer_label: str) -> int:
     target = Path(folder)
     if not target.is_absolute():
         target = cfg.base.lab_root / folder
-    # `run_ingestion` принимает путь относительно корня workspace (гарантия safe_path).
+    # `run_ingestion` takes a path relative to the workspace root (the safe_path guarantee).
     relative = target.resolve().relative_to(cfg.base.workspace_root.resolve()).as_posix()
     tracer = Tracer(cfg.base.traces_dir, label=tracer_label)
     result = await run_ingestion(Path(relative), cfg.base, tracer=tracer, thread_id="ingest")
-    print(f"Agentic ingestion: {result.documents} документов, {result.fragments} фрагментов L2")
+    print(f"Agentic ingestion: {result.documents} documents, {result.fragments} L2 fragments")
     return 0
 
 
 @beartype
 async def _async_main(args: argparse.Namespace) -> int:
-    """Основная асинхронная логика CLI (агент, состояние, покрытие)."""
+    """The main asynchronous CLI logic (agent, state, coverage)."""
     cfg = nav_settings()
     cfg.base.runtime_dir.mkdir(parents=True, exist_ok=True)
 
@@ -286,47 +286,47 @@ async def _async_main(args: argparse.Namespace) -> int:
 
 @beartype
 def build_parser() -> argparse.ArgumentParser:
-    """Собрать парсер аргументов CLI."""
+    """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(prog="anlp-nav", description="Lab 03 — navigational search")
-    parser.add_argument("--thread", default="nav", help="ID разговора (история по нему)")
-    parser.add_argument("--task-id", default="nav", help="ID задачи (бюджет/состояние/покрытие)")
-    parser.add_argument("--label", default="nav", help="Метка файла трейса")
-    parser.add_argument("--no-trace", action="store_true", help="Не писать JSONL-трейс")
+    parser.add_argument("--thread", default="nav", help="Conversation ID (history is keyed by it)")
+    parser.add_argument("--task-id", default="nav", help="Task ID (budget/state/coverage)")
+    parser.add_argument("--label", default="nav", help="Trace file label")
+    parser.add_argument("--no-trace", action="store_true", help="Do not write a JSONL trace")
     sub = parser.add_subparsers(dest="cmd")
 
-    sub.add_parser("bootstrap-es", help="Создать индексы L0/L1/L2 (идемпотентно)")
+    sub.add_parser("bootstrap-es", help="Create the L0/L1/L2 indexes (idempotently)")
 
-    ingest = sub.add_parser("ingest", help="Построить L0/L1/L2 и записать в ES")
-    ingest.add_argument("--folder", required=True, help="Папка корпуса (например workspace/data)")
+    ingest = sub.add_parser("ingest", help="Build L0/L1/L2 and write them to ES")
+    ingest.add_argument("--folder", required=True, help="Corpus folder (e.g. workspace/data)")
     ingest.add_argument(
         "--no-embeddings", action="store_true",
-        help="Не считать эмбеддинги (детерминированный прогон без сети)",
+        help="Skip embeddings (a deterministic, network-free run)",
     )
     ingest.add_argument(
         "--agentic", action="store_true",
-        help="Agentic-режим: LLM организует папку, затем пишутся уровни (нужен ключ)",
+        help="Agentic mode: the LLM organizes the folder, then the levels are written (needs a key)",
     )
 
-    nav = sub.add_parser("nav", help="Структура L1 и секции L2 документа")
-    nav.add_argument("document_id", help="document_id из L0")
+    nav = sub.add_parser("nav", help="A document's L1 structure and L2 sections")
+    nav.add_argument("document_id", help="document_id from L0")
 
-    search = sub.add_parser("search", help="Одна из 6 комбинаций поиска")
+    search = sub.add_parser("search", help="One of the six search combinations")
     search.add_argument("level", choices=["l1", "l2"])
     search.add_argument("mode", choices=["full-text", "grep", "vector"])
     search.add_argument("query")
 
-    sub.add_parser("ask", help="Один запрос главному агенту").add_argument("text")
-    sub.add_parser("chat", help="Интерактивный диалог (deep/exhaustive делегирование)")
-    sub.add_parser("coverage", help="Покрытие exhaustive-обхода (covered/uncovered)")
-    sub.add_parser("status", help="Бюджет и статус задачи")
-    sub.add_parser("state", help="Сохранённое состояние задачи")
-    sub.add_parser("history", help="История: запросы, очередь, диапазоны, факты")
-    sub.add_parser("pause", help="Поставить задачу на паузу")
-    sub.add_parser("resume", help="Продолжить задачу с сохранённого прогресса")
-    sub.add_parser("cancel", help="Отменить задачу (сохранив прогресс)")
-    sub.add_parser("graph", help="Диаграмма графа (mermaid)")
+    sub.add_parser("ask", help="A single request to the main agent").add_argument("text")
+    sub.add_parser("chat", help="An interactive dialog (deep/exhaustive delegation)")
+    sub.add_parser("coverage", help="Exhaustive scan coverage (covered/uncovered)")
+    sub.add_parser("status", help="Task budget and status")
+    sub.add_parser("state", help="The saved task state")
+    sub.add_parser("history", help="History: requests, queue, ranges, facts")
+    sub.add_parser("pause", help="Pause the task")
+    sub.add_parser("resume", help="Resume the task from saved progress")
+    sub.add_parser("cancel", help="Cancel the task (keeping progress)")
+    sub.add_parser("graph", help="The graph diagram (mermaid)")
 
-    limits = sub.add_parser("limits", help="Поднять лимиты бюджета (расход сохраняется)")
+    limits = sub.add_parser("limits", help="Raise budget limits (spend is preserved)")
     for kind in (
         "llm_input_tokens", "llm_output_tokens", "steps", "tool_calls",
         "web_searches", "web_fetches", "compactions",
@@ -337,7 +337,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 @beartype
 def main(argv: Sequence[str] | None = None) -> int:
-    """Точка входа CLI. Вернуть код выхода."""
+    """The CLI entry point. Return an exit code."""
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.cmd == "bootstrap-es":

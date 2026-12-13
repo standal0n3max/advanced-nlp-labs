@@ -1,18 +1,18 @@
-"""Durable-реестр покрытия Lab 03 (M5): что проверено, а что осталось.
+"""Lab 03 durable coverage registry: what has been checked and what remains.
 
-Паттерн — как `StateStore` Lab 02: один SQLite-файл, `check_same_thread=False` +
-`isolation_level=None` (autocommit), WAL. Реестр переживает рестарт процесса, поэтому
-exhaustive-обход можно продолжить (`resume`) с того же места, а не начинать заново.
+The pattern follows Lab 02's `StateStore`: one SQLite file, `check_same_thread=False` +
+`isolation_level=None` (autocommit), WAL. The registry survives a process restart, so
+an exhaustive scan can be resumed from where it stopped instead of starting over.
 
-Модель данных:
+Data model:
 
-- `runs` — задача обхода: scope, статус (`running|partial|completed`), время;
-- `documents` — документы scope и их статус (`pending|covered`);
-- `fragments` — L2-фрагменты и их статус (`pending|covered`);
-- `findings` — найденные факты со ссылкой на `document_id`/`fragment_id`/строки.
+- `runs` — a scan task: scope, status (`running|partial|completed`), time;
+- `documents` — the scope's documents and their status (`pending|covered`);
+- `fragments` — L2 fragments and their status (`pending|covered`);
+- `findings` — the facts found, with a `document_id`/`fragment_id`/lines reference.
 
-Ключевая гарантия: `completed` выставляется только когда покрыты **все** документы и
-фрагменты scope; частичный обход остаётся `partial` с явным остатком.
+Key guarantee: `completed` is set only when **all** documents and fragments in the scope
+are covered; a partial scan stays `partial` with an explicit remainder.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from uuid import uuid4
 
 from beartype import beartype
 
-# Статусы обхода и статусы отдельной единицы покрытия.
+# Scan statuses and the status of a single coverage unit.
 RunStatus = Literal["running", "partial", "completed"]
 UnitStatus = Literal["pending", "covered"]
 
@@ -35,13 +35,13 @@ RUN_STATUSES: tuple[RunStatus, ...] = ("running", "partial", "completed")
 
 @beartype
 def _now_iso() -> str:
-    """Текущее время в ISO-формате (UTC)."""
+    """The current time in ISO format (UTC)."""
     return datetime.now(UTC).isoformat()
 
 
 @dataclass
 class Coverage:
-    """Срез покрытия scope: документы и фрагменты (covered/uncovered)."""
+    """A scope coverage snapshot: documents and fragments (covered/uncovered)."""
 
     documents_total: int
     documents_covered: int
@@ -53,7 +53,7 @@ class Coverage:
     uncovered_fragments: list[str]
 
     def to_dict(self) -> dict[str, object]:
-        """JSON-совместимое представление (без полных списков фрагментов)."""
+        """A JSON-compatible view (without the full fragment lists)."""
         return {
             "documents_total": self.documents_total,
             "documents_covered": self.documents_covered,
@@ -68,7 +68,7 @@ class Coverage:
 
 @dataclass
 class FindingRecord:
-    """Найденный факт со ссылкой на источник."""
+    """A fact found, with a source reference."""
 
     finding_id: str
     text: str
@@ -78,7 +78,7 @@ class FindingRecord:
 
 
 class CoverageRegistry:
-    """Durable-реестр покрытия exhaustive-обхода (SQLite)."""
+    """A durable coverage registry for the exhaustive scan (SQLite)."""
 
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
@@ -90,7 +90,7 @@ class CoverageRegistry:
         self._init_schema()
 
     def _init_schema(self) -> None:
-        """Создать таблицы реестра (идемпотентно)."""
+        """Create the registry tables (idempotent)."""
         self._conn.execute(
             """
             CREATE TABLE IF NOT EXISTS runs (
@@ -141,11 +141,11 @@ class CoverageRegistry:
         )
         self._conn.commit()
 
-    # --- запуск обхода ---
+    # --- starting a scan ---
 
     @beartype
     def init_run(self, task_id: str, *, scope: str = "") -> None:
-        """Создать запись обхода, если её ещё нет (статус `running`)."""
+        """Create the scan record if it does not exist yet (status `running`)."""
         self._conn.execute(
             """
             INSERT OR IGNORE INTO runs(task_id, scope, status, created_at, updated_at)
@@ -157,9 +157,9 @@ class CoverageRegistry:
 
     @beartype
     def set_status(self, task_id: str, status: RunStatus) -> None:
-        """Сменить статус обхода (`running|partial|completed`)."""
+        """Change the scan status (`running|partial|completed`)."""
         if status not in RUN_STATUSES:
-            raise ValueError(f"Недопустимый статус обхода: {status}")
+            raise ValueError(f"Invalid scan status: {status}")
         self._conn.execute(
             "UPDATE runs SET status = ?, updated_at = ? WHERE task_id = ?",
             (status, _now_iso(), task_id),
@@ -168,7 +168,7 @@ class CoverageRegistry:
 
     @beartype
     def status(self, task_id: str) -> RunStatus | None:
-        """Текущий статус обхода (или `None`, если обход не заводили)."""
+        """The current scan status (or `None` if no scan was started)."""
         row = self._conn.execute(
             "SELECT status FROM runs WHERE task_id = ?", (task_id,)
         ).fetchone()
@@ -178,17 +178,17 @@ class CoverageRegistry:
 
     @beartype
     def scope(self, task_id: str) -> str:
-        """Scope обхода (пустая строка — весь корпус)."""
+        """The scan scope (an empty string means the whole corpus)."""
         row = self._conn.execute(
             "SELECT scope FROM runs WHERE task_id = ?", (task_id,)
         ).fetchone()
         return "" if row is None else str(row[0])
 
-    # --- регистрация единиц scope ---
+    # --- registering scope units ---
 
     @beartype
     def register_document(self, task_id: str, document_id: str, *, path: str = "") -> None:
-        """Зарегистрировать документ scope как `pending` (идемпотентно)."""
+        """Register a scope document as `pending` (idempotent)."""
         self._conn.execute(
             """
             INSERT OR IGNORE INTO documents(task_id, document_id, path, status, checked_at)
@@ -202,7 +202,7 @@ class CoverageRegistry:
     def register_fragment(
         self, task_id: str, fragment_id: str, document_id: str
     ) -> None:
-        """Зарегистрировать L2-фрагмент scope как `pending` (идемпотентно)."""
+        """Register a scope L2 fragment as `pending` (idempotent)."""
         self._conn.execute(
             """
             INSERT OR IGNORE INTO fragments(task_id, fragment_id, document_id, status, checked_at)
@@ -212,11 +212,11 @@ class CoverageRegistry:
         )
         self._conn.commit()
 
-    # --- отметки покрытия ---
+    # --- coverage marks ---
 
     @beartype
     def mark_document_covered(self, task_id: str, document_id: str) -> None:
-        """Отметить документ проверенным."""
+        """Mark a document as checked."""
         self._conn.execute(
             "UPDATE documents SET status = 'covered', checked_at = ?"
             " WHERE task_id = ? AND document_id = ?",
@@ -226,7 +226,7 @@ class CoverageRegistry:
 
     @beartype
     def mark_fragment_covered(self, task_id: str, fragment_id: str) -> None:
-        """Отметить фрагмент проверенным."""
+        """Mark a fragment as checked."""
         self._conn.execute(
             "UPDATE fragments SET status = 'covered', checked_at = ?"
             " WHERE task_id = ? AND fragment_id = ?",
@@ -236,7 +236,7 @@ class CoverageRegistry:
 
     @beartype
     def is_document_covered(self, task_id: str, document_id: str) -> bool:
-        """Проверен ли документ ранее (для `resume`)."""
+        """Whether the document was checked before (for `resume`)."""
         row = self._conn.execute(
             "SELECT status FROM documents WHERE task_id = ? AND document_id = ?",
             (task_id, document_id),
@@ -245,20 +245,20 @@ class CoverageRegistry:
 
     @beartype
     def is_fragment_covered(self, task_id: str, fragment_id: str) -> bool:
-        """Проверен ли фрагмент ранее (для `resume`)."""
+        """Whether the fragment was checked before (for `resume`)."""
         row = self._conn.execute(
             "SELECT status FROM fragments WHERE task_id = ? AND fragment_id = ?",
             (task_id, fragment_id),
         ).fetchone()
         return row is not None and str(row[0]) == "covered"
 
-    # --- факты ---
+    # --- findings ---
 
     @beartype
     def add_finding(
         self, task_id: str, text: str, *, document_id: str = "", fragment_id: str = ""
     ) -> str:
-        """Добавить найденный факт; вернуть его id."""
+        """Add a fact found; return its id."""
         finding_id = uuid4().hex
         self._conn.execute(
             """
@@ -272,7 +272,7 @@ class CoverageRegistry:
 
     @beartype
     def findings(self, task_id: str) -> list[FindingRecord]:
-        """Все найденные факты задачи (в порядке добавления)."""
+        """All facts found for the task (in insertion order)."""
         rows = self._conn.execute(
             "SELECT finding_id, text, document_id, fragment_id, created_at"
             " FROM findings WHERE task_id = ? ORDER BY created_at, finding_id",
@@ -289,11 +289,11 @@ class CoverageRegistry:
             for row in rows
         ]
 
-    # --- покрытие ---
+    # --- coverage ---
 
     @beartype
     def coverage(self, task_id: str) -> Coverage:
-        """Срез покрытия: покрытые/непокрытые документы и фрагменты scope."""
+        """A coverage snapshot: covered/uncovered documents and fragments in the scope."""
         documents = self._conn.execute(
             "SELECT document_id, status FROM documents WHERE task_id = ?"
             " ORDER BY document_id",
@@ -321,7 +321,7 @@ class CoverageRegistry:
 
     @beartype
     def is_complete(self, task_id: str) -> bool:
-        """Покрыт ли весь scope (все документы и фрагменты проверены)."""
+        """Whether the whole scope is covered (every document and fragment checked)."""
         coverage = self.coverage(task_id)
         return (
             coverage.documents_total > 0
@@ -331,7 +331,7 @@ class CoverageRegistry:
 
     @beartype
     def close(self) -> None:
-        """Закрыть соединение с SQLite."""
+        """Close the SQLite connection."""
         self._conn.close()
 
 

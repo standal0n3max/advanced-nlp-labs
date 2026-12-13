@@ -1,4 +1,4 @@
-"""M1: генератор корпуса (объём, темы, контрольные факты, манифест, каталог)."""
+"""The corpus generator (volume, topics, control facts, manifest, catalog)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from . import seed_corpus
 
 
 def test_seed_corpus_volume(tmp_path: Path) -> None:
-    """Корпус: ≥40 документов и ≥200 L2-фрагментов."""
+    """The corpus has >=40 documents and >=200 L2 fragments."""
     metrics = seed_corpus.seed(tmp_path / "data")
     assert metrics["documents"] >= 40
     assert metrics["fragments"] >= 200
@@ -20,7 +20,7 @@ def test_seed_corpus_volume(tmp_path: Path) -> None:
 
 
 def test_seed_corpus_multiple_themes(tmp_path: Path) -> None:
-    """Несколько тематических папок с документами."""
+    """Several topic folders with documents."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     themes = {path.name for path in data_dir.iterdir() if path.is_dir()}
@@ -28,7 +28,7 @@ def test_seed_corpus_multiple_themes(tmp_path: Path) -> None:
 
 
 def test_seed_corpus_validates(tmp_path: Path) -> None:
-    """Сгенерированный корпус проходит валидацию уровней."""
+    """The generated corpus passes level validation."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     levels = build_corpus_levels(data_dir, CORPUS_ID)
@@ -36,7 +36,7 @@ def test_seed_corpus_validates(tmp_path: Path) -> None:
 
 
 def test_control_facts_present(tmp_path: Path) -> None:
-    """Все контрольные факты присутствуют в корпусе."""
+    """Every control fact is present in the corpus."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     found = seed_corpus.find_control_facts(data_dir)
@@ -44,18 +44,18 @@ def test_control_facts_present(tmp_path: Path) -> None:
 
 
 def test_control_facts_beyond_first_page(tmp_path: Path) -> None:
-    """Часть контрольных фактов — за пределами первой страницы L0 (page_size=10)."""
+    """Some control facts lie beyond the first L0 page (page_size=10)."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     levels = build_corpus_levels(data_dir, CORPUS_ID)
     page_size = 10
     first_page_paths = {doc.path for doc in levels.l0[:page_size]}
     fact_paths = {path for _fact, path in seed_corpus.CONTROL_FACTS}
-    assert fact_paths - first_page_paths, "ожидались факты за пределами первой страницы"
+    assert fact_paths - first_page_paths, "expected facts beyond the first page"
 
 
 def test_manifest_is_frozen_listing(tmp_path: Path) -> None:
-    """manifest.json содержит document_id/path/title/hash по всему корпусу."""
+    """manifest.json holds document_id/path/title/hash across the whole corpus."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     seed_corpus.write_metadata(data_dir, tmp_path)
@@ -66,7 +66,7 @@ def test_manifest_is_frozen_listing(tmp_path: Path) -> None:
 
 
 def test_catalog_is_lab01_compatible(tmp_path: Path) -> None:
-    """catalog.json совместим с Lab 01 (`CatalogDocument`)."""
+    """catalog.json is compatible with Lab 01 (`CatalogDocument`)."""
     from anlp_core.schemas import CatalogDocument
 
     data_dir = tmp_path / "data"
@@ -81,7 +81,7 @@ def test_catalog_is_lab01_compatible(tmp_path: Path) -> None:
 
 
 def test_cross_document_links(tmp_path: Path) -> None:
-    """Документы ссылаются друг на друга (кросс-документные связи)."""
+    """Documents link to each other (cross-document links)."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     text = (data_dir / "storage" / "01-replication.md").read_text(encoding="utf-8")

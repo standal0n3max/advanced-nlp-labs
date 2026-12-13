@@ -1,17 +1,17 @@
-"""M5 — полный перебор scope без top-k: покрытие, partial и resume.
+"""A full scan of a scope without top-k: coverage, partial, and resume.
 
-`ExhaustiveScanner` — детерминированное ядро exhaustive-субагента. Оно:
+`ExhaustiveScanner` is the deterministic core of the exhaustive subagent. It:
 
-1. фиксирует scope из L0 (папка или весь корпус);
-2. регистрирует в durable-реестре **все** документы и **все** L2-фрагменты scope;
-3. перебирает L2-части по порядку (путь документа, позиция), подтверждая каждую
-   подстрокой (grep-семантика) и отмечая покрытие;
-4. останавливается при исчерпании бюджета и возвращает `partial` с остатком;
-5. `resume` продолжает с непокрытых фрагментов; `completed` — только когда покрыт
-   весь scope.
+1. fixes the scope from L0 (a folder or the whole corpus);
+2. registers **every** document and **every** L2 fragment of the scope in the durable registry;
+3. walks the L2 parts in order (document path, position), confirming each with a substring
+   (grep semantics) and marking coverage;
+4. stops when the budget is exhausted and returns `partial` with the remainder;
+5. `resume` continues from the uncovered fragments; `completed` only once the whole scope
+   is covered.
 
-Ранжирование, векторная фильтрация и `k` как лимит общего результата не используются:
-перебор идёт по полному списку фрагментов, а не по top-k.
+Ranking, vector filtering, and `k` as an overall result limit are not used: the scan goes
+over the full fragment list, not a top-k.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from anlp_nav.search_tools import SearchBackend
 
 @dataclass
 class ScanResult:
-    """Итог одного прохода перебора (может быть частичным)."""
+    """The result of one scan pass (possibly partial)."""
 
     status: RunStatus
     processed_documents: int
@@ -40,7 +40,7 @@ class ScanResult:
     used_vector: bool = field(default=False)
 
     def to_dict(self) -> dict[str, object]:
-        """JSON-совместимое представление результата."""
+        """A JSON-compatible view of the result."""
         return {
             "status": self.status,
             "processed_documents": self.processed_documents,
@@ -63,7 +63,7 @@ class ScanResult:
 
 
 class ExhaustiveScanner:
-    """Детерминированный полный перебор scope с durable-покрытием."""
+    """A deterministic full scan of a scope with durable coverage."""
 
     def __init__(self, backend: SearchBackend, registry: CoverageRegistry) -> None:
         self._backend = backend
@@ -71,7 +71,7 @@ class ExhaustiveScanner:
 
     @beartype
     def init_scope(self, task_id: str, *, scope: str | None = None) -> Coverage:
-        """Зафиксировать scope из L0 и зарегистрировать все документы и L2-части."""
+        """Fix the scope from L0 and register every document and L2 part."""
         self._registry.init_run(task_id, scope=scope or "")
         documents, _total, _cursor = self._backend.list_l0(
             page=1, page_size=1, complete=True, cursor=None
@@ -96,15 +96,15 @@ class ExhaustiveScanner:
         scope: str | None = None,
         max_fragments: int = 0,
     ) -> ScanResult:
-        """Выполнить перебор (при первом вызове — зафиксировать scope).
+        """Run the scan (fixing the scope on the first call).
 
-        `max_fragments=0` — без лимита (весь scope). Иначе обрабатывается не больше
-        `max_fragments` фрагментов, и при остатке статус — `partial`.
+        `max_fragments=0` means no limit (the whole scope). Otherwise no more than
+        `max_fragments` fragments are processed, and with a remainder the status is `partial`.
         """
         if self._registry.status(task_id) is None:
             self.init_scope(task_id, scope=scope)
         elif scope is not None and self._registry.scope(task_id) != (scope or ""):
-            raise ValueError("Scope задачи уже зафиксирован и не совпадает")
+            raise ValueError("The task scope is already fixed and does not match")
 
         pending = self._pending_fragments(task_id)
         budget = max_fragments if max_fragments > 0 else len(pending)
@@ -132,23 +132,24 @@ class ExhaustiveScanner:
 
     @beartype
     def resume(self, task_id: str, query: str, *, max_fragments: int = 0) -> ScanResult:
-        """Продолжить перебор с непокрытых фрагментов (без сброса покрытия)."""
+        """Continue the scan from the uncovered fragments (without resetting coverage)."""
         if self._registry.status(task_id) is None:
-            raise ValueError("Нет задачи для resume: сначала выполните scan")
+            raise ValueError("No task to resume: run scan first")
         self._registry.set_status(task_id, "running")
         return self.scan(task_id, query, max_fragments=max_fragments)
 
     @beartype
     def coverage(self, task_id: str) -> Coverage:
-        """Срез покрытия scope."""
+        """A snapshot of scope coverage."""
         return self._registry.coverage(task_id)
 
     @beartype
     def _pending_fragments(self, task_id: str) -> list[str]:
-        """Непокрытые фрагменты в детерминированном порядке (путь, позиция)."""
+        """The uncovered fragments in a deterministic order (path, position)."""
         coverage = self._registry.coverage(task_id)
         pending = list(coverage.uncovered_fragments)
-        # Порядок: сначала документы по пути, внутри — по позиции фрагмента.
+        # Order: documents by path first, then by fragment position.
+
         def sort_key(fragment_id: str) -> tuple[str, int]:
             fragment = self._backend.get_fragment(fragment_id)
             if fragment is None:
@@ -159,7 +160,7 @@ class ExhaustiveScanner:
 
     @beartype
     def _maybe_cover_document(self, task_id: str, document_id: str) -> None:
-        """Отметить документ покрытым, если покрыты все его фрагменты."""
+        """Mark a document covered once all its fragments are covered."""
         fragments = self._backend.fragments_of_document(document_id)
         if fragments and all(
             self._registry.is_fragment_covered(task_id, fragment.fragment_id)
@@ -171,7 +172,7 @@ class ExhaustiveScanner:
     def _build_result(
         self, task_id: str, status: RunStatus, processed: int, coverage: Coverage
     ) -> ScanResult:
-        """Собрать `ScanResult` из реестра."""
+        """Build a `ScanResult` from the registry."""
         findings = self._registry.findings(task_id)
         return ScanResult(
             status=status,
@@ -187,7 +188,7 @@ class ExhaustiveScanner:
     @staticmethod
     @beartype
     def _in_scope(path: str, scope: str | None) -> bool:
-        """Попадает ли путь документа в scope (папка/префикс)."""
+        """Whether the document path falls inside the scope (folder/prefix)."""
         if scope is None or scope in ("", "*", "."):
             return True
         return path == scope or path.startswith(scope.rstrip("/") + "/")

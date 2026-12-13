@@ -1,26 +1,26 @@
-"""Детерминированное построение уровней L0/L1/L2 из файлов корпуса.
+"""Deterministic construction of the L0/L1/L2 levels from corpus files.
 
-Здесь нет LLM и сети: уровни выводятся из текста файлов детерминированным кодом.
-Это ядро M1 — контракты L0/L1/L2 и стабильные ID, на которые позже (M2) наложится
-agentic ingestion.
+There is no LLM and no network here: the levels are derived from the file text by
+deterministic code. This is the core of the lab — the L0/L1/L2 contracts and stable
+IDs that agentic ingestion later builds on.
 
-Правила:
+Rules:
 
-- **document_id** — стабильный ключ документа. По умолчанию выводится из
-  относительного пути (`sha1`), поэтому корпус воспроизводим: тот же путь даёт тот
-  же `document_id`. Передавая свой `id_resolver`, вызывающий код может подставить
-  ID из каталога Lab 01 (UUID, переживающий `move`).
-- **section** — секция начинается с markdown-заголовка (`#`…`######`) и длится до
-  следующего заголовка; `section_id` детерминирован (`document_id` + строка).
-- **fragment** — L2-фрагмент: абзац (блок строк между пустыми строками) внутри
-  секции; слишком длинный блок режется на части по `max_fragment_lines`.
-  `fragment_id` = `sha1(document_id + content_hash + start_line + end_line)` —
-  тот же ключ, что `excerpt_id` в Lab 01.
-- **summary (L1)** — описание документа из метаданных и структуры (число разделов,
-  объём), а **не** цитата текста L2.
+- **document_id** — a stable document key. By default it is derived from the relative
+  path (`sha1`), so the corpus is reproducible: the same path yields the same
+  `document_id`. By passing its own `id_resolver`, the caller can substitute an ID from
+  the Lab 01 catalog (a UUID that survives a `move`).
+- **section** — a section starts at a markdown heading (`#`...`######`) and lasts until
+  the next heading; `section_id` is deterministic (`document_id` + line).
+- **fragment** — an L2 fragment: a paragraph (a block of lines between blank lines)
+  inside a section; an over-long block is cut into parts by `max_fragment_lines`.
+  `fragment_id` = `sha1(document_id + content_hash + start_line + end_line)` — the same
+  key as Lab 01's `excerpt_id`.
+- **summary (L1)** — a document description built from metadata and structure (section
+  count, size), **not** a quote of the L2 text.
 
-`content_hash` фрагмента и документа — SHA-256 содержимого; для `fragment_id`
-используется хэш документа (версия документа), как в Lab 01.
+A fragment's and a document's `content_hash` is the SHA-256 of the content; `fragment_id`
+uses the document hash (the document version), as in Lab 01.
 """
 
 from __future__ import annotations
@@ -36,37 +36,37 @@ from anlp_agent.catalog import content_hash, excerpt_id
 from anlp_core.paths import relative_to_root
 from anlp_nav.schemas import CorpusDocument, DocSummary, Fragment, Section
 
-# Расширения файлов, которые считаются документами корпуса.
+# File extensions treated as corpus documents.
 DOCUMENT_SUFFIXES: tuple[str, ...] = (".md", ".txt")
 
-# Максимальная длина L2-фрагмента в строках (длинный абзац режется на части).
+# The maximum L2 fragment length in lines (a long paragraph is cut into parts).
 DEFAULT_MAX_FRAGMENT_LINES = 40
 
-# Резолвер document_id: путь относительно корня корпуса -> стабильный ID.
+# A document_id resolver: a path relative to the corpus root -> a stable ID.
 IdResolver = Callable[[str], str]
 
 
 @beartype
 def default_document_id(relative_path: str) -> str:
-    """Детерминированный `document_id` из относительного пути документа."""
+    """A deterministic `document_id` from the document's relative path."""
     return _sha1_hex(relative_path)[:32]
 
 
 @beartype
 def _sha1_hex(value: str) -> str:
-    """SHA-1 hex от строки (локальный помощник для стабильных ID)."""
+    """SHA-1 hex of a string (a local helper for stable IDs)."""
     return hashlib.sha1(value.encode("utf-8")).hexdigest()
 
 
 @beartype
 def section_id_for(document_id: str, start_line: int) -> str:
-    """Стабильный `section_id` секции (по документу и первой строке)."""
+    """A stable `section_id` (from the document and the first line)."""
     return _sha1_hex(f"{document_id}:{start_line}")[:16]
 
 
 @beartype
 def document_title(text: str, fallback: str) -> str:
-    """Заголовок документа: первый markdown-заголовок или имя файла без расширения."""
+    """The document title: the first markdown heading or the file name without extension."""
     for line in text.splitlines():
         stripped = line.strip()
         if stripped.startswith("#"):
@@ -78,7 +78,7 @@ def document_title(text: str, fallback: str) -> str:
 
 @beartype
 def category_for(relative_path: str) -> str:
-    """Категория документа: имя верхней папки в корпусе или `root`."""
+    """The document category: the top folder name in the corpus, or `root`."""
     parts = Path(relative_path).parts
     if len(parts) >= 2:
         return parts[0]
@@ -87,9 +87,9 @@ def category_for(relative_path: str) -> str:
 
 @beartype
 def split_sections(document_id: str, text: str) -> list[Section]:
-    """Разбить текст на секции по markdown-заголовкам (1-based строки).
+    """Split the text into sections by markdown headings (1-based lines).
 
-    Документ без заголовков даёт одну секцию на весь текст.
+    A document without headings yields one section for the whole text.
     """
     lines = text.splitlines()
     if not lines:
@@ -111,7 +111,7 @@ def split_sections(document_id: str, text: str) -> list[Section]:
         ]
 
     sections: list[Section] = []
-    # Текст до первого заголовка (если есть) — преамбула отдельной секцией.
+    # Text before the first heading (if any) — a preamble as its own section.
     if heading_lines[0] > 1:
         sections.append(
             Section(
@@ -137,10 +137,10 @@ def split_sections(document_id: str, text: str) -> list[Section]:
 
 @beartype
 def _blocks(lines: list[str], start_line: int, end_line: int) -> list[tuple[int, int]]:
-    """Диапазоны строк абзацев внутри [start_line..end_line].
+    """The line ranges of paragraphs inside [start_line..end_line].
 
-    Пустые строки и строки-заголовки (`#…`) — разделители: заголовок секции
-    принадлежит структуре L1 и не дублируется как отдельный L2-фрагмент.
+    Blank lines and heading lines (`#...`) are separators: a section heading belongs to
+    the L1 structure and is not duplicated as a separate L2 fragment.
     """
     blocks: list[tuple[int, int]] = []
     block_start: int | None = None
@@ -162,7 +162,7 @@ def _blocks(lines: list[str], start_line: int, end_line: int) -> list[tuple[int,
 def _split_long_block(
     start_line: int, end_line: int, max_lines: int
 ) -> list[tuple[int, int]]:
-    """Разбить длинный блок на части не длиннее `max_lines` строк."""
+    """Split a long block into parts no longer than `max_lines` lines."""
     if end_line - start_line + 1 <= max_lines:
         return [(start_line, end_line)]
     chunks: list[tuple[int, int]] = []
@@ -184,7 +184,7 @@ def build_fragments(
     *,
     max_fragment_lines: int = DEFAULT_MAX_FRAGMENT_LINES,
 ) -> list[Fragment]:
-    """Построить L2-фрагменты документа (все абзацы, по порядку)."""
+    """Build the document's L2 fragments (every paragraph, in order)."""
     lines = text.splitlines()
     fragments: list[Fragment] = []
     position = 0
@@ -213,7 +213,7 @@ def build_fragments(
 def build_summary(
     title: str, category: str, sections: list[Section], line_count: int, fragment_count: int
 ) -> str:
-    """Собрать L1-summary из метаданных и структуры (не цитата текста L2)."""
+    """Assemble the L1 summary from metadata and structure (not a quote of the L2 text)."""
     titles = ", ".join(section.title for section in sections[:6])
     more = "" if len(sections) <= 6 else f" и ещё {len(sections) - 6}"
     return (
@@ -225,7 +225,7 @@ def build_summary(
 
 @dataclass
 class DocumentLevels:
-    """Три уровня одного документа: L0-запись, L1-сводка и L2-фрагменты."""
+    """The three levels of one document: an L0 record, an L1 summary, and L2 fragments."""
 
     l0: CorpusDocument
     l1: DocSummary
@@ -242,14 +242,14 @@ def build_document_levels(
     category: str | None = None,
     max_fragment_lines: int = DEFAULT_MAX_FRAGMENT_LINES,
 ) -> DocumentLevels:
-    """Построить L0/L1/L2 для одного файла корпуса."""
+    """Build L0/L1/L2 for one corpus file."""
     relative_path = relative_to_root(root, file_path)
     data = file_path.read_bytes()
     document_digest = content_hash(data)
     text = data.decode("utf-8")
     document_id = id_resolver(relative_path)
     if not document_id:
-        raise ValueError(f"Пустой document_id для {relative_path}")
+        raise ValueError(f"Empty document_id for {relative_path}")
 
     lines = text.splitlines()
     sections = split_sections(document_id, text)
@@ -288,12 +288,12 @@ def build_document_levels(
 def iter_corpus_files(
     data_dir: Path, *, exclude_dirs: tuple[str, ...] = ()
 ) -> list[Path]:
-    """Все файлы-документы корпуса (отсортированы по относительному пути).
+    """All corpus document files (sorted by relative path).
 
-    `exclude_dirs` — аддитивный фильтр (по умолчанию пусто, поведение не меняется):
-    файл пропускается, если любой **каталог** его относительного пути назван в
-    `exclude_dirs`. Нужен Lab 04, чтобы служебная папка отчётов `_reports/` не
-    попадала во входные данные анализа (ТЗ Lab 04:509).
+    `exclude_dirs` is an additive filter (empty by default, behavior unchanged): a file
+    is skipped if any **directory** in its relative path is named in `exclude_dirs`.
+    Lab 04 uses it to keep the service reports folder `_reports/` out of the analysis
+    input data.
     """
     if not data_dir.exists():
         return []
@@ -312,7 +312,7 @@ def iter_corpus_files(
 
 @dataclass
 class CorpusLevels:
-    """Построенные уровни всего корпуса."""
+    """The built levels of the whole corpus."""
 
     l0: list[CorpusDocument]
     l1: list[DocSummary]
@@ -328,10 +328,10 @@ def build_corpus_levels(
     max_fragment_lines: int = DEFAULT_MAX_FRAGMENT_LINES,
     exclude_dirs: tuple[str, ...] = (),
 ) -> CorpusLevels:
-    """Построить L0/L1/L2 по всем документам корпуса (детерминированно).
+    """Build L0/L1/L2 across all corpus documents (deterministically).
 
-    `exclude_dirs` (по умолчанию пусто) пробрасывается в `iter_corpus_files`: Lab 04
-    исключает служебную папку отчётов `_reports/` из входных данных анализа.
+    `exclude_dirs` (empty by default) is passed through to `iter_corpus_files`: Lab 04
+    excludes the service reports folder `_reports/` from the analysis input data.
     """
     l0: list[CorpusDocument] = []
     l1: list[DocSummary] = []
@@ -352,19 +352,19 @@ def build_corpus_levels(
 
 @beartype
 def validate_levels(levels: CorpusLevels) -> None:
-    """Проверить целостность уровней: ID, позиции, ссылки, уникальность.
+    """Check the integrity of the levels: IDs, positions, references, uniqueness.
 
-    Поднимает `ValueError` при нарушении контракта. Используется тестами и как
-    предохранитель после agentic ingestion (M2): агент не должен ломать ID/позиции.
+    Raises `ValueError` on a contract violation. It is used by tests and as a safeguard
+    after agentic ingestion: the agent must not break IDs or positions.
     """
     document_ids = {doc.document_id for doc in levels.l0}
     if len(document_ids) != len(levels.l0):
-        raise ValueError("Повторяющийся document_id в L0")
+        raise ValueError("Duplicate document_id in L0")
     summary_ids = {summary.document_id for summary in levels.l1}
     if summary_ids != document_ids:
-        raise ValueError("L0 и L1 расходятся по document_id")
+        raise ValueError("L0 and L1 disagree on document_id")
     if len(levels.l1) != len(levels.l0):
-        raise ValueError("Число записей L0 и L1 не совпадает")
+        raise ValueError("The number of L0 and L1 records does not match")
 
     structure: dict[str, set[str]] = {
         summary.document_id: {section.section_id for section in summary.structure}
@@ -373,37 +373,37 @@ def validate_levels(levels: CorpusLevels) -> None:
     for summary in levels.l1:
         for section in summary.structure:
             if section.start_line > section.end_line:
-                raise ValueError(f"Секция {section.section_id}: start_line > end_line")
+                raise ValueError(f"Section {section.section_id}: start_line > end_line")
 
     seen_fragments: set[str] = set()
     positions: dict[str, list[int]] = {}
     for fragment in levels.l2:
         if fragment.document_id not in document_ids:
-            raise ValueError(f"Фрагмент {fragment.fragment_id} ссылается на неизвестный документ")
+            raise ValueError(f"Fragment {fragment.fragment_id} references an unknown document")
         if fragment.section_id not in structure[fragment.document_id]:
-            raise ValueError(f"Фрагмент {fragment.fragment_id} ссылается на неизвестную секцию")
+            raise ValueError(f"Fragment {fragment.fragment_id} references an unknown section")
         if fragment.start_line > fragment.end_line:
-            raise ValueError(f"Фрагмент {fragment.fragment_id}: start_line > end_line")
+            raise ValueError(f"Fragment {fragment.fragment_id}: start_line > end_line")
         expected = excerpt_id(
             fragment.document_id, _document_digest(levels, fragment.document_id),
             fragment.start_line, fragment.end_line,
         )
         if fragment.fragment_id != expected:
-            raise ValueError(f"fragment_id не воспроизводится: {fragment.fragment_id}")
+            raise ValueError(f"fragment_id does not reproduce: {fragment.fragment_id}")
         if fragment.fragment_id in seen_fragments:
-            raise ValueError(f"Повторяющийся fragment_id: {fragment.fragment_id}")
+            raise ValueError(f"Duplicate fragment_id: {fragment.fragment_id}")
         seen_fragments.add(fragment.fragment_id)
         positions.setdefault(fragment.document_id, []).append(fragment.position)
 
     for document_id, numbers in positions.items():
         if sorted(numbers) != list(range(1, len(numbers) + 1)):
-            raise ValueError(f"Позиции фрагментов документа {document_id} не 1..N")
+            raise ValueError(f"Fragment positions of document {document_id} are not 1..N")
 
 
 @beartype
 def _document_digest(levels: CorpusLevels, document_id: str) -> str:
-    """content_hash документа из L0 (для воспроизведения fragment_id)."""
+    """The document content_hash from L0 (to reproduce fragment_id)."""
     for doc in levels.l0:
         if doc.document_id == document_id:
             return doc.content_hash
-    raise ValueError(f"Документ {document_id} отсутствует в L0")
+    raise ValueError(f"Document {document_id} is missing from L0")

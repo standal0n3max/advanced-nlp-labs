@@ -1,4 +1,4 @@
-"""M2: детерминированное ядро ingestion — идемпотентность и валидация."""
+"""The deterministic ingestion core: idempotency and validation."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from . import seed_corpus
 
 
 class FakeIndices:
-    """Заглушка `client.indices` (refresh)."""
+    """A stub for `client.indices` (refresh)."""
 
     def __init__(self) -> None:
         self.refreshed: list[str] = []
@@ -24,7 +24,7 @@ class FakeIndices:
 
 
 class FakeES:
-    """Мини-заглушка ES: хранит записи по (index, id)."""
+    """A mini ES stub: stores records by (index, id)."""
 
     def __init__(self) -> None:
         self.docs: dict[tuple[str, str], dict[str, Any]] = {}
@@ -39,7 +39,7 @@ def _fake() -> Any:
 
 
 def test_ingest_folder_writes_levels(tmp_path: Path) -> None:
-    """ingest_folder строит и записывает L0/L1/L2 по стабильным ID."""
+    """ingest_folder builds and writes L0/L1/L2 by stable IDs."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
@@ -57,7 +57,7 @@ def test_ingest_folder_writes_levels(tmp_path: Path) -> None:
 
 
 def test_ingest_is_idempotent(tmp_path: Path) -> None:
-    """Повторный ingestion неизменённого корпуса не создаёт дублей."""
+    """Re-ingesting an unchanged corpus creates no duplicates."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
@@ -70,7 +70,7 @@ def test_ingest_is_idempotent(tmp_path: Path) -> None:
 
 
 def test_ingest_validates_levels(tmp_path: Path) -> None:
-    """После ingestion уровни проходят валидацию (ID/позиции/ссылки)."""
+    """After ingestion the levels pass validation (IDs/positions/references)."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
@@ -79,7 +79,7 @@ def test_ingest_validates_levels(tmp_path: Path) -> None:
 
 
 def test_document_id_stable_across_runs(tmp_path: Path) -> None:
-    """document_id детерминирован: повторный ingestion даёт тот же ID."""
+    """document_id is deterministic: re-ingestion yields the same ID."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     first = {doc.path: doc.document_id for doc in build_corpus_levels(data_dir, CORPUS_ID).l0}
@@ -89,7 +89,7 @@ def test_document_id_stable_across_runs(tmp_path: Path) -> None:
 
 
 def test_new_files_lists_corpus(tmp_path: Path) -> None:
-    """new_files перечисляет документы корпуса."""
+    """new_files lists the corpus documents."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     files = new_files(data_dir)
@@ -98,7 +98,7 @@ def test_new_files_lists_corpus(tmp_path: Path) -> None:
 
 
 def test_ingest_folder_exclude_dirs_skips_reports(tmp_path: Path) -> None:
-    """`ingest_folder(exclude_dirs=...)` не пишет исключённые каталоги в ES (Lab 04)."""
+    """`ingest_folder(exclude_dirs=...)` does not write excluded directories to ES (Lab 04)."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     reports = data_dir / "_reports"

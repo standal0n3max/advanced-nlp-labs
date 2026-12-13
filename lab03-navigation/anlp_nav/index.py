@@ -1,13 +1,13 @@
-"""Запись L0/L1/L2 в Elasticsearch: идемпотентно по стабильным ID.
+"""Write L0/L1/L2 to Elasticsearch, idempotently by stable IDs.
 
-Идемпотентность достигается тем, что `_id` документа в ES равен стабильному ключу
-уровня (`document_id` для L0/L1, `fragment_id` для L2). Повторный ingestion
-неизменённого документа перезаписывает ту же запись, а не создаёт дубль.
+Idempotency comes from making the ES `_id` equal to the level's stable key
+(`document_id` for L0/L1, `fragment_id` for L2). Re-ingesting an unchanged document
+overwrites the same record instead of creating a duplicate.
 
-Эмбеддинги считаются через `anlp_core.llm.build_embeddings` (OpenRouter,
-`openai/text-embedding-3-small`, 1536). Функцию эмбеддингов можно передать явно —
-тогда сеть не нужна (тесты, детерминированный прогон). Если эмбеддинги отключены,
-векторные поля не заполняются, а text/keyword-часть индекса остаётся рабочей.
+Embeddings are computed via `anlp_core.llm.build_embeddings` (OpenRouter,
+`openai/text-embedding-3-small`, 1536). An embedding function can be passed explicitly,
+which removes the need for the network (tests, deterministic runs). When embeddings are
+disabled, the vector fields stay empty while the text/keyword part of the index still works.
 """
 
 from __future__ import annotations
@@ -23,19 +23,19 @@ from anlp_nav.config import NavSettings, nav_settings
 from anlp_nav.levels import CorpusLevels
 from anlp_nav.schemas import CorpusDocument, DocSummary, Fragment
 
-# Функция эмбеддингов: список текстов -> список векторов.
+# An embedding function: a list of texts -> a list of vectors.
 EmbeddingFn = Callable[[list[str]], list[list[float]]]
 
 
 class IndexNamespace(Protocol):
-    """Пространство `client.indices` (нужен только `refresh`)."""
+    """The `client.indices` namespace (only `refresh` is needed)."""
 
     def refresh(self, index: str) -> object: ...
 
 
 @runtime_checkable
 class SearchIndexClient(Protocol):
-    """Структурный контракт клиента ES для записи (позволяет подменять в тестах)."""
+    """The structural contract of an ES client for writing (lets tests substitute it)."""
 
     indices: IndexNamespace
 
@@ -44,7 +44,7 @@ class SearchIndexClient(Protocol):
 
 @beartype
 def openrouter_embeddings(settings: NavSettings) -> EmbeddingFn:
-    """Функция эмбеддингов через OpenRouter (та же модель, что в остальных лабах)."""
+    """An embedding function via OpenRouter (the same model as in the other labs)."""
     model = build_embeddings(settings.base)
 
     def embed(texts: list[str]) -> list[list[float]]:
@@ -55,13 +55,13 @@ def openrouter_embeddings(settings: NavSettings) -> EmbeddingFn:
 
 @beartype
 def _document_l0(doc: CorpusDocument) -> dict[str, object]:
-    """Тело записи L0."""
+    """The L0 record body."""
     return doc.model_dump()
 
 
 @beartype
 def _document_l1(summary: DocSummary, embedding: list[float] | None) -> dict[str, object]:
-    """Тело записи L1 (структура + опциональный эмбеддинг)."""
+    """The L1 record body (structure + an optional embedding)."""
     body: dict[str, object] = summary.model_dump(exclude={"embedding"})
     if embedding is not None:
         body["embedding"] = embedding
@@ -70,7 +70,7 @@ def _document_l1(summary: DocSummary, embedding: list[float] | None) -> dict[str
 
 @beartype
 def _document_l2(fragment: Fragment, embedding: list[float] | None) -> dict[str, object]:
-    """Тело записи L2 (текст + позиция + опциональный эмбеддинг)."""
+    """The L2 record body (text + position + an optional embedding)."""
     body: dict[str, object] = fragment.model_dump(exclude={"embedding"})
     if embedding is not None:
         body["embedding"] = embedding
@@ -83,19 +83,19 @@ def _check_embedding_dim(
     l1_embeddings: list[list[float] | None],
     l2_embeddings: list[list[float] | None],
 ) -> None:
-    """Проверить, что размерность эмбеддингов совпадает с `LAB03_EMBEDDING_DIM`.
+    """Check that the embedding dimension matches `LAB03_EMBEDDING_DIM`.
 
-    Иначе ES отклонит запись с невнятной ошибкой `dense_vector` — ловим раньше
-    и подсказываем правильную настройку (модель эмбеддингов ↔ размерность индекса).
+    Otherwise ES rejects the write with a cryptic `dense_vector` error; we catch it
+    earlier and point to the right setting (embedding model <-> index dimension).
     """
     for vector in (*l1_embeddings, *l2_embeddings):
         if vector is None:
             continue
         if len(vector) != settings.embedding_dim:
             raise ValueError(
-                f"Размерность эмбеддинга {len(vector)} не совпадает с "
+                f"Embedding dimension {len(vector)} does not match "
                 f"LAB03_EMBEDDING_DIM={settings.embedding_dim}. "
-                "Проверьте, что EMBEDDING_MODEL соответствует размерности индекса."
+                "Check that EMBEDDING_MODEL matches the index dimension."
             )
         break
 
@@ -110,11 +110,11 @@ def index_levels(
     with_embeddings: bool = True,
     refresh: bool = False,
 ) -> dict[str, int]:
-    """Записать L0/L1/L2 в ES идемпотентно. Вернуть счётчики записей по уровням.
+    """Write L0/L1/L2 to ES idempotently. Return per-level record counts.
 
-    `embed_fn` — функция эмбеддингов (по умолчанию OpenRouter). При
-    `with_embeddings=False` (или `embed_fn`, вернувшем пустой вектор) поля
-    `embedding` не пишутся — это детерминированный режим без сети.
+    `embed_fn` is the embedding function (OpenRouter by default). With
+    `with_embeddings=False` (or an `embed_fn` that returns an empty vector) the
+    `embedding` fields are not written — the deterministic, network-free mode.
     """
     cfg = settings if settings is not None else nav_settings()
     es = client if client is not None else es_client(cfg.base)

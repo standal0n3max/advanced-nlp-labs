@@ -7,28 +7,30 @@ without top-k. No custom ReAct loop is written — everything is assembled throu
 `build_organizer_agent` (Lab 01) and `build_harness` (Lab 02).
 
 The implementation is part of the `advanced-nlp-labs/` monorepo (shared library
-`common/anlp_core`, lab folder `lab03-navigation/`, package `anlp-nav`).
+[`common/anlp_core`](../common/anlp_core), lab folder `lab03-navigation/`, package `anlp-nav`).
 
 ![Lab 03 navigation: main agent + deep/exhaustive + L0/L1/L2](../docs/diagrams/lab03.svg)
 
-*The main agent answers on its own, delegates to a deep subagent, or runs an exhaustive sweep;
-search proceeds through levels L0 (catalog) → L1 (summaries) → L2 (source fragments).*
+*Contract — input: the Lab 01 catalog and excerpt index, plus the agent/harness from Labs 01–02.
+Output: a searchable multi-level base L0/L1/L2 with citations for the agent and for Lab 04.
+Retrieval is six separate tools (full-text / grep / vector × L1, L2) — there is no fusion or
+rerank; the main agent also delegates to a deep subagent or runs an exhaustive sweep.*
 
 ---
 
 ## 1. What is implemented
 
-| Component | Where | Spec points |
-|---|---|---|
-| Agentic ingestion on top of Lab 1–2, CLI with a folder of new files, no duplicates | `anlp_nav/ingest.py`, `cli.py` (`ingest --folder`, `--agentic`) | 20 |
-| Own L0/L1/L2 organization and navigation by ID | `anlp_nav/schemas.py`, `levels.py`, `es_backend.py` | 20 |
-| 6 search tools (L1/L2 × full-text/grep/vector) + navigation | `anlp_nav/search_tools.py`, `es_backend.py` | 20 |
-| Main agent, blocking delegation, deep search | `anlp_nav/agents.py`, `prompt.py` | 20 |
-| Exhaustive without top-k, durable coverage registry, partial/resume | `anlp_nav/exhaustive.py`, `registry.py` | 15 |
-| README, corpus, reproducibility, traces | `README.md`, `workspace/`, `traces/` | 5 |
+| Component | Where |
+|---|---|
+| Agentic ingestion on top of Lab 1–2, CLI with a folder of new files, no duplicates | [`anlp_nav/ingest.py`](anlp_nav/ingest.py), [`cli.py`](anlp_nav/cli.py) (`ingest --folder`, `--agentic`) |
+| Own L0/L1/L2 organization and navigation by ID | [`anlp_nav/schemas.py`](anlp_nav/schemas.py), [`levels.py`](anlp_nav/levels.py), [`es_backend.py`](anlp_nav/es_backend.py) |
+| 6 search tools (L1/L2 × full-text/grep/vector) + navigation | [`anlp_nav/search_tools.py`](anlp_nav/search_tools.py), [`es_backend.py`](anlp_nav/es_backend.py) |
+| Main agent, blocking delegation, deep search | [`anlp_nav/agents.py`](anlp_nav/agents.py), [`prompt.py`](anlp_nav/prompt.py) |
+| Exhaustive without top-k, durable coverage registry, partial/resume | [`anlp_nav/exhaustive.py`](anlp_nav/exhaustive.py), [`registry.py`](anlp_nav/registry.py) |
+| README, corpus, reproducibility, traces | [`README.md`](README.md), [`workspace/`](workspace), [`traces/`](traces) |
 
-Additionally: three skills with lazy loading (`navigational_search`,
-`exhaustive_scan`, `ingest_corpus`), the CLI `ask/chat/coverage/state/history/graph/
+Additionally: three skills with lazy loading ([`navigational_search`](skills/navigational_search),
+[`exhaustive_scan`](skills/exhaustive_scan), [`ingest_corpus`](skills/ingest_corpus)), the CLI `ask/chat/coverage/state/history/graph/
 pause/resume/cancel/limits`, and traces of real runs.
 
 ---
@@ -53,51 +55,39 @@ cp .env.example .env          # fill in OPENROUTER_API_KEY
 uv sync --all-packages
 ```
 
-Lab 03-specific `.env` variables (see `.env.example`): `EMBEDDING_MODEL`,
+Lab 03-specific `.env` variables (see [`.env.example`](../.env.example)): `EMBEDDING_MODEL`,
 `LAB03_INDEX_L0/L1/L2`, `LAB03_EMBEDDING_DIM`, `LAB03_PAGE_SIZE`,
 `LAB03_SCOPE_MAX_DOCUMENTS/FRAGMENTS/CHARS`. Secrets are not committed.
 
-> **Embedding model.** By default the code uses `baai/bge-m3` (**1024** dimensions) — this
-> model is available from the `deepinfra` provider. If your OpenRouter account allows only
-> `deepinfra`, `openai/text-embedding-3-small` (1536) returns `404 No allowed providers`.
-> The `LAB03_EMBEDDING_DIM` dimension **must** match the model: on a mismatch ingestion fails
-> with a clear error (`LAB03_EMBEDDING_DIM` in the message) before writing to ES.
+> **Embedding model.** By default the code uses `baai/bge-m3` (**1024** dimensions) from the
+> `deepinfra` provider. The provider was chosen as a reliable one that serves the full
+> (non-distilled) model. The `LAB03_EMBEDDING_DIM` dimension **must** match the model: it
+> determines the size of the `dense_vector` in L1/L2, and a mismatch is caught by an explicit
+> check (`LAB03_EMBEDDING_DIM` in the message) before anything is written to ES.
 
-### 3.2 Elasticsearch
+### 3.2 Elasticsearch, corpus, and indices
 
 ```bash
 docker compose up -d
 curl -s http://localhost:9200/_cluster/health    # green/yellow
-```
-
-### 3.3 Corpus
-
-```bash
-cd lab03-navigation
-uv run python tests/seed_corpus.py
-cd ..
-```
-
-Creates `workspace/data/` and `workspace/manifest.json` + `workspace/catalog.json`:
-
-- **40 documents**, **328 L2 fragments**, **5 topic folders** of 8 documents each
-  (`agents/`, `networking/`, `search/`, `security/`, `storage/`);
-- **8 control facts** `FACT-CONTROL:` — one per document numbered `04`, `07`, `08` in each
-  topic (for example `storage/07-quorum.md`, `agents/04-delegation.md`), including facts that
-  lie **beyond the first page** of results;
-- cross-document links in the "Links" section (for example `storage/08-compression.md` →
-  `search/01-inverted-index.md`), which makes the corpus a connected graph;
-- `manifest.json` (frozen: `document_id`/`path`/`title`/`hash`) and a Lab 01-compatible
-  `catalog.json`.
-
-### 3.4 Indices and ingestion
-
-```bash
+cd lab03-navigation && uv run python tests/seed_corpus.py && cd ..
 uv run python -m anlp_nav.bootstrap_es                     # L0/L1/L2 indices (+ dense_vector)
 uv run anlp-nav ingest --folder workspace/data             # deterministic + embeddings
 # or offline (fast, without vector search):
 uv run anlp-nav ingest --folder workspace/data --no-embeddings
 ```
+
+The seed creates [`workspace/data/`](workspace/data) and [`workspace/manifest.json`](workspace/manifest.json) + [`workspace/catalog.json`](workspace/catalog.json):
+
+- **40 documents**, **328 L2 fragments**, **5 topic folders** of 8 documents each
+  ([`agents/`](workspace/data/agents), [`networking/`](workspace/data/networking), [`search/`](workspace/data/search), [`security/`](workspace/data/security), [`storage/`](workspace/data/storage));
+- **8 control facts** `FACT-CONTROL:` — one per document numbered `04`, `07`, `08` in each
+  topic (for example [`storage/07-quorum.md`](workspace/data/storage/07-quorum.md), [`agents/04-delegation.md`](workspace/data/agents/04-delegation.md)), including facts that
+  lie **beyond the first page** of results;
+- cross-document links in the "Links" section (for example [`storage/08-compression.md`](workspace/data/storage/08-compression.md) →
+  [`search/01-inverted-index.md`](workspace/data/search/01-inverted-index.md)), which makes the corpus a connected graph;
+- [`manifest.json`](workspace/manifest.json) (frozen: `document_id`/`path`/`title`/`hash`) and a Lab 01-compatible
+  [`catalog.json`](workspace/catalog.json).
 
 **Agentic ingestion** (the LLM itself organizes the folder of new files and builds the levels):
 
@@ -139,7 +129,7 @@ State: `runtime/lab03-navigation/{coverage,budgets,task_state}.sqlite`,
 `agent.sqlite` (checkpoints), artifacts — `runtime/lab03-navigation/artifacts/`.
 Everything survives a process restart.
 
-### Dialogue example
+Example dialogue:
 
 ```
 you> What is replication quorum across the corpus?
@@ -190,7 +180,7 @@ Navigation: `l0_list` (pagination/`complete=True`), `l1_structure(document_id)`,
 |---|---|
 | **main** | Lab 01 organizer/catalog + Lab 02 (`read_range`/`read_page`/`web_*`) + 6 searches + navigation + `delegate_deep`/`delegate_exhaustive` |
 | **deep** | 6 searches + navigation (own prompt/context) |
-| **exhaustive** | navigation + `full_text`/`grep` with `complete=True` (no top-k/vector) + `exhaustive_scan` |
+| **exhaustive** | navigation + `full_text`/`grep` with `complete=True` (no top-k/vector) + [`exhaustive_scan`](skills/exhaustive_scan) |
 
 ---
 
@@ -208,11 +198,8 @@ return a structured result:
 ```
 
 The subagent's budget is charged to the **parent task's budget** (a shared `BudgetLedger`).
-
-> **Nonblocking call — not applicable.** The spec recommends nonblocking delegation but
-> allows blocking. Here the **blocking** variant is chosen: main waits for the subagent,
-> and the harness sets the boundaries (steps/tokens/depth). DeepAgents/nonblocking are not
-> used.
+The **blocking** variant is chosen (the spec allows it): main waits for the subagent, and the
+harness sets the boundaries (steps/tokens/depth).
 
 ---
 
@@ -222,7 +209,7 @@ The subagent's budget is charged to the **parent task's budget** (a shared `Budg
 - **All** documents and **all** L2 parts are traversed; L1 guides but gives no right to
   skip L2. Full-text/grep are read in `complete=True` mode — without top-k and without
   vector filtering.
-- The **durable coverage registry** (`registry.py`, SQLite, WAL): documents/fragments with
+- The **durable coverage registry** ([`registry.py`](anlp_nav/registry.py), SQLite, WAL): documents/fragments with
   `pending`/`covered` statuses; survives a restart.
 - On budget exhaustion — **`partial`** with the remainder (processed/remaining);
   `resume` continues from uncovered units, **without resetting** coverage;
@@ -233,7 +220,7 @@ The subagent's budget is charged to the **parent task's budget** (a shared `Budg
 
 ## 9. Guardrails, budgets, artifacts
 
-Inherited from Lab 02 unchanged: the task root (`workspace/`, `safe_path`),
+Inherited from Lab 02 unchanged: the task root ([`workspace/`](workspace), `safe_path`),
 the output limit (`OutputGuard` → artifacts + `read_artifact`), budgets
 (`reserve`/`reconcile`, `limits` without reset), compaction (`before_model`),
 cancel/deadline, checkpoints (`AsyncSqliteSaver`). The subagent's spend counts toward the
@@ -241,7 +228,7 @@ parent's budget. Skills load lazily (Lab 01 + its own).
 
 ---
 
-## 10. Tests and verification
+## 10. Tests and traces
 
 ```bash
 uv run pytest lab03-navigation -q                              # 78 passed
@@ -250,24 +237,20 @@ uv run pyright
 uv run pytest -q                                               # full regression: 220 passed
 ```
 
-Deterministic tests (the fake LLMs `ScriptedModel`/`DispatchModel`, a fake ES)
-cover: building L0/L1/L2 and validating IDs/positions; the 6 combinations; ingestion
-dedup; delegation (task text + separate context); exhaustive (full traversal, coverage,
-partial/resume, absence of top-k); the root/budget/output boundaries; the CLI.
+Deterministic tests (the fake LLMs `ScriptedModel`/`DispatchModel`, a fake ES) cover building
+L0/L1/L2 and validating IDs/positions, the 6 search combinations, ingestion dedup, delegation
+(task text + separate context), exhaustive traversal with coverage and partial/resume, the
+root/budget/output boundaries, and the CLI.
 
----
-
-## 11. Traces of real runs
-
-`traces/*.jsonl` (JSONL, one event per line: `message`/`tool_call`/`tool_result`/
-`usage_reconciled`/`context_estimate`/`compaction`). There are no secrets in the traces.
+Real-run traces in [`traces/`](traces) (JSONL, one event per line: `message`/`tool_call`/`tool_result`/
+`usage_reconciled`/`context_estimate`/`compaction`; no secrets):
 
 | File | Scenario |
 |---|---|
 | `qa1-ask-*.jsonl`, `qa1-followup-*.jsonl` | a simple question + follow-up (context preserved across processes) |
 | `six-*.jsonl` | all 6 search combinations (one call of each) |
 | `deep-*.jsonl` | deep delegation: task text, separate context, ≥2 rounds |
-| `exh-*.jsonl` | exhaustive complete: traversal of the `storage` folder, all mentions of quorum |
+| `exh-*.jsonl` | exhaustive complete: traversal of the [`storage`](workspace/data/storage) folder, all mentions of quorum |
 | `resume-*.jsonl` | exhaustive partial (10/65) → `resume` → completed (65/65) |
 
 The `exh-*.jsonl` trace has **no** `vector_search`/top-k — that is the proof of a full
@@ -276,13 +259,27 @@ task and the subagent's subsequent navigation rounds.
 
 ---
 
-## 12. Limitations
+## 11. Structure
 
-- **Blocking delegation** (nonblocking — not applicable, see §7).
-- The corpus is synthetic and deliberately "template-like": some documents share fragment
-  `content_hash` values, so dedup/relevance metrics on it are conditional.
-- `grep` confirms a substring in the code on top of the ES selection; for very long
-  fragments the snippet is truncated, so confirmation runs over the truncated text.
-- Vector search requires an embedding model available to your OpenRouter provider
-  (see §3.1).
-- The lab's output (L0/L1/L2, `manifest.json`, the ingestion CLI) is reused in Lab 04.
+```
+advanced-nlp-labs/
+├── common/anlp_core/        # config, llm(+embeddings), paths, schemas, trace, es, mcp, skills, agent
+└── lab03-navigation/
+    ├── anlp_nav/
+    │   ├── schemas.py       # CorpusDocument (L0), DocSummary (L1), Fragment (L2)
+    │   ├── levels.py        # building L0/L1/L2 from the corpus
+    │   ├── index.py         # index/index-mapping helpers
+    │   ├── es_backend.py    # ES reads/writes, navigation, search primitives
+    │   ├── search_tools.py  # the 6 search tools + navigation tools
+    │   ├── agents.py        # build_main_agent + deep/exhaustive subagents
+    │   ├── exhaustive.py    # full traversal without top-k
+    │   ├── registry.py      # durable coverage registry (SQLite, WAL)
+    │   ├── ingest.py        # deterministic + agentic ingestion
+    │   ├── bootstrap_es.py  # L0/L1/L2 index mappings
+    │   ├── prompt.py        # prompts
+    │   └── cli.py           # CLI
+    ├── skills/{navigational_search,exhaustive_scan,ingest_corpus}/SKILL.md
+    ├── workspace/{data,manifest.json,catalog.json}
+    ├── tests/               # unit + fake-ES + fake-LLM
+    └── traces/*.jsonl
+```
