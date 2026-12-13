@@ -1,39 +1,37 @@
 ---
 name: index_excerpts
-description: Выбор значимых выдержек, формирование метаданных, запись в Elasticsearch через MCP, проверка поиском и синхронизация путей после перемещений.
+description: Choose meaningful excerpts, build metadata, write to Elasticsearch through MCP, verify by search, and sync paths after moves.
 ---
 
-# Навык: index_excerpts
+# Skill: index_excerpts
 
-## Когда применять
-Когда пользователь просит «положить файл в Elastic», проиндексировать папку или
-всю коллекцию, найти что-либо в Elasticsearch или открыть источник по находке.
+## When to use
+When the user asks to "put a file into Elastic", index a folder or the whole collection, find
+something in Elasticsearch, or open a source from a hit.
 
-## Процедура
+## Procedure
 
-1. **Выбор выдержек.** Прочитай документ (`read`/`head`). Выбери фрагменты,
-   несущие смысл: определения, ключевые утверждения, инструкции. Выдержка — это
-   ТОЧНЫЙ кусок исходного текста со ссылками на строки (1-based, включительно).
-   Для маленького файла выдержкой может быть весь текст.
-2. **Метаданные.** Для каждой выдержки сформируй поля:
+1. **Choose excerpts.** Read the document (`read`/`head`). Select fragments that carry meaning:
+   definitions, key statements, instructions. An excerpt is an EXACT piece of the source text
+   with line references (1-based, inclusive). For a small file, the excerpt can be the whole
+   text.
+2. **Metadata.** For each excerpt build the fields:
    `excerpt_id`, `document_id`, `current_path`, `title`, `category`, `text`,
    `start_line`, `end_line`, `content_hash`, `indexed_at`.
-3. **Стабильный ключ.** `excerpt_id = sha1(document_id + content_hash +
-   start_line + end_line)`. Повторная индексация неизменённого файла использует
-   те же ключи и НЕ создаёт дубли.
-4. **Запись через MCP.** Вызови `es_document_index(index="anlp_excerpts",
-   id=excerpt_id, body=<поля выдержки>)`. Именно upsert по `id=excerpt_id`.
-5. **Проверка поиском.** Вызови `es_search` по `document_id` или тексту и убедись,
-   что выдержки находятся, а их `current_path` и строки корректны.
-6. **Синхронизация после move.** Если документ был перемещён, найди все его
-   выдержки (`es_search` по `document_id`) и обнови `current_path` через
-   `es_document_update`/`es_bulk`. Обнови и каталог.
-7. **Пустые файлы.** Не индексируй пустые выдержки; в каталоге статус `empty`.
-8. **Ошибки MCP/ES.** Если запись не удалась — сообщи об ошибке и пометь в
-   каталоге `indexing_status=pending` (или `error`), чтобы повторить позже.
-   Организация файлов при этом может продолжаться.
+3. **Stable key.** `excerpt_id = sha1(document_id + content_hash + start_line + end_line)`.
+   Re-indexing an unchanged file uses the same keys and creates NO duplicates.
+4. **Write through MCP.** Call `es_document_index(index="anlp_excerpts", id=excerpt_id,
+   body=<excerpt fields>)`. This is an upsert by `id=excerpt_id`.
+5. **Verify by search.** Call `es_search` by `document_id` or text and make sure the excerpts
+   are found and their `current_path` and lines are correct.
+6. **Sync after move.** If the document was moved, find all its excerpts (`es_search` by
+   `document_id`) and update `current_path` through `es_document_update`/`es_bulk`. Update the
+   catalog too.
+7. **Empty files.** Do not index empty excerpts; keep status `empty` in the catalog.
+8. **MCP/ES errors.** If a write fails, report the error and mark `indexing_status=pending`
+   (or `error`) in the catalog so it can be retried later. File organization can continue.
 
-## Правила
-- Выдержка должна проверяться по исходным строкам и хэшу содержимого.
-- `document_id` не выводится из пути; при перемещении он сохраняется.
-- Запись/поиск только через MCP-инструменты Elasticsearch.
+## Rules
+- An excerpt must be verifiable against the source lines and the content hash.
+- `document_id` is not derived from the path; it survives a move.
+- Write/search only through the Elasticsearch MCP tools.

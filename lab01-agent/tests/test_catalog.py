@@ -93,7 +93,7 @@ def test_skills_metadata_and_lazy_load() -> None:
 
     tool = build_skill_tool()
     full_text = str(tool.invoke({"name": "organize_files"}))
-    assert "Процедура" in full_text
+    assert "## Procedure" in full_text
     missing = str(tool.invoke({"name": "no_such_skill"}))
     assert missing.startswith("ERROR")
 
