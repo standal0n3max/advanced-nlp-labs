@@ -1,8 +1,8 @@
-"""Фабрики LLM и embeddings: единая точка смены модели (OpenRouter).
+"""LLM and embedding factories: the single place to switch the model (OpenRouter).
 
-Держим модели в одном месте, чтобы Lab 01-04 использовали одну конфигурацию.
-`build_chat_model` — модель с tool calling; `build_embeddings` — модель эмбеддингов
-(нужна Lab 03 для L1/L2 векторного поиска).
+Keeping the models in one place lets Lab 01-04 share one configuration.
+`build_chat_model` returns a tool-calling model; `build_embeddings` returns an
+embedding model (Lab 03 needs it for L1/L2 vector search).
 """
 
 from __future__ import annotations
@@ -16,11 +16,11 @@ from anlp_core.config import Settings, get_settings
 
 @beartype
 def build_chat_model(settings: Settings | None = None, *, temperature: float = 0.0) -> ChatOpenAI:
-    """Собрать `ChatOpenAI`, направленный на OpenRouter."""
+    """Build a `ChatOpenAI` pointed at OpenRouter."""
     cfg = settings if settings is not None else get_settings()
     if not cfg.openrouter_api_key:
         raise RuntimeError(
-            "OPENROUTER_API_KEY не задан. Скопируйте .env.example в .env и укажите ключ."
+            "OPENROUTER_API_KEY is not set. Copy .env.example to .env and add the key."
         )
     return ChatOpenAI(
         model=cfg.llm_model,
@@ -34,11 +34,11 @@ def build_chat_model(settings: Settings | None = None, *, temperature: float = 0
 
 @beartype
 def build_embeddings(settings: Settings | None = None) -> OpenAIEmbeddings:
-    """Собрать модель эмбеддингов через тот же OpenAI-совместимый endpoint."""
+    """Build an embedding model through the same OpenAI-compatible endpoint."""
     cfg = settings if settings is not None else get_settings()
     if not cfg.openrouter_api_key:
         raise RuntimeError(
-            "OPENROUTER_API_KEY не задан. Скопируйте .env.example в .env и укажите ключ."
+            "OPENROUTER_API_KEY is not set. Copy .env.example to .env and add the key."
         )
     return OpenAIEmbeddings(
         model=cfg.embedding_model,

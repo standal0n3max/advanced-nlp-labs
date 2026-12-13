@@ -1,7 +1,7 @@
 [project]
 name = "anlp-core"
 version = "0.1.0"
-description = "Общий фундамент лабораторных Advanced NLP: конфиг, LLM, пути, схемы, трейсы, ES, MCP, skills, сборка агента"
+description = "Shared foundation for the Advanced NLP labs: config, LLM, paths, schemas, traces, ES, MCP, skills, agent assembly"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "pydantic>=2.9,<3",

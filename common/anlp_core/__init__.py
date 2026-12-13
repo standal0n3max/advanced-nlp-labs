@@ -1,4 +1,4 @@
-"""Общий фундамент лабораторных Advanced NLP (Lab 01-04)."""
+"""Shared foundation for the Advanced NLP labs (Lab 01-04)."""
 
 from __future__ import annotations
 
