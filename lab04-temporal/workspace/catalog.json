@@ -1,20 +1,146 @@
 {
-  "bbdef3fad8b341239d45bfc066957639": {
-    "document_id": "bbdef3fad8b341239d45bfc066957639",
-    "original_path": "data/storage-replication.md",
-    "current_path": "data/storage-replication.md",
-    "title": "storage-replication",
-    "category": "root",
-    "content_hash": "bc9e38272fff2103fa8f6aaf0643ea24bd087f807c5be0884cfb835ebea331ca",
+  "cf15b97bcacd9b1b73af6c7dfd189829": {
+    "document_id": "cf15b97bcacd9b1b73af6c7dfd189829",
+    "original_path": "agents/01-planning.md",
+    "current_path": "agents/01-planning.md",
+    "title": "Агенты: Планирование",
+    "category": "agents",
+    "content_hash": "c268bab95e6cb5e2869b237a1272a48c67bb85b607feac40c09dc1233eebf824",
     "indexing_status": "indexed"
   },
-  "820e35f2fb4443c7b8ef713837596788": {
-    "document_id": "820e35f2fb4443c7b8ef713837596788",
-    "original_path": "data/vector-search.md",
-    "current_path": "data/vector-search.md",
-    "title": "vector-search",
+  "c4e8e150c7f5af404ce5840cbf6688e8": {
+    "document_id": "c4e8e150c7f5af404ce5840cbf6688e8",
+    "original_path": "agents/02-memory.md",
+    "current_path": "agents/02-memory.md",
+    "title": "Агенты: Память",
+    "category": "agents",
+    "content_hash": "13767359ff32fed6c6b3c724e3ac807352b6864fdb0992216fd2877b5359fda8",
+    "indexing_status": "indexed"
+  },
+  "0c68417137c9df76c818e7801075335d": {
+    "document_id": "0c68417137c9df76c818e7801075335d",
+    "original_path": "agents/03-tools.md",
+    "current_path": "agents/03-tools.md",
+    "title": "Агенты: Инструменты",
+    "category": "agents",
+    "content_hash": "9d331fa50238ed98573457836f6cecace8597cba865b1ec3e061d01dc5d7657a",
+    "indexing_status": "indexed"
+  },
+  "694745cc6dcf6b3d9180fb1a67457854": {
+    "document_id": "694745cc6dcf6b3d9180fb1a67457854",
+    "original_path": "agents/agent-delegation.md",
+    "current_path": "agents/agent-delegation.md",
+    "title": "Агенты: делегирование",
+    "category": "agents",
+    "content_hash": "cdebbc2f8c6504ceff424ae5222f4a60669013112860cbddaab21a3c272049d1",
+    "indexing_status": "indexed"
+  },
+  "ac6e9e09759c0315f3ebd4f7230e382c": {
+    "document_id": "ac6e9e09759c0315f3ebd4f7230e382c",
+    "original_path": "caching.md",
+    "current_path": "caching.md",
+    "title": "Кэширование",
     "category": "root",
-    "content_hash": "306ed1abfa1e075899d97c43a4267c1fef3af9815b8c7c333588cf9dedbdf130",
+    "content_hash": "09aee6fa3558523ab5ccc18a4038dfa5ca06d228e568d92cb392d8d1c4c9f971",
+    "indexing_status": "indexed"
+  },
+  "33c6fa81f49fd8833fd8d4075a6f3967": {
+    "document_id": "33c6fa81f49fd8833fd8d4075a6f3967",
+    "original_path": "inverted-index.md",
+    "current_path": "inverted-index.md",
+    "title": "Индекс инвертированный: устройство",
+    "category": "root",
+    "content_hash": "6feca602eaf7d9ffc123290c2bff169beeae765380fd5b541a087d68ebbe3eff",
+    "indexing_status": "indexed"
+  },
+  "be0c1a5eea0b7880c1e63863121eb7f8": {
+    "document_id": "be0c1a5eea0b7880c1e63863121eb7f8",
+    "original_path": "reliability/01-timeouts.md",
+    "current_path": "reliability/01-timeouts.md",
+    "title": "Надёжность: Таймауты",
+    "category": "reliability",
+    "content_hash": "5751aeaea8d4160e96afaad4e48ece026c96e99dced15d32a5fee408df5aa08f",
+    "indexing_status": "indexed"
+  },
+  "19390e99ccc29847740a79a62ca210ca": {
+    "document_id": "19390e99ccc29847740a79a62ca210ca",
+    "original_path": "reliability/02-retries.md",
+    "current_path": "reliability/02-retries.md",
+    "title": "Надёжность: Ретраи",
+    "category": "reliability",
+    "content_hash": "9926c0ca3d19c5e1ecbdfce9f0a72d4c5b9a91c06b3645a5bf8224e5da87ce4d",
+    "indexing_status": "indexed"
+  },
+  "20e72e8dfc18b99044ecc4c9f2550a80": {
+    "document_id": "20e72e8dfc18b99044ecc4c9f2550a80",
+    "original_path": "reliability/03-circuit-breaker.md",
+    "current_path": "reliability/03-circuit-breaker.md",
+    "title": "Надёжность: Circuit breaker",
+    "category": "reliability",
+    "content_hash": "ebd26375b4c4e5692af14c00afef48ba26b05a52601a51a12d38d18e62db6a6f",
+    "indexing_status": "indexed"
+  },
+  "33ddd860c22f78f28cfc8bf66fd80199": {
+    "document_id": "33ddd860c22f78f28cfc8bf66fd80199",
+    "original_path": "search/01-inverted-index.md",
+    "current_path": "search/01-inverted-index.md",
+    "title": "Поиск: Инвертированный индекс",
+    "category": "search",
+    "content_hash": "32f925e8ba510eb9aa82d1150d0fcdda9cd38bc92090929bef356cb847595d53",
+    "indexing_status": "indexed"
+  },
+  "a5745df7aaad851457815a4dd2264b32": {
+    "document_id": "a5745df7aaad851457815a4dd2264b32",
+    "original_path": "search/02-vector-search.md",
+    "current_path": "search/02-vector-search.md",
+    "title": "Поиск: Векторный поиск",
+    "category": "search",
+    "content_hash": "ab0f8d32a36e2e821c73d507681789679144579959a19e53c3e738d9d3f45c86",
+    "indexing_status": "indexed"
+  },
+  "b9899cf36a8f54907122781cbc196012": {
+    "document_id": "b9899cf36a8f54907122781cbc196012",
+    "original_path": "search/03-hybrid.md",
+    "current_path": "search/03-hybrid.md",
+    "title": "Поиск: Гибрид",
+    "category": "search",
+    "content_hash": "e218a2828a724ab21392521edebe62a70d30fd640f128cf79fdae4d1710cf3e2",
+    "indexing_status": "indexed"
+  },
+  "8b2d1de2ebd89cd2f8d9cd0d26866e21": {
+    "document_id": "8b2d1de2ebd89cd2f8d9cd0d26866e21",
+    "original_path": "storage/01-replication.md",
+    "current_path": "storage/01-replication.md",
+    "title": "Хранилища: Репликация",
+    "category": "storage",
+    "content_hash": "a6f6ba3f24a832e297eb105d2274985a79dbd20f116bad4f59d69ee545ef57ae",
+    "indexing_status": "indexed"
+  },
+  "c7aa864585048844b31c2755f8ed4ce6": {
+    "document_id": "c7aa864585048844b31c2755f8ed4ce6",
+    "original_path": "storage/02-sharding.md",
+    "current_path": "storage/02-sharding.md",
+    "title": "Хранилища: Шардирование",
+    "category": "storage",
+    "content_hash": "1b6578809a42dc7b933123f52b823eb4fb780f7e5ba949cccf07f3f5b5e1b921",
+    "indexing_status": "indexed"
+  },
+  "9ba50406a2cc19d4f600a45e0ed96822": {
+    "document_id": "9ba50406a2cc19d4f600a45e0ed96822",
+    "original_path": "storage/03-consistency.md",
+    "current_path": "storage/03-consistency.md",
+    "title": "Хранилища: Консистентность",
+    "category": "storage",
+    "content_hash": "17492ed6e939db6b1164b35a369a174c07c51543acd3b9110f0977f435a72a93",
+    "indexing_status": "indexed"
+  },
+  "23f208808ba5ea780a82c3a3bbbe6d69": {
+    "document_id": "23f208808ba5ea780a82c3a3bbbe6d69",
+    "original_path": "tracing.md",
+    "current_path": "tracing.md",
+    "title": "Наблюдаемость: трейсинг",
+    "category": "root",
+    "content_hash": "364964951bbc34adf2b9c3ee05d41670a47ac6410e6ed004abed262cd1a2527d",
     "indexing_status": "indexed"
   }
 }

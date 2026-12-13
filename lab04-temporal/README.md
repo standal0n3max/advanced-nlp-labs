@@ -96,7 +96,12 @@ Lab 04-специфичные переменные `.env` (см. `.env.example`)
 | **1** | Каркас пакета (M0) + детектор новых файлов (M1) | **готово** |
 | **2** | Task 1: `IngestWorkflow` + `ingest_activity` + Worker/Client (M2) | **готово** |
 | **3** | Task 2: `TopicReportWorkflow` + Schedule + отчёты (M3) | **готово** |
-| 4 | Реальные прогоны, трейсы, README, данные (M4) | план |
+| **4** | Реальные прогоны, трейсы, данные, README (M4) | **готово** |
+
+Реальные прогоны M4 выполнены на dev-server (Temporal CLI из кэша SDK) + Worker +
+Elasticsearch + OpenRouter (`baai/bge-m3`, dim 1024): авто-ингест 3 батчей, 5 отчётов
+по темам, рестарт Worker в середине анализа, failure/retry без дубля и рост корпуса.
+Полный отчёт — §8.
 
 ---
 
@@ -254,6 +259,16 @@ Schedule (schedules.py, interval, overlap=SKIP)
 - **`workflows.py`** — `TopicReportWorkflow`: `period` — входной аргумент; при пустом
   периоде — детерминированный `workflow.now().strftime("%Y-%m-%dT%H:%M")` (не
   `datetime.now()`). Импорты — только `temporalio` + `contracts`.
+- **`activities.py` — сборка харнесса анализа (`_build_report_harness`).** Lab 03
+  `build_main_agent` использует общий `main_prompt()` («ответь на вопрос»), а Task 2 —
+  это **обзор корпуса**. Поэтому анализ собирает харнесс Lab 02 **напрямую**:
+  поисковые инструменты Lab 03 (`build_search_tools`) + наш `topic_review_prompt`.
+  Делегирование не подключаем — обзор идёт одним агентом, чтобы покрытие scope было
+  наблюдаемым (а не спрятанным во вложенных прогонах). `include_mcp=False`.
+- **Покрытие — из трейса (`coverage_from_trace`).** Компактификация сворачивает
+  ранние сообщения, поэтому финальный список сообщений теряет часть ссылок на
+  `document_id` (реальный прогон давал 1/15 при прочитанных 15 L1). Покрытие берём из
+  `tool_result`-событий JSONL-трейса прогона: он фиксирует каждый результат инструмента.
 - **`schedules.py`** — `create_schedule(TEMPORAL_SCHEDULE_ID, Schedule(...))`
   **позиционно**, `ScheduleSpec(intervals=[ScheduleIntervalSpec(every=...)])`,
   `SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP)`; `list_schedules`,
@@ -301,7 +316,7 @@ uv run anlp-temporal schedule-pause && uv run anlp-temporal schedule-stop
 
 ```bash
 uv sync --all-packages
-uv run pytest lab04-temporal -q     # 104 passed
+uv run pytest lab04-temporal -q     # 112 passed
 uv run mypy --strict common lab01-agent lab02-harness lab03-navigation lab04-temporal
 uv run pyright
 ```
@@ -333,6 +348,13 @@ uv run pyright
   fallback периода, жизненный цикл Schedule (create/list/trigger/pause/stop);
 - **sandbox-safety:** `contracts` и `workflows` не тянут `langchain`/`elasticsearch`/
   `anlp_*` (проверка в чистом подпроцессе).
+- **M4 (`test_auto_ingest_and_coverage.py`):** `run_detect_watch` **сам** стартует
+  `IngestWorkflow` на стабильный batch (реальный `WorkflowEnvironment`) и пропускает
+  уже обработанный батч по durable-ключу; `coverage_from_trace` собирает `document_id`
+  из `tool_result`-событий (и не падает на отсутствующем трейсе); `topic_review_prompt`
+  содержит период/размер scope/`DATA_SAFETY`; `run_analysis` считает покрытие по
+  трейсу и ставит `completed` при полном scope; `should_fail_once` — один раз на период
+  (durable-счётчик `analyze-fail:<period>`).
 
 > **Пакет тестов назван `lab04_tests`, а не `tests`.** План предлагал
 > `tests/__init__.py`, чтобы избежать граблей Lab 03 (`Duplicate module named
@@ -342,15 +364,122 @@ uv run pyright
 
 ---
 
-## 8. Ограничения (прогон 3)
+## 8. Реальные прогоны (M4): данные, трейсы, verification-сценарии
 
-- Реальные прогоны анализа тем (LLM + ES) — **M4**; в тестах и гейтах M3 анализ
-  подменяется лёгким runner'ом (fake-LLM), а заморозка scope и публикация отчёта идут
-  по-настоящему.
-- `traces/*.jsonl` реальных Schedule-прогонов, тег `lab04`, обновление корневого
-  `README`/`docs` — **M4**.
+Прогон M4 — на **dev-server** (Temporal CLI 1.10.2 из кэша SDK; `temporal` в `PATH`
+нет — README даёт `brew install`/docker-fallback), Worker + Elasticsearch
+(`docker compose`, health `yellow`) + OpenRouter (`baai/bge-m3`, dim 1024).
+
+### 8.1 Данные
+
+- Корпус сгенерирован детерминированно: `uv run python lab04-temporal/seed_lab04_corpus.py`
+  (`seed_lab04_corpus.py`) — **12 документов** в 4 темах (`agents`, `reliability`,
+  `search`, `storage`) + Lab 01-совместимые `workspace/manifest.json` и
+  `workspace/catalog.json`. Формат совместим с `lab03-navigation/tests/seed_corpus.py`
+  (`build_corpus_levels`), поэтому `document_id`/`fragment_id` детерминированы.
+- `workspace/input/` — 2 файла для авто-ингеста (`inverted-index.md`,
+  `agents/agent-delegation.md`) и файл новой темы (`tracing.md`, тема «Наблюдаемость»)
+  для следующего периода. `_reports/` на старте пуста.
+- **Итоговый корпус — 16 документов / 119 фрагментов** (12 базовых + `tracing.md` +
+  `caching.md` + root `inverted-index.md` + `agents/agent-delegation.md`). `catalog.json`
+  и `manifest.json` перегенерированы по финальному корпусу; `_reports/` в каталог
+  не попадает (аддитивный `exclude_dirs`).
+
+### 8.2 Авто-ингест (Task 1, без ручной команды)
+
+```
+detect-watch → start_ingest → IngestWorkflow → ingest_activity → run_ingestion (Lab 03)
+```
+
+| Bаtch | Файлы | `Workflow ID` | `Run ID` | Result | Traces |
+|---|---|---|---|---|---|
+| `9b859389e0a83fd8` | 14 (базовый корпус + 2) | `ingest-9b859389e0a83fd8` | `01a26ce2-8383-76ed-…` | `{documents:14, fragments:109}` | `ingest-9b859389e0a83fd8-0dd3e1….jsonl` |
+| `b9181175cf4fa5ff` | 1 (`tracing.md`) | `ingest-b9181175cf4fa5ff` | `01a26ce5-086b-7622-…` | `{documents:15, fragments:114}` | `ingest-b9181175cf4fa5ff-bdd2f3….jsonl` |
+| `810a2cfd36e1752e` | 1 (`caching.md`) | `ingest-810a2cfd36e1752e` | `01a26ced-eb11-7b7d-…` | `{documents:16, fragments:119}` | `ingest-810a2cfd36e1752e-2d1342….jsonl` |
+
+- Детектор `detect-watch` **сам** стартует `IngestWorkflow` на стабильный batch
+  (`action: "ingest"`) — ручной `start-ingest` не нужен (это и есть «automatic
+  ingestion»). Все три Workflow — `COMPLETED`, `HistoryLength 11`, `Activity attempts = 1`.
+- ES после ингеста: `anlp_l0` 15→16, `anlp_l1`, `anlp_l2` — по финальному корпусу;
+  `catalog.json` — все записи `indexed`.
+
+### 8.3 ≥2 Schedule-прогона → отдельные отчёты на L0 (Task 2)
+
+| Период | `Workflow ID` | Result | Файл |
+|---|---|---|---|
+| `2026-12-13T00:55` | `anlp-topic-report-run-2026-12-13T00:55:02Z` | 15/15, `completed` | `_reports/topics_2026-12-13T00:55.md` |
+| `2026-12-13T00:56` | `anlp-topic-report-run-2026-12-13T00:56:02Z` | 15/15, `completed` | `_reports/topics_2026-12-13T00:56.md` |
+| `2026-12-13T00:58` | `anlp-topic-report-run-2026-12-13T00:58:03Z` | 15/15, `completed` | `_reports/topics_2026-12-13T00:58.md` |
+| `2026-12-13T01:00` | `anlp-topic-report-run-2026-12-13T01:00:00Z` | 15/15, `completed` | `_reports/topics_2026-12-13T01:00.md` |
+| `2026-12-13T01:04` | `anlp-topic-report-run-2026-12-13T01:04:46Z` | **16/16**, `completed` | `_reports/topics_2026-12-13T01:04.md` |
+
+- Каждый прогон даёт **ровно один** отчёт: markdown-файл + запись в `anlp_l0_reports`
+  (`_id = report_id = sha1(period)`) + запись в `_reports/index.json` (история +
+  `latest`). Workflow — `COMPLETED`, `HistoryLength 23`, три Activity
+  (`freeze_scope` → `analyze` → `publish_report`), результат — лёгкий `ReportRef`
+  (крупный текст — в файле).
+- Отчёты открываются «с L0»: `uv run anlp-temporal reports-open <report_id>` печатает
+  markdown из реестра. `_reports/` исключена из входных данных анализа
+  (`run_ingestion(exclude_dirs=("_reports",))`, `register_corpus` — тоже).
+
+### 8.4 Рестарт Worker в середине обработки (без потерь/дублей)
+
+Во время анализа `2026-12-13T00:58` Worker был остановлен и запущен заново. История
+Workflow показывает `Activity attempts = [1, 2, 1]`: `analyze_activity` упала по
+`heartbeat timeout` (Worker не отбивал heartbeat), Temporal переиграл Activity, новый
+Worker **продолжил сохранённую harness-задачу** (`thread_id=f"report:<period>"`,
+чекпоинтер `AsyncSqliteSaver`), и отчёт опубликован **один раз**. Два трейса одного
+периода (`report-2026-12-13T00:58-00d9f282….jsonl` — оборванный, 46 записей;
+`report-2026-12-13T00:58-c13cefa7….jsonl` — продолжение, 142 записи) фиксируют
+прерывание и продолжение. `heartbeat_timeout` + периодический `activity.heartbeat()`
+дают быстрый перезапуск без ожидания `start_to_close_timeout`.
+
+### 8.5 Failure/limit → retry без дубля отчёта
+
+Хук `LAB04_FAIL_ANALYZE_ONCE=1` (счётчик — durable-ключ `analyze-fail:<period>`):
+
+- прогон `2026-12-13T01:00`: `analyze_activity` `attempt 1` упала с
+  `lastFailure = "LAB04_FAIL_ANALYZE_ONCE: анализ 2026-12-13T01:00 падает один раз"`,
+  `attempt 2` — успех; Workflow `COMPLETED`, статус отчёта `completed`.
+- **Дубля нет:** `_reports/index.json` содержит **ровно одну** запись `2026-12-13T01:00`
+  (проверено), запись в `anlp_l0_reports` — по тому же `report_id`, durable-ключ
+  `report:<period>` поставлен после успешной публикации.
+- `Activity attempts = [1, 2, 1]` видно в `temporal workflow describe`/`show`.
+
+### 8.6 Рост корпуса
+
+1. В `workspace/input/` положен файл **новой темы** (`tracing.md`, «Наблюдаемость»).
+2. `detect-watch` **автоматически** его ингестировал (`ingest-b9181175cf4fa5ff`,
+   `documents: 15`).
+3. Отчёт `2026-12-13T00:56` уже покрыл новую тему «Наблюдаемость: трейсинг»
+   (15/15).
+4. Затем добавлен `caching.md` (тема «Кэширование») → авто-ингест
+   (`ingest-810a2cfd36e1752e`, `documents: 16`) → отчёт `2026-12-13T01:04` покрыл
+   **16/16**, включая «Кэширование»; **прежние 4 отчёта сохранены** в истории
+   `_reports/index.json`.
+
+### 8.7 Трейсы
+
+`lab04-temporal/traces/*.jsonl` (9 файлов) — авто-ингест (3), Schedule-прогоны (5),
+рестарт Worker (2 трейса одного периода). Формат — JSONL из `anlp_core.trace.Tracer`
+(`message`/`tool_call`/`tool_result`/`context_estimate`/`usage_reconciled`);
+`run_id` в каждой строке. **Секретов нет:**
+`rg -n "sk-|OPENROUTER_API_KEY" lab04-temporal/traces/` → пусто. `Workflow ID`/`Run ID`/
+`Activity attempts` берутся из `temporal workflow describe`, harness `task_id` —
+`ingest:<batch_id>` / `report:<period>`.
+
+---
+
+## 9. Ограничения
+
 - Lab 01–03 не изменяются сверх аддитивного `exclude_dirs` в
   `iter_corpus_files`/`build_corpus_levels`/`ingest_folder`/`run_ingestion`.
 - `anlp_l0_reports` создаётся через `bootstrap_es` (идемпотентно); для чистого прогона
   индекс удаляется (`curl -X DELETE`), т.к. `ensure_index` существующий не трогает.
-- Полный отчёт лабы (трейсы реальных прогонов, `temporal workflow describe`) — M4.
+- Файлы `_reports/draft_<period>.md` — черновики анализа (крупный текст вне Temporal
+  history); после публикации они совпадают с `topics_<period>.md` и служат артефактом.
+- dev-server in-memory: история теряется при остановке — для демонстрации рестарта
+  Worker сервер не останавливали; Schedule пересоздаётся после чистого старта.
+- Повторные реальные прогоны плодят копии `*-N.md` в корпусе и append-записи каталога —
+  перед чистовым состоянием чистить `workspace/data`, `catalog.json`, `runtime/`,
+  `traces/` и удалять документы Lab 04 из ES по `document_id`.
