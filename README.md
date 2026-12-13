@@ -98,3 +98,33 @@ uv run pyright
 Style: Python 3.11, `from __future__ import annotations`, `@beartype`,
 `mypy --strict`/`pyright --strict`. Git: conventional commits in Russian, one branch and tag
 per lab.
+
+## Submission status
+
+The whole project is submitted as a **single GitHub repository with a clear README** (the
+assignment: "A repository with a clear README"); a separate report is not required. All four
+labs are completed and tagged `lab01`…`lab04`. Overall assignment checklist:
+
+- [x] A runnable repository with a clear README and a reproducible setup.
+- [x] Test data and traces of the real runs are committed for every lab.
+- [x] Limitations are documented and secrets are excluded (`.env`/`deploy.conf` are ignored).
+- [x] `uv run pytest -q` → **335/335** green; `mypy --strict` and `pyright` clean.
+- [x] Each lab's `README.md` ends with `Limitations` and `Before submission`.
+
+## Limitations
+
+Shared constraints across the labs:
+
+- **Single-node Elasticsearch** with authentication disabled
+  (`xpack.security.enabled=false`) — a learning environment only, not production.
+- **Local Temporal dev-server** (in-memory): history is lost on stop; the Schedule is
+  recreated after a clean start.
+- **External dependencies:** real runs need OpenRouter (`deepseek/deepseek-v4.1-flash`,
+  `baai/bge-m3`) and network access for web research.
+- **Synthetic corpus:** the labs use a small deliberately "template-like" corpus, so
+  relevance/dedup metrics on it are conditional.
+
+Per-lab details: [`lab01`](lab01-agent/README.md#10-limitations),
+[`lab02`](lab02-harness/README.md#11-limitations),
+[`lab03`](lab03-navigation/README.md#12-limitations),
+[`lab04`](lab04-temporal/README.md#9-limitations).

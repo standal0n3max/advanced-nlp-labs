@@ -307,3 +307,36 @@ advanced-nlp-labs/
     ├── tests/                 # unit + graph on fake LLM + integration + scenario_run/guardrail_runs
     └── traces/*.jsonl
 ```
+
+## 11. Limitations
+
+- A single local single-node Elasticsearch (for MCP indexing) — a training environment only.
+- `ddgs` is subject to rate limiting and returns a varying number of results — the main check
+  is on fixtures, with a real run separately with retries.
+- Cancellation does not interrupt an in-flight LLM/HTTP instantly: between steps new operations
+  do not start, but the current request waits for the timeout.
+- A checkpoint does not provide exactly-once: a repeat is possible between an effect and the
+  checkpoint write, closed by idempotent operation keys.
+- Network is required for Scenario B and real `ddgs` search.
+
+---
+
+## 12. Before submission
+
+- [x] Running from the README from scratch (`uv sync` → `seed_corpus.py` → CLI).
+- [x] Corpus: ≥3 documents, a **520-page** document with page markers and control
+      facts at the beginning/middle/end; a trap document demanding to leave the root.
+- [x] Selective reading: facts at the beginning/middle/end are retrieved with `read_range`/`read_page`/
+      `search_in_document` without inserting the whole file.
+- [x] Automatic compaction: **≥2 per run** (Scenario C — 10+), input/output in the trace
+      and **≥5 preserved facts**.
+- [x] Model window and working window are justified (section 6), the counting method is fixed.
+- [x] Budgets/timeout/retries, root boundaries, bounded output + artifact, idempotency,
+      cancel/partial, restart — covered by tests and traces.
+- [x] Independent web research: start from a topic, **≥5 actually read public
+      pages**, query history and queue, accounting for cache/redirects/retries.
+- [x] `benchmarks/compare.py` + `results.md` with actual numbers (no assumptions).
+- [x] `mypy --strict` and `pyright --strict` with no errors; no secrets in traces.
+- [x] Consistency with Lab 01: 28/28 Lab 01 tests and 114/114 Lab 02 green,
+      paths isolated, skills/catalog compatible.
+- [x] Lab output (harness, artifacts, state, traces) is reused in Lab 03.

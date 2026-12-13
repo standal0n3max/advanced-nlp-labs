@@ -303,3 +303,35 @@ Shared infrastructure ([`common/anlp_core/`](../common/anlp_core)): `config` (la
 `trace`, `es` (client + index creation), `mcp` (MCP connections), `skills`
 (lazy loading from a list of directories), `agent` (`build_agent` + `TraceMiddleware`).
 Labs 02-04 reuse these modules and `build_organizer_agent`.
+
+## 10. Limitations
+
+- A single local single-node Elasticsearch; authentication disabled
+  (`xpack.security.enabled=false`) — for the learning environment only.
+- The CLI is asynchronous (MCP tools are asynchronous); background file watchers
+  are not implemented — new files are discovered by a repeated `ls` on request.
+- Re-indexing a changed file creates new excerpts for new ranges;
+  deleting old versions is not implemented (the spec does not require it).
+- `deepseek/deepseek-v4.1-flash` via OpenRouter: when the provider is overloaded,
+  retries are possible — `max_retries` and execution limits account for this.
+- PDF/OCR/images and large documents are outside the lab's scope.
+
+---
+
+## 11. Before submission
+
+- [x] Runs from the README from scratch (uv sync → docker compose → bootstrap_es → MCP → CLI).
+- [x] Prebuilt ReAct (`create_agent`), system prompt, CLI history, graph
+      diagram and explanation (section 5).
+- [x] Eight typed tools, real moves input → data and
+      data → data.
+- [x] New files during a session are processed by a repeated `ls`.
+- [x] Writing and searching via MCP (not a direct ES call), ≥3 documents indexed.
+- [x] Two skills with lazy loading.
+- [x] The catalog and excerpts reference existing files; dedup confirmed;
+      `document_id`/hash survive a move; the path is synced in ES and the catalog.
+- [x] Test data, traces of each scenario, index export.
+- [x] `mypy --strict` and `pyright --strict` with no errors.
+- [x] The `web_fetch` timeout is covered by a test (the `/slow` endpoint), looping
+      is stopped by the model call limit, an unavailable MCP does not break the agent
+      (tests + trace `07-mcp-down-*.jsonl`).

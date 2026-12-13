@@ -283,3 +283,32 @@ advanced-nlp-labs/
     ├── tests/               # unit + fake-ES + fake-LLM
     └── traces/*.jsonl
 ```
+
+## 12. Limitations
+
+- **Blocking delegation** (nonblocking — not applicable, see §7).
+- The corpus is synthetic and deliberately "template-like": some documents share fragment
+  `content_hash` values, so dedup/relevance metrics on it are conditional.
+- `grep` confirms a substring in the code on top of the ES selection; for very long
+  fragments the snippet is truncated, so confirmation runs over the truncated text.
+- Vector search requires an embedding model available to your OpenRouter provider
+  (see §3.1).
+- The lab's output (L0/L1/L2, `manifest.json`, the ingestion CLI) is reused in Lab 04.
+
+---
+
+## 13. Before submission
+
+- [x] Runs from the README from scratch (`uv sync` → `seed_corpus.py` → `bootstrap_es` → CLI).
+- [x] Reuses Lab 01–02 (`common/anlp_core`, the catalog, skills); paths are isolated per lab.
+- [x] Agentic ingestion and the `ingest --folder` CLI index the corpus into L0/L1/L2.
+- [x] L0→L1→L2 with end-to-end `document_id`/`fragment_id` that survive re-ingestion.
+- [x] Six search combinations across L1/L2 (`full_text_search`, `grep_search`, vector, hybrid, …).
+- [x] Main agent and delegation (`delegate_deep`, `delegate_exhaustive`); nonblocking is not
+      applicable (see §7).
+- [x] Exhaustive traversal without top-k: coverage accounting and resume from the durable registry.
+- [x] Partial runs and resume covered by tests and traces.
+- [x] Guardrails, budgets, and artifacts; no secrets in traces.
+- [x] Tests (78) and scenario traces (10) green.
+- [x] `mypy --strict` and `pyright --strict` with no errors.
+- [x] Lab output (L0/L1/L2, `manifest.json`, the ingestion CLI) is reused in Lab 04.
