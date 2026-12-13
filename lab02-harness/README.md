@@ -10,6 +10,11 @@
 Реализация — часть монорепозитория `advanced-nlp-labs/` (общая библиотека
 `common/anlp_core`, папка лабы `lab02-harness/`).
 
+![Харнесс Lab 02: бюджеты, компактификация, guardrails, checkpoints](../docs/diagrams/lab02.svg)
+
+*ReAct-агент из Lab 01 обёрнут харнессом: бюджеты, компактификация через hook,
+guardrails и durable-checkpoints; веб-ресёрч и большой документ — источники данных.*
+
 ---
 
 ## 1. Что реализовано

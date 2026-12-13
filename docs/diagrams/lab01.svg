@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="436" viewBox="0 0 820 436">
+
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g transform="translate(0.00,-80.00)">
+<path d="M39.87 139.97 L171.90 139.58 L171.28 199.14 L40.11 199.98" stroke="none" fill="#e8f5e9"/>
+<path d="M39.76 140.01 C65.54 138.58,92.03 141.85,168.66 138.82 M40.80 139.81 C74.31 140.77,107.72 140.36,169.14 140.42 M171.73 141.99 C170.28 154.36,169.26 170.69,171.08 199.22 M169.54 140.30 C170.83 162.11,169.59 185.44,170.85 200.18 M170.91 199.42 C130.10 200.60,92.25 199.04,38.13 200.54 M170.48 200.35 C143.05 198.84,117.34 200.18,39.66 199.37 M40.95 199.19 C39.71 188.17,40.75 171.59,41.60 139.48 M40.45 200.26 C40.47 178.84,40.48 156.74,40.91 140.03" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-80.00)">
+<text x="105.00" y="176.75" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#43a047" text-anchor="middle"><tspan x="105.00" dy="0">CLI / ask</tspan></text>
+</g>
+<g transform="translate(0.00,-80.00)">
+<path d="M261.47 119.88 L500.54 120.93 L500.84 218.42 L261.06 221.44" stroke="none" fill="#e3f2fd"/>
+<path d="M259.81 121.26 C307.48 117.29,356.68 119.59,499.62 120.26 M259.77 119.59 C346.83 120.82,432.00 122.16,499.18 120.80 M499.25 121.49 C499.35 150.63,500.02 181.80,500.54 219.05 M499.70 119.11 C498.88 153.19,499.97 188.07,500.55 219.11 M499.71 220.36 C420.74 221.78,346.17 220.80,259.87 219.07 M499.39 220.28 C436.29 217.52,371.62 218.81,260.67 219.96 M258.86 219.25 C261.53 196.20,262.31 172.98,261.88 118.59 M259.50 220.24 C259.27 193.89,260.37 168.54,259.08 119.86" stroke="#1e88e5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-80.00)">
+<text x="380.00" y="166.00" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1e88e5" text-anchor="middle"><tspan x="380.00" dy="0">ReAct agent</tspan><tspan x="380.00" dy="20">(build_organizer_agent)</tspan></text>
+</g>
+<g transform="translate(0.00,-80.00)">
+<path d="M169.77 169.00 C186.53 169.49,206.22 171.74,260.44 171.80 M170.64 169.22 C193.98 171.14,216.87 170.78,260.89 169.50" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M248.13 177.04 C248.47 175.68,252.21 174.85,260.81 170.78 M246.84 177.26 C252.59 174.37,257.93 171.91,260.64 170.58" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M261.12 169.54 C256.20 168.19,254.68 167.36,247.82 163.28 M259.83 169.76 C255.34 166.98,250.44 164.52,247.65 163.08" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-80.00)">
+<path d="M41.86 301.73 L260.50 300.96 L260.16 363.33 L38.50 363.62" stroke="none" fill="#f3e5f5"/>
+<path d="M39.80 299.78 C82.81 300.86,130.58 299.13,260.76 298.74 M39.22 300.06 C86.49 300.66,131.57 302.09,259.85 299.80 M261.52 298.75 C260.01 317.28,259.20 334.98,259.75 362.79 M260.95 299.33 C260.34 324.14,260.92 347.69,260.09 363.51 M259.79 365.69 C205.89 363.57,149.18 363.06,40.35 364.36 M260.40 364.28 C180.18 364.72,100.59 364.58,39.59 363.85 M41.73 363.34 C41.61 345.32,42.02 329.18,40.31 299.26 M39.08 364.20 C40.00 345.86,39.73 326.04,39.33 299.61" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-80.00)">
+<text x="150.00" y="337.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#8e24aa" text-anchor="middle"><tspan x="150.00" dy="0">8 typed tools</tspan></text>
+</g>
+<g transform="translate(0.00,-80.00)">
+<text x="150.00" y="380.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="middle"><tspan x="150.00" dy="0">cat/read, head, tail, grep, ls, write, move, web_fetch</tspan></text>
+</g>
+<g transform="translate(0.00,-80.00)">
+<path d="M379.81 221.65 C334.07 235.00,286.58 252.20,148.52 300.65 M380.40 220.52 C322.08 238.66,262.79 260.59,150.53 300.48" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M160.93 287.43 C158.90 291.05,155.97 293.28,149.14 300.02 M159.51 287.96 C156.62 293.61,151.58 297.10,150.45 299.89" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M151.12 298.78 C154.05 300.74,156.10 301.24,163.88 302.83 M149.71 299.31 C156.46 301.50,161.04 301.64,165.19 302.71" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-80.00)">
+<path d="M301.05 301.53 L521.77 299.67 L519.27 365.89 L300.42 362.53" stroke="none" fill="#f3e5f5"/>
+<path d="M299.80 298.91 C345.48 301.98,387.44 299.37,518.84 301.33 M300.81 299.55 C344.55 301.18,390.99 300.91,519.64 300.73 M520.54 301.77 C519.47 321.49,522.02 348.56,518.68 362.45 M519.29 300.95 C520.35 318.63,519.60 337.58,519.49 363.37 M521.07 363.98 C454.62 365.25,392.84 365.41,299.85 364.97 M520.04 364.26 C457.90 362.67,393.59 362.88,299.84 363.13 M301.55 363.46 C300.71 344.56,300.61 326.30,300.88 301.49 M299.18 364.15 C300.78 346.48,300.67 328.69,299.67 299.28" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-80.00)">
+<text x="410.00" y="337.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#8e24aa" text-anchor="middle"><tspan x="410.00" dy="0">MCP Elasticsearch</tspan></text>
+</g>
+<g transform="translate(0.00,-80.00)">
+<text x="410.00" y="380.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="middle"><tspan x="410.00" dy="0">12 tools via langchain-mcp-adapters</tspan></text>
+</g>
+<g transform="translate(0.00,-80.00)">
+<path d="M379.77 220.98 C386.40 236.86,392.52 253.27,410.00 299.78 M380.32 220.03 C386.99 240.58,394.45 260.68,410.39 299.66" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M399.54 291.50 C401.20 293.03,403.56 294.13,410.48 299.26 M398.00 290.84 C402.28 293.67,407.19 297.96,410.27 300.70" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M411.13 301.03 C410.72 297.57,411.23 293.74,412.94 284.46 M409.59 300.37 C410.49 293.77,411.84 288.58,412.73 285.91" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-80.00)">
+<path d="M560.24 301.34 L779.05 298.38 L778.37 364.44 L558.33 365.44" stroke="none" fill="#f3e5f5"/>
+<path d="M559.81 301.50 C604.68 299.63,647.77 299.60,780.38 300.45 M560.67 300.77 C604.34 301.69,650.40 301.47,779.42 299.93 M779.57 300.79 C777.64 316.91,779.56 332.55,781.62 362.11 M779.62 300.57 C779.65 313.11,779.56 327.48,780.88 363.24 M778.89 365.73 C706.82 363.45,633.03 364.30,559.35 365.57 M779.68 364.24 C733.88 366.17,686.59 364.99,560.09 364.15 M561.37 363.58 C559.81 343.81,559.19 323.41,561.45 299.72 M559.29 364.10 C560.27 347.10,560.34 329.34,560.01 300.94" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-80.00)">
+<text x="670.00" y="337.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#8e24aa" text-anchor="middle"><tspan x="670.00" dy="0">Skills (lazy)</tspan></text>
+</g>
+<g transform="translate(0.00,-80.00)">
+<text x="670.00" y="380.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="middle"><tspan x="670.00" dy="0">organize_files, index_excerpts</tspan></text>
+</g>
+<g transform="translate(0.00,-80.00)">
+<path d="M379.84 219.98 C438.68 235.22,498.34 250.83,671.30 299.09 M380.11 219.59 C452.73 241.83,525.89 261.86,670.10 300.54" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M656.61 304.04 C658.08 304.13,661.99 301.77,668.81 301.50 M654.95 303.70 C660.73 302.35,666.83 300.00,670.08 300.01" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M671.13 300.27 C667.54 298.72,666.37 294.96,658.28 290.81 M669.47 299.93 C665.48 296.07,661.87 291.04,659.55 289.33" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-80.00)">
+<path d="M259.43 421.15 L500.32 421.09 L501.47 474.99 L260.25 476.35" stroke="none" fill="#e8f5e9"/>
+<path d="M259.82 420.60 C307.95 420.84,356.23 419.97,498.52 419.59 M260.51 420.25 C308.18 420.52,356.19 420.35,499.23 419.17 M498.60 419.80 C501.06 438.35,498.34 460.60,500.55 477.76 M499.96 420.19 C499.74 437.80,500.31 455.80,500.27 475.10 M500.16 476.02 C411.62 473.63,321.97 475.10,258.89 474.77 M499.34 476.21 C419.11 476.14,338.11 477.01,260.33 475.45 M261.20 475.70 C258.95 457.90,257.83 434.23,258.02 421.95 M259.39 476.05 C261.01 461.73,261.24 448.01,260.36 420.61" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0.00,-80.00)">
+<text x="380.00" y="453.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#43a047" text-anchor="middle"><tspan x="380.00" dy="0">SqliteSaver (history)</tspan></text>
+</g>
+<g transform="translate(0.00,-80.00)">
+<path d="M379.80 218.39 C379.25 259.97,379.50 302.67,379.20 420.90 M379.58 220.00 C379.66 280.98,380.13 340.99,380.86 419.59" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M373.63 405.96 C373.02 409.42,374.72 412.90,379.81 420.18 M373.00 407.35 C373.97 410.23,376.66 412.43,380.69 420.62" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M381.13 418.95 C380.73 417.14,382.43 415.34,387.31 407.18 M380.50 420.34 C381.71 417.09,384.40 413.16,388.19 407.63" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

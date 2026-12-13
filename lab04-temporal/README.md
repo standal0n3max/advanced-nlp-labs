@@ -16,6 +16,11 @@
 Пакет — `anlp-temporal`, папка лабы `lab04-temporal/`, общая библиотека
 `common/anlp_core`. Реализация ведётся прогонами (см. «Статус реализации»).
 
+![Автоматизация Lab 04: детектор → Workflow → ингест; Schedule → отчёт по темам](../docs/diagrams/lab04.svg)
+
+*Две цепочки Temporal: детектор запускает `IngestWorkflow` (Task 1), а Schedule —
+`TopicReportWorkflow` (Task 2). Идемпотентность держат Temporal-политики и durable-ключи.*
+
 ---
 
 ## 1. Требования

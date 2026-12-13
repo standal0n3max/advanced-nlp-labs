@@ -9,6 +9,11 @@
 Реализация — часть монорепозитория `advanced-nlp-labs/` (общая библиотека
 `common/anlp_core`, папка лабы `lab01-agent/`).
 
+![Граф агента Lab 01: ReAct, 8 инструментов, MCP, навыки](../docs/diagrams/lab01.svg)
+
+*ReAct-цикл (`build_organizer_agent`) с восемью файловыми инструментами, MCP-инструментами
+Elasticsearch и ленивыми навыками; история — в `SqliteSaver`.*
+
 ---
 
 ## 1. Что реализовано
