@@ -1,4 +1,4 @@
-# Секреты и локальное состояние
+# Secrets and local state
 .env
 runtime/
 *.sqlite
@@ -14,6 +14,6 @@ __pycache__/
 # macOS
 .DS_Store
 
-# Примечание: traces/*.jsonl, workspace/data/ и workspace/catalog.json —
-# артефакты сдачи (см. README, разделы «Трейсы» и «Контракты данных»), поэтому
-# НЕ игнорируются.
+# Note: traces/*.jsonl, workspace/data/, and workspace/catalog.json are
+# submission artifacts (see the README sections on traces and data contracts), so
+# they are NOT ignored.
