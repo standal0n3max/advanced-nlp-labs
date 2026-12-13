@@ -1,25 +1,26 @@
-# Архитектура `advanced-nlp-labs`
+# `advanced-nlp-labs` architecture
 
-Монорепозиторий четырёх последовательных лабораторных «Agent Systems Engineering».
-Плоские каталоги `lab01-agent … lab04-temporal` + общий фундамент `common/anlp_core`.
+A monorepo of four sequential "Agent Systems Engineering" labs. Flat directories
+`lab01-agent … lab04-temporal` plus a shared foundation `common/anlp_core`.
 
-![Компоненты: общий фундамент и четыре лабы](diagrams/components.svg)
+![Components: shared foundation and four labs](diagrams/components.svg)
 
-*Общий фундамент `anlp_core` снизу; четыре лабы над ним; линейная цепочка зависимостей.*
+*The shared `anlp_core` foundation at the bottom; the four labs above it; a linear dependency
+chain.*
 
-## Слои и зависимости пакетов
+## Package layers and dependencies
 
 ```mermaid
 flowchart TD
-    subgraph Common[common/anlp_core — lab-агностично]
+    subgraph Common[common/anlp_core — lab-agnostic]
         Config[config: Settings + settings_for_lab]
         LLM[llm: build_chat_model + build_embeddings]
         Paths[paths: safe_path]
         Schemas[schemas: CatalogDocument/Excerpt]
         Trace[trace: Tracer + TraceMiddleware]
         ES[es: es_client + ensure_index]
-        MCP[mcp: MCP-подключения]
-        Skills[skills: лоадер по skills_dirs]
+        MCP[mcp: MCP connections]
+        Skills[skills: loader over skills_dirs]
         Agent[agent: build_agent + default_middleware]
     end
     subgraph L1[lab01-agent: anlp-agent]
@@ -40,66 +41,67 @@ flowchart TD
     subgraph L4[lab04-temporal: anlp-temporal]
         Temporal[workflows: IngestWorkflow, TopicReportWorkflow]
         Sched[schedules: interval + overlap=SKIP]
-        Detect[detect: input-скан + стабильность + durable-ключи]
+        Detect[detect: input scan + stability + durable keys]
         Acts[activities: ingest / freeze_scope / analyze / publish_report]
         Reports[reports: anlp_l0_reports + _reports/index.json]
     end
     Common --> L1 --> L2 --> L3 --> L4
 ```
 
-Зависимости строго линейные: `anlp-core` → `anlp-agent` → `anlp-harness` →
-`anlp-nav` → `anlp-temporal`. Каждая лаба самодостаточна для сдачи (свой
-README/CLI/tests/traces) и переиспользует предыдущую через публичные точки входа.
+Dependencies are strictly linear: `anlp-core` → `anlp-agent` → `anlp-harness` →
+`anlp-nav` → `anlp-temporal`. Each lab is self-contained for submission (its own
+README/CLI/tests/traces) and reuses the previous one through public entry points.
 
-## Temporal-автоматизация (Lab 04)
+## Temporal automation (Lab 04)
 
-Lab 04 не строит новый ReAct-цикл/планировщик/очередь: Temporal только
-**координирует**, весь I/O — в Activity.
+Lab 04 builds no new ReAct loop, scheduler or queue: Temporal only **coordinates**, and all
+I/O runs in Activities.
 
-| Поток | Цепочка |
+| Flow | Chain |
 |---|---|
-| Task 1 (авто-ингест) | `detect.py` (скан `input` + стабильность + чтение durable-ключа) → `client.start_ingest(id="ingest-<batch>", USE_EXISTING + REJECT_DUPLICATE)` → `IngestWorkflow` → `ingest_activity` → `anlp_nav.ingest.run_ingestion` (Lab 03) → L0/L1/L2 + ES |
-| Task 2 (отчёты) | `Schedule` (interval, `overlap=SKIP`) → `TopicReportWorkflow` → `freeze_scope_activity` (scope из `anlp_l0`) → `analyze_activity` (Lab 03-агент в харнессе Lab 02) → `publish_report_activity` (файл + `anlp_l0_reports` + `_reports/index.json`) |
+| Task 1 (auto-ingest) | `detect.py` (scan `input` + stability + read durable key) → `client.start_ingest(id="ingest-<batch>", USE_EXISTING + REJECT_DUPLICATE)` → `IngestWorkflow` → `ingest_activity` → `anlp_nav.ingest.run_ingestion` (Lab 03) → L0/L1/L2 + ES |
+| Task 2 (reports) | `Schedule` (interval, `overlap=SKIP`) → `TopicReportWorkflow` → `freeze_scope_activity` (scope from `anlp_l0`) → `analyze_activity` (Lab 03 agent inside the Lab 02 harness) → `publish_report_activity` (file + `anlp_l0_reports` + `_reports/index.json`) |
 
-Границы: `workflows.py` импортирует только `temporalio` + `contracts.py` (sandbox);
-`langchain`/`elasticsearch`/`anlp_*` — только в `activities.py`. Через Temporal history
-идут лишь ID и лёгкие pydantic-контракты; крупные тексты — в файлах/артефактах.
-Идемпотентность двухуровневая: Temporal ID (`USE_EXISTING`/`REJECT_DUPLICATE`) +
-durable-ключи `ingest:<batch_id>`/`report:<period>` в `StateStore` (ставятся в Activity
-**после** успешной записи).
+Boundaries: `workflows.py` imports only `temporalio` + `contracts.py` (sandbox);
+`langchain`/`elasticsearch`/`anlp_*` appear only in `activities.py`. Only IDs and
+lightweight pydantic contracts travel through Temporal history; large texts live in
+files/artifacts. Idempotency is two-level: the Temporal ID
+(`USE_EXISTING`/`REJECT_DUPLICATE`) plus durable keys
+`ingest:<batch_id>`/`report:<period>` in `StateStore` (set in the Activity **after** a
+successful write).
 
-## Навигационные уровни (Lab 03)
+## Navigational levels (Lab 03)
 
-| Уровень | Индекс ES | Содержимое | Ключ |
+| Level | ES index | Contents | Key |
 |---|---|---|---|
-| L0 | `anlp_l0` | каталог корпуса (path/title/category/hash) | `document_id` |
-| L1 | `anlp_l1` | summary + структура (секции → L2), `dense_vector` | `document_id` |
-| L2 | `anlp_l2` | точные фрагменты текста, `dense_vector` | `fragment_id` |
+| L0 | `anlp_l0` | corpus catalog (path/title/category/hash) | `document_id` |
+| L1 | `anlp_l1` | summary + structure (sections → L2), `dense_vector` | `document_id` |
+| L2 | `anlp_l2` | exact text fragments, `dense_vector` | `fragment_id` |
 
-Навигация строго по ID: **L0 → L1 → L2**; L1 направляет, но не заменяет L2.
-`fragment_id = sha1(document_id + content_hash + start_line + end_line)` — тот же
-стабильный ключ, что `excerpt_id` в Lab 01. Эмбеддинги — `anlp_core.llm.build_embeddings`
-(`baai/bge-m3`, 1024; размерность обязана совпадать с `LAB03_EMBEDDING_DIM`).
+Navigation follows IDs strictly: **L0 → L1 → L2**; L1 points the way but never replaces L2.
+`fragment_id = sha1(document_id + content_hash + start_line + end_line)` — the same stable
+key as `excerpt_id` in Lab 01. Embeddings come from `anlp_core.llm.build_embeddings`
+(`baai/bge-m3`, 1024; the dimension must match `LAB03_EMBEDDING_DIM`).
 
-## Публичные точки переиспользования
+## Public reuse points
 
-| Пакет | Точка входа | Кто использует |
+| Package | Entry point | Used by |
 |---|---|---|
-| `anlp-core` | `config.settings_for_lab`, `llm.build_chat_model`/`build_embeddings`, `es.ensure_index`, `mcp.load_mcp_tools`, `skills.*`, `agent.build_agent` | все лабы |
+| `anlp-core` | `config.settings_for_lab`, `llm.build_chat_model`/`build_embeddings`, `es.ensure_index`, `mcp.load_mcp_tools`, `skills.*`, `agent.build_agent` | all labs |
 | `anlp-agent` | `anlp_agent.agent.build_organizer_agent` | Lab 02, Lab 03 |
-| `anlp-harness` | `anlp_harness.harness.*` (сборка харнесса, checkpoints), `anlp_harness.state.StateStore` (durable-ключи) | Lab 03, Lab 04 |
+| `anlp-harness` | `anlp_harness.harness.*` (harness assembly, checkpoints), `anlp_harness.state.StateStore` (durable keys) | Lab 03, Lab 04 |
 | `anlp-nav` | `anlp_nav.agents.*`, `anlp_nav.ingest.ingest_folder`/`run_ingestion`, `anlp_nav.es_backend.elastic_backend`, `anlp_nav.search_tools.build_search_tools`, `anlp_nav.levels.*` | Lab 04 |
-| `anlp-agent` | `anlp_agent.catalog.Catalog` (статус `indexed`/`error`) | Lab 04 |
+| `anlp-agent` | `anlp_agent.catalog.Catalog` (status `indexed`/`error`) | Lab 04 |
 
-## Конфигурация
+## Configuration
 
-`Settings.lab_root` (env `ANLP_LAB_ROOT`) задаёт папку лабы; от неё считаются
-`workspace_root`, `skills_dir`, `traces_dir`; `runtime_dir = runtime/<lab>`.
-`settings_for_lab("<имя-папки>")` кэширует настройки по лабе.
+`Settings.lab_root` (env `ANLP_LAB_ROOT`) sets the lab folder; `workspace_root`, `skills_dir`
+and `traces_dir` derive from it; `runtime_dir = runtime/<lab>`. `settings_for_lab("<folder-name>")`
+caches settings per lab.
 
-## Freeze points (не менять после M0.5)
+## Freeze points (do not change after M0.5)
 
-- Сигнатуры `anlp_core.agent.build_agent` и `anlp_agent.agent.build_organizer_agent`.
-- Контракты `CatalogDocument` / `Excerpt` (см. [data-contracts.md](data-contracts.md)).
-- Схема `settings_for_lab(lab_name)` и `Settings.lab_root`.
-- Линейная цепочка зависимостей пакетов.
+- Signatures of `anlp_core.agent.build_agent` and `anlp_agent.agent.build_organizer_agent`.
+- The `CatalogDocument` / `Excerpt` contracts (see [data-contracts.md](data-contracts.md)).
+- The `settings_for_lab(lab_name)` schema and `Settings.lab_root`.
+- The linear package dependency chain.

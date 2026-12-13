@@ -1,127 +1,128 @@
-# Контракты данных
+# Data contracts
 
-Общие контракты, связывающие Lab 01 → Lab 03.
+Shared contracts linking Lab 01 → Lab 03.
 
-## Каталог документов (`workspace/catalog.json`)
+## Document catalog (`workspace/catalog.json`)
 
-Реализация — `anlp_core.schemas.CatalogDocument`.
+Implementation — `anlp_core.schemas.CatalogDocument`.
 
-| Поле | Тип | Смысл |
-|---|---|---|
-| `document_id` | str (UUID) | Стабильная идентичность; не выводится из пути, переживает `move` |
-| `original_path` | str | Исходный путь (workspace-relative) |
-| `current_path` | str | Текущий путь (workspace-relative) |
-| `title` | str | Заголовок |
-| `category` | str | Тема/папка |
-| `content_hash` | str (sha256) | Хэш содержимого (не имени/пути); переживает `move` |
+| Field | Type | Meaning |
+---|---|---|
+| `document_id` | str (UUID) | Stable identity; not derived from the path, survives `move` |
+| `original_path` | str | Original path (workspace-relative) |
+| `current_path` | str | Current path (workspace-relative) |
+| `title` | str | Title |
+| `category` | str | Topic/folder |
+| `content_hash` | str (sha256) | Content hash (not name/path); survives `move` |
 | `indexing_status` | enum | `indexed` \| `pending` \| `error` \| `empty` |
 
-## Выдержка Elasticsearch (индекс `anlp_excerpts`)
+## Elasticsearch excerpt (index `anlp_excerpts`)
 
-Реализация — `anlp_core.schemas.Excerpt`. Mapping — `lab01-agent/anlp_agent/bootstrap_es.py`.
+Implementation — `anlp_core.schemas.Excerpt`. Mapping — `lab01-agent/anlp_agent/bootstrap_es.py`.
 
-| Поле | Тип | Смысл |
+| Field | Type | Meaning |
 |---|---|---|
-| `excerpt_id` | keyword | Стабильный ключ = `sha1(document_id + content_hash + start_line + end_line)` |
-| `document_id` | keyword | Ссылка на `CatalogDocument.document_id` |
-| `current_path` | keyword | Путь на момент индексации; обновляется после `move` |
-| `title`, `category` | text/keyword | Метаданные |
-| `text` | text | Точный фрагмент исходного текста |
-| `start_line`, `end_line` | integer | Диапазон строк (1-based) |
-| `content_hash` | keyword | Хэш версии документа |
-| `indexed_at` | date | Время записи |
+| `excerpt_id` | keyword | Stable key = `sha1(document_id + content_hash + start_line + end_line)` |
+| `document_id` | keyword | Reference to `CatalogDocument.document_id` |
+| `current_path` | keyword | Path at indexing time; updated after `move` |
+| `title`, `category` | text/keyword | Metadata |
+| `text` | text | Exact fragment of the source text |
+| `start_line`, `end_line` | integer | Line range (1-based) |
+| `content_hash` | keyword | Hash of the document version |
+| `indexed_at` | date | Write time |
 
-Инварианты:
+Invariants:
 
-- `excerpt.document_id → catalog.document_id` — переход от совпадения к файлу и его папке.
-- Повторная индексация неизменённого файла не создаёт дубль (тот же `excerpt_id`).
-- После `move` обновляется `current_path` в каталоге и в Elasticsearch.
-- `document_id` — UUID, не выводится из пути и переживает перемещения.
+- `excerpt.document_id → catalog.document_id` — jump from a match to the file and its folder.
+- Re-indexing an unchanged file creates no duplicate (same `excerpt_id`).
+- After `move`, `current_path` is updated in the catalog and in Elasticsearch.
+- `document_id` is a UUID, not derived from the path, and survives moves.
 
-## Уровни L0/L1/L2 (Lab 03)
+## L0/L1/L2 levels (Lab 03)
 
-Реализация — `anlp_nav.schemas` (`CorpusDocument`, `DocSummary`, `Fragment`),
-построение — `anlp_nav.levels`, mapping — `anlp_nav.bootstrap_es`.
+Implementation — `anlp_nav.schemas` (`CorpusDocument`, `DocSummary`, `Fragment`), built by
+`anlp_nav.levels`, mapped by `anlp_nav.bootstrap_es`.
 
 ### L0 — `anlp_l0` (`CorpusDocument`)
 
-| Поле | Тип | Смысл |
+| Field | Type | Meaning |
 |---|---|---|
-| `corpus_id` | keyword | Идентификатор корпуса (`lab03-navigation`) |
-| `document_id` | keyword | Стабильный ID (совместим с Lab 01) |
-| `path` | keyword | Путь относительно `workspace/data` |
-| `title` | text | Заголовок документа |
-| `content_hash` | keyword | sha256 содержимого |
-| `category` | keyword | Тема/папка |
-| `l1_pointer` | keyword | Указатель на запись L1 (= `document_id`) |
+| `corpus_id` | keyword | Corpus identifier (`lab03-navigation`) |
+| `document_id` | keyword | Stable ID (compatible with Lab 01) |
+| `path` | keyword | Path relative to `workspace/data` |
+| `title` | text | Document title |
+| `content_hash` | keyword | sha256 of the content |
+| `category` | keyword | Topic/folder |
+| `l1_pointer` | keyword | Pointer to the L1 record (= `document_id`) |
 
 ### L1 — `anlp_l1` (`DocSummary`)
 
-| Поле | Тип | Смысл |
+| Field | Type | Meaning |
 |---|---|---|
-| `document_id` | keyword | Ключ (совпадает с L0) |
-| `title`, `summary` | text | Заголовок и сводка (summary — **не** цитата L2) |
-| `structure` | nested | Секции: `section_id`, `title`, `start_line`, `end_line` |
-| `category`, `content_hash` | keyword | Метаданные версии |
-| `embedding` | dense_vector (1024, cosine) | Эмбеддинг сводки |
+| `document_id` | keyword | Key (matches L0) |
+| `title`, `summary` | text | Title and summary (summary is **not** an L2 quote) |
+| `structure` | nested | Sections: `section_id`, `title`, `start_line`, `end_line` |
+| `category`, `content_hash` | keyword | Version metadata |
+| `embedding` | dense_vector (1024, cosine) | Summary embedding |
 
 ### L2 — `anlp_l2` (`Fragment`)
 
-| Поле | Тип | Смысл |
+| Field | Type | Meaning |
 |---|---|---|
 | `fragment_id` | keyword | `sha1(document_id + content_hash + start_line + end_line)` |
-| `document_id`, `section_id` | keyword | Ссылки на L1/L0 и секцию |
-| `path` | keyword | Путь исходного файла |
-| `start_line`, `end_line` | integer | Диапазон строк (1-based) |
-| `text` | text | Точный фрагмент текста |
-| `position` | integer | Порядок фрагмента в документе |
-| `content_hash` | keyword | Хэш версии |
-| `embedding` | dense_vector (1024, cosine) | Эмбеддинг фрагмента |
+| `document_id`, `section_id` | keyword | References to L1/L0 and the section |
+| `path` | keyword | Source file path |
+| `start_line`, `end_line` | integer | Line range (1-based) |
+| `text` | text | Exact text fragment |
+| `position` | integer | Fragment order within the document |
+| `content_hash` | keyword | Version hash |
+| `embedding` | dense_vector (1024, cosine) | Fragment embedding |
 
-Инварианты:
+Invariants:
 
-- `fragment.document_id → l1.document_id → l0.document_id` — сквозная связь по ID.
-- `fragment` мапится на исходный файл и диапазон строк; summary L1 не выдаётся за цитату.
-- Повторный ingestion неизменённого документа не создаёт дубль (те же `document_id`/`fragment_id`).
-- Размерность `embedding` совпадает с `LAB03_EMBEDDING_DIM` (иначе ingestion падает заранее).
-- `manifest.json` (`document_id`/`path`/`title`/`hash`) — замороженный снимок корпуса для Lab 04.
+- `fragment.document_id → l1.document_id → l0.document_id` — an end-to-end chain by ID.
+- `fragment` maps to the source file and line range; an L1 summary is never passed off as a
+  quote.
+- Re-ingesting an unchanged document creates no duplicate (same `document_id`/`fragment_id`).
+- The `embedding` dimension matches `LAB03_EMBEDDING_DIM` (otherwise ingestion fails early).
+- `manifest.json` (`document_id`/`path`/`title`/`hash`) — a frozen corpus snapshot for Lab 04.
 
-## Temporal-контракты и отчёты (Lab 04)
+## Temporal contracts and reports (Lab 04)
 
-Реализация — `lab04-temporal/anlp_temporal/contracts.py` (sandbox-safe pydantic,
-импортирует только `pydantic`), реестр — `anlp_temporal/reports.py`.
+Implementation — `lab04-temporal/anlp_temporal/contracts.py` (sandbox-safe pydantic, imports
+only `pydantic`), registry — `anlp_temporal/reports.py`.
 
-### Вход/выход Workflow (`contracts.py`)
+### Workflow input/output (`contracts.py`)
 
-| Модель | Поля | Роль |
+| Model | Fields | Role |
 |---|---|---|
-| `IngestRequest` | `folder`, `batch_id`, `policy` | вход `IngestWorkflow` |
-| `ActivityPolicy` | `maximum_attempts`, `heartbeat_seconds`, `start_to_close_seconds` | retry/timeout Activity |
-| `IngestSummary` | `documents`, `fragments`, `batch_id`, `status` | выход `IngestWorkflow` |
-| `ReportScope` | `document_ids` (tuple), `corpus_hash` | замороженный scope анализа |
-| `AnalyzeRequest` | `period`, `scope`, `policy` | вход `analyze_activity` |
-| `ReportDraft` | `report_id`, `period`, `title`, `draft_path`, `corpus_hash`, `documents_covered`, `documents_total`, `status` | выход анализа (текст — в файле) |
-| `ReportRef` | `report_id`, `path`, `period`, `documents_covered`, `documents_total`, `status` | выход `TopicReportWorkflow` |
+| `IngestRequest` | `folder`, `batch_id`, `policy` | input of `IngestWorkflow` |
+| `ActivityPolicy` | `maximum_attempts`, `heartbeat_seconds`, `start_to_close_seconds` | Activity retry/timeout |
+| `IngestSummary` | `documents`, `fragments`, `batch_id`, `status` | output of `IngestWorkflow` |
+| `ReportScope` | `document_ids` (tuple), `corpus_hash` | frozen analysis scope |
+| `AnalyzeRequest` | `period`, `scope`, `policy` | input of `analyze_activity` |
+| `ReportDraft` | `report_id`, `period`, `title`, `draft_path`, `corpus_hash`, `documents_covered`, `documents_total`, `status` | analysis output (text lives in a file) |
+| `ReportRef` | `report_id`, `path`, `period`, `documents_covered`, `documents_total`, `status` | output of `TopicReportWorkflow` |
 
-Через Temporal history идут только эти лёгкие модели: крупный markdown-отчёт живёт в
-файле `_reports/topics_<period>.md`, а черновик анализа — в `_reports/draft_<period>.md`.
+Only these lightweight models travel through Temporal history: the large markdown report
+lives in `_reports/topics_<period>.md`, and the analysis draft in `_reports/draft_<period>.md`.
 
-### Отчёт на L0 — индекс `anlp_l0_reports`
+### Report on L0 — index `anlp_l0_reports`
 
-| Поле | Тип | Смысл |
+| Field | Type | Meaning |
 |---|---|---|
-| `report_id` | keyword | `sha1(period)[:32]` — `_id` записи (идемпотентный upsert) |
-| `period` | keyword | Период отчёта (`YYYY-MM-DDTHH:MM`) |
+| `report_id` | keyword | `sha1(period)[:32]` — record `_id` (idempotent upsert) |
+| `period` | keyword | Report period (`YYYY-MM-DDTHH:MM`) |
 | `path` | keyword | `_reports/topics_<period>.md` |
-| `title` | text | Заголовок отчёта |
-| `created_at` | date | Время публикации (UTC) |
-| `documents_covered`, `documents_total` | integer | Покрытие scope |
+| `title` | text | Report title |
+| `created_at` | date | Publication time (UTC) |
+| `documents_covered`, `documents_total` | integer | Scope coverage |
 | `status` | keyword | `completed` \| `partial` |
-| `corpus_hash` | keyword | `sha1` отсортированного списка `document_id` замороженного scope |
+| `corpus_hash` | keyword | `sha1` of the sorted `document_id` list of the frozen scope |
 
-Отдельный индекс (**не** `anlp_l0`) — чтобы отчёты не становились входными данными
-анализа (ТЗ Lab 04:509). «Entry in corpus structure» (ТЗ:536) — запись в
-`anlp_l0_reports` + `_reports/index.json`.
+A separate index (**not** `anlp_l0`) so that reports never become analysis input
+(assignment Lab 04:509). The "entry in corpus structure" (assignment:536) is the record in
+`anlp_l0_reports` plus `_reports/index.json`.
 
 ### `_reports/index.json`
 
@@ -132,13 +133,14 @@
    "documents_total": 16, "status": "completed"}]}
 ```
 
-Идемпотентность: запись обновляется по `report_id` (повтор не плодит дубль), `latest`
-указывает на последний отчёт. Отчёт открывается «с L0» через CLI `reports`/`reports-open`.
+Idempotency: the record is updated by `report_id` (a repeat creates no duplicate), and
+`latest` points to the newest report. A report opens "from L0" through the CLI
+`reports`/`reports-open`.
 
-### Durable-ключи (`anlp_harness.state.StateStore`)
+### Durable keys (`anlp_harness.state.StateStore`)
 
-`ingest:<batch_id>` (Task 1) и `report:<period>` (Task 2), общий `task_id =
-"lab04-temporal"`. Ключ ставится **внутри Activity после успешной записи** (L0/L1/L2 +
-статус для ингеста; после публикации для отчёта), поэтому падение run не теряет
-файл/отчёт, а повтор не создаёт дубль. `indexing_status` корпуса (`indexed`/`error`)
-подтверждается в `catalog.json` (ТЗ:493).
+`ingest:<batch_id>` (Task 1) and `report:<period>` (Task 2), with the shared `task_id =
+"lab04-temporal"`. The key is set **inside the Activity after a successful write** (L0/L1/L2 +
+status for ingestion; after publication for a report), so a failed run loses neither the
+file nor the report, and a repeat creates no duplicate. The corpus `indexing_status`
+(`indexed`/`error`) is confirmed in `catalog.json` (assignment:493).

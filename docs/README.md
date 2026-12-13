@@ -1,16 +1,15 @@
-# Документация репозитория `advanced-nlp-labs`
+# `advanced-nlp-labs` documentation
 
-Схемы и контракты, общие для всех лабораторных (Lab 01-04).
+Diagrams and contracts shared by all labs (Lab 01-04).
 
-| Файл | Содержимое |
+| File | Contents |
 |---|---|
-| [architecture.md](architecture.md) | Структура репозитория, зависимости пакетов, слои common/лабы |
-| [data-contracts.md](data-contracts.md) | Контракты данных: каталог документов, выдержки, схемы индексов ES |
-| [diagrams/](diagrams/) | Схемы SVG: система, компоненты и по одной диаграмме на каждую лабу |
+| [architecture.md](architecture.md) | Repository structure, package dependencies, common/lab layers |
+| [data-contracts.md](data-contracts.md) | Data contracts: document catalog, excerpts, ES index schemas |
+| [diagrams/](diagrams/) | SVG diagrams: system, components, and one diagram per lab |
 
-![Общая схема системы](diagrams/pipeline.svg)
+![System overview](diagrams/pipeline.svg)
 
-*Верхнеуровневая схема: четыре лабы как конвейер над общим `common/anlp_core`.*
+*High-level diagram: four labs as a pipeline over the shared `common/anlp_core`.*
 
-Каждая лаба дополнительно описывает свои детали в собственном `README.md`
-(это основной отчёт по лабе).
+Each lab describes its own details in its `README.md` (the main report for that lab).
