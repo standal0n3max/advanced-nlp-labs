@@ -85,3 +85,60 @@
 - Повторный ingestion неизменённого документа не создаёт дубль (те же `document_id`/`fragment_id`).
 - Размерность `embedding` совпадает с `LAB03_EMBEDDING_DIM` (иначе ingestion падает заранее).
 - `manifest.json` (`document_id`/`path`/`title`/`hash`) — замороженный снимок корпуса для Lab 04.
+
+## Temporal-контракты и отчёты (Lab 04)
+
+Реализация — `lab04-temporal/anlp_temporal/contracts.py` (sandbox-safe pydantic,
+импортирует только `pydantic`), реестр — `anlp_temporal/reports.py`.
+
+### Вход/выход Workflow (`contracts.py`)
+
+| Модель | Поля | Роль |
+|---|---|---|
+| `IngestRequest` | `folder`, `batch_id`, `policy` | вход `IngestWorkflow` |
+| `ActivityPolicy` | `maximum_attempts`, `heartbeat_seconds`, `start_to_close_seconds` | retry/timeout Activity |
+| `IngestSummary` | `documents`, `fragments`, `batch_id`, `status` | выход `IngestWorkflow` |
+| `ReportScope` | `document_ids` (tuple), `corpus_hash` | замороженный scope анализа |
+| `AnalyzeRequest` | `period`, `scope`, `policy` | вход `analyze_activity` |
+| `ReportDraft` | `report_id`, `period`, `title`, `draft_path`, `corpus_hash`, `documents_covered`, `documents_total`, `status` | выход анализа (текст — в файле) |
+| `ReportRef` | `report_id`, `path`, `period`, `documents_covered`, `documents_total`, `status` | выход `TopicReportWorkflow` |
+
+Через Temporal history идут только эти лёгкие модели: крупный markdown-отчёт живёт в
+файле `_reports/topics_<period>.md`, а черновик анализа — в `_reports/draft_<period>.md`.
+
+### Отчёт на L0 — индекс `anlp_l0_reports`
+
+| Поле | Тип | Смысл |
+|---|---|---|
+| `report_id` | keyword | `sha1(period)[:32]` — `_id` записи (идемпотентный upsert) |
+| `period` | keyword | Период отчёта (`YYYY-MM-DDTHH:MM`) |
+| `path` | keyword | `_reports/topics_<period>.md` |
+| `title` | text | Заголовок отчёта |
+| `created_at` | date | Время публикации (UTC) |
+| `documents_covered`, `documents_total` | integer | Покрытие scope |
+| `status` | keyword | `completed` \| `partial` |
+| `corpus_hash` | keyword | `sha1` отсортированного списка `document_id` замороженного scope |
+
+Отдельный индекс (**не** `anlp_l0`) — чтобы отчёты не становились входными данными
+анализа (ТЗ Lab 04:509). «Entry in corpus structure» (ТЗ:536) — запись в
+`anlp_l0_reports` + `_reports/index.json`.
+
+### `_reports/index.json`
+
+```json
+{"latest": "<report_id>", "reports": [
+  {"report_id": "...", "period": "...", "path": "_reports/topics_<period>.md",
+   "title": "...", "created_at": "...", "documents_covered": 16,
+   "documents_total": 16, "status": "completed"}]}
+```
+
+Идемпотентность: запись обновляется по `report_id` (повтор не плодит дубль), `latest`
+указывает на последний отчёт. Отчёт открывается «с L0» через CLI `reports`/`reports-open`.
+
+### Durable-ключи (`anlp_harness.state.StateStore`)
+
+`ingest:<batch_id>` (Task 1) и `report:<period>` (Task 2), общий `task_id =
+"lab04-temporal"`. Ключ ставится **внутри Activity после успешной записи** (L0/L1/L2 +
+статус для ингеста; после публикации для отчёта), поэтому падение run не теряет
+файл/отчёт, а повтор не создаёт дубль. `indexing_status` корпуса (`indexed`/`error`)
+подтверждается в `catalog.json` (ТЗ:493).

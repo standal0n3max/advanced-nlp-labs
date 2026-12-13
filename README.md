@@ -11,9 +11,9 @@
 | Lab 01 | `anlp-agent` | Agent: LangGraph ReAct, 8 tools, MCP, skills | [lab01-agent/README.md](lab01-agent/README.md) |
 | Lab 02 | `anlp-harness` | Harness: контекст, guardrails, восстановление | [lab02-harness/README.md](lab02-harness/README.md) |
 | Lab 03 | `anlp-nav` | Hybrid navigational search (L0/L1/L2) | [lab03-navigation/README.md](lab03-navigation/README.md) |
-| Lab 04 | `anlp-temporal` | Temporal: авто-ингест и отчёты по темам | `lab04-temporal/README.md` |
+| Lab 04 | `anlp-temporal` | Temporal: авто-ингест и отчёты по темам | [lab04-temporal/README.md](lab04-temporal/README.md) |
 
-Lab 01–03 сданы (теги `lab01`, `lab02`, `lab03`). Lab 04 — в работе.
+Lab 01–04 сданы (теги `lab01`, `lab02`, `lab03`, `lab04`).
 
 ## Структура
 
@@ -64,14 +64,27 @@ uv run anlp-nav ingest --folder workspace/data
 uv run anlp-nav --task-id demo chat
 ```
 
+Lab 04 (Temporal: авто-ингест + отчёты по темам) — нужен Temporal dev-server:
+
+```bash
+brew install temporal                       # или docker-fallback, см. README лабы
+temporal server start-dev &                 # gRPC :7233, UI :8233
+uv run anlp-temporal worker &               # Worker (Workflows + Activities)
+uv run python lab04-temporal/seed_lab04_corpus.py   # корпус + manifest/catalog
+uv run anlp-temporal detect-watch           # детектор сам стартует ингест новых файлов
+uv run python -m anlp_temporal.bootstrap_es # индекс отчётов anlp_l0_reports
+uv run anlp-temporal schedule-create --interval 300  # расписание отчётов
+uv run anlp-temporal reports                # реестр отчётов (_reports/index.json)
+```
+
 Подробности по каждой лабе — в её `README.md`.
 
 ## Разработка
 
 ```bash
-uv run pytest -q                               # все тесты (common + lab01–03)
-uv run pytest lab03-navigation -q              # тесты отдельной лабы
-uv run mypy --strict common lab01-agent lab02-harness lab03-navigation
+uv run pytest -q                               # все тесты (common + lab01–04)
+uv run pytest lab04-temporal -q                # тесты отдельной лабы
+uv run mypy --strict common lab01-agent lab02-harness lab03-navigation lab04-temporal
 uv run pyright
 ```
 
