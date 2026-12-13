@@ -1,0 +1,13 @@
+{"ts": "2026-12-13T06:32:02.679914+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "message", "role": "user", "content": "Show the contents of data/search via ls. Change nothing. Always answer in English."}
+{"ts": "2026-12-13T06:32:02.688157+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "graph", "node": "ModelCallLimitMiddleware.before_model"}
+{"ts": "2026-12-13T06:32:04.106281+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "graph", "node": "model"}
+{"ts": "2026-12-13T06:32:04.107985+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "graph", "node": "ModelCallLimitMiddleware.after_model"}
+{"ts": "2026-12-13T06:32:04.109683+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "graph", "node": "ToolCallLimitMiddleware.after_model"}
+{"ts": "2026-12-13T06:32:04.111306+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "tool_call", "name": "ls", "args": {"path": "data/search"}, "call_id": "call-e4b28fcd-e189-4bf2-9316-1ed4e36ce15f"}
+{"ts": "2026-12-13T06:32:04.114110+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "tool_result", "name": "ls", "call_id": "call-e4b28fcd-e189-4bf2-9316-1ed4e36ce15f", "result": "{\"ok\": true, \"path\": \"data/search\", \"entries\": [{\"name\": \"indexes_elastic.md\", \"type\": \"file\", \"size\": 326}, {\"name\": \"search_basics.md\", \"type\": \"file\", \"size\": 439}, {\"name\": \"search_ranking.md\", \"type\": \"file\", \"size\": 299}, {\"name\": \"vector_search.md\", \"type\": \"file\", \"size\": 237}], \"count\": 4}"}
+{"ts": "2026-12-13T06:32:04.115442+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "graph", "node": "tools"}
+{"ts": "2026-12-13T06:32:04.116560+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "graph", "node": "ModelCallLimitMiddleware.before_model"}
+{"ts": "2026-12-13T06:32:05.266215+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "graph", "node": "model"}
+{"ts": "2026-12-13T06:32:05.267730+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "graph", "node": "ModelCallLimitMiddleware.after_model"}
+{"ts": "2026-12-13T06:32:05.271851+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "graph", "node": "ToolCallLimitMiddleware.after_model"}
+{"ts": "2026-12-13T06:32:05.272127+00:00", "run_id": "ec7eaafd6372438d984e27f67785e5d4", "kind": "message", "role": "agent", "content": "Contents of `data/search` (4 files, nothing changed):\n\n| Name | Type | Size |\n|---|---|---|\n| indexes_elastic.md | file | 326 B |\n| search_basics.md | file | 439 B |\n| search_ranking.md | file | 299 B |\n| vector_search.md | file | 237 B |\n\nSummary: read-only listing, no files were moved, modified, indexed, or registered."}

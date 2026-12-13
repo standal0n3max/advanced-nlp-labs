@@ -1,20 +1,20 @@
 # Baseline vs harness
 
-Один и тот же вход, одна и та же модель/сеть. Числа — из последнего реального
-прогона (модель `deepseek/deepseek-v4.1-flash`, рабочее окно `HARNESS_WORKING_CONTEXT_LIMIT=25000`).
-Улучшение не предполагается: harness может тратить больше токенов (guardrails,
-компактификация), но держит пиковый контекст ниже и сохраняет факты.
+Same input, same model/network. Numbers come from the last real run
+(model `deepseek/deepseek-v4.1-flash`, working window `HARNESS_WORKING_CONTEXT_LIMIT=25000`).
+No improvement is assumed: the harness may spend more tokens (guardrails,
+compaction) but keeps peak context lower and retains the facts.
 
-| Метрика | baseline | harness |
+| Metric | baseline | harness |
 |---|---|---|
-| Успех | True | True |
-| Пиковый контекст (токены) | 17562 | 4676 |
-| Input-токены | 65408 | 200903 |
-| Output-токены | 4157 | 14447 |
-| Вызовов инструментов | 24 | 11 |
-| Вызовов модели | 7 | 4 |
-| Компактификаций | 0 | 2 |
-| Время (с) | 20.514 | 63.843 |
-| Сохранённых фактов | 5 | 4 |
+| Success | True | True |
+| Peak context (tokens) | 25624 | 9422 |
+| Input tokens | 117745 | 236490 |
+| Output tokens | 7190 | 19791 |
+| Tool calls | 28 | 11 |
+| Model calls | 8 | 4 |
+| Compactions | 0 | 3 |
+| Time (s) | 38.081 | 109.499 |
+| Retained facts | 5 | 4 |
 
-Примечания: компактификаций: 2
+Notes: compactions: 3
