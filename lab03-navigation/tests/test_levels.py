@@ -1,4 +1,4 @@
-"""M1: детерминированное построение L0/L1/L2 и валидация контрактов."""
+"""Deterministic L0/L1/L2 building and contract validation."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ DOC = """# Заголовок документа
 
 
 def test_document_id_is_deterministic_and_path_based() -> None:
-    """document_id стабилен и зависит от относительного пути."""
+    """document_id is stable and derived from the relative path."""
     first = default_document_id("storage/01-replication.md")
     second = default_document_id("storage/01-replication.md")
     other = default_document_id("storage/02-sharding.md")
@@ -52,7 +52,7 @@ def test_document_id_is_deterministic_and_path_based() -> None:
 
 
 def test_build_levels_from_single_document(tmp_path: Path) -> None:
-    """L0/L1/L2 одного документа: секции, фрагменты, позиции, ссылки."""
+    """L0/L1/L2 of one document: sections, fragments, positions, references."""
     file_path = _write(tmp_path, "topic/doc.md", DOC)
     levels = build_document_levels(file_path, tmp_path, CORPUS_ID)
 
@@ -65,7 +65,7 @@ def test_build_levels_from_single_document(tmp_path: Path) -> None:
     assert levels.l0.l1_pointer == levels.l0.document_id
     assert levels.l0.path == "topic/doc.md"
 
-    # Секции: 3 заголовка (документ начинается с заголовка — преамбулы нет).
+    # Sections: 3 headings (the document starts with a heading — no preamble).
     assert len(levels.l1.structure) == 3
     assert [section.title for section in levels.l1.structure] == [
         "Заголовок документа",
@@ -73,7 +73,7 @@ def test_build_levels_from_single_document(tmp_path: Path) -> None:
         "Второй раздел",
     ]
 
-    # 4 абзаца -> 4 фрагмента с позициями 1..4.
+    # 4 paragraphs -> 4 fragments at positions 1..4.
     assert [fragment.position for fragment in levels.l2] == [1, 2, 3, 4]
     assert all(fragment.document_id == levels.l0.document_id for fragment in levels.l2)
     section_ids = {section.section_id for section in levels.l1.structure}
@@ -81,7 +81,7 @@ def test_build_levels_from_single_document(tmp_path: Path) -> None:
 
 
 def test_fragment_id_matches_lab01_excerpt_id(tmp_path: Path) -> None:
-    """fragment_id воспроизводится по формуле Lab 01 (совместимость ключей)."""
+    """fragment_id reproduces the Lab 01 formula (key compatibility)."""
     file_path = _write(tmp_path, "doc.md", DOC)
     levels = build_document_levels(file_path, tmp_path, CORPUS_ID)
     fragment = levels.l2[0]
@@ -92,7 +92,7 @@ def test_fragment_id_matches_lab01_excerpt_id(tmp_path: Path) -> None:
 
 
 def test_rebuild_is_stable(tmp_path: Path) -> None:
-    """Повторное построение даёт те же ID (воспроизводимость и дедуп)."""
+    """Rebuilding yields the same IDs (reproducibility and dedup)."""
     _write(tmp_path, "a/doc.md", DOC)
     first = build_corpus_levels(tmp_path, CORPUS_ID)
     second = build_corpus_levels(tmp_path, CORPUS_ID)
@@ -101,18 +101,18 @@ def test_rebuild_is_stable(tmp_path: Path) -> None:
 
 
 def test_long_paragraph_is_split(tmp_path: Path) -> None:
-    """Длинный абзац режется на фрагменты не длиннее лимита."""
+    """A long paragraph is split into fragments no longer than the limit."""
     body = "\n".join(f"строка {index}" for index in range(1, 101))
     file_path = _write(tmp_path, "long.md", f"# Док\n\n{body}\n")
     levels = build_document_levels(file_path, tmp_path, CORPUS_ID, max_fragment_lines=40)
     assert len(levels.l2) == 3
     assert all(fragment.end_line - fragment.start_line + 1 <= 40 for fragment in levels.l2)
-    # Позиции непрерывны 1..3.
+    # Positions are continuous 1..3.
     assert [fragment.position for fragment in levels.l2] == [1, 2, 3]
 
 
 def test_document_without_headings(tmp_path: Path) -> None:
-    """Документ без заголовков даёт одну секцию на весь текст."""
+    """A document without headings yields a single section for the whole text."""
     file_path = _write(tmp_path, "plain.md", "Просто текст.\n\nВторой абзац.\n")
     levels = build_document_levels(file_path, tmp_path, CORPUS_ID)
     assert len(levels.l1.structure) == 1
@@ -121,10 +121,10 @@ def test_document_without_headings(tmp_path: Path) -> None:
 
 
 def test_exclude_dirs_filters_corpus(tmp_path: Path) -> None:
-    """Аддитивный `exclude_dirs` исключает служебные каталоги из корпуса.
+    """The additive `exclude_dirs` filters service directories out of the corpus.
 
-    По умолчанию (пустой кортеж) поведение не меняется; с `("_reports",)` файлы
-    отчётов не попадают в L0/L1/L2 — Lab 04 держит отчёты вне входных данных анализа.
+    By default (an empty tuple) the behavior is unchanged; with `("_reports",)` the report
+    files never reach L0/L1/L2 — Lab 04 keeps reports outside the analysis inputs.
     """
     _write(tmp_path, "topic/doc.md", DOC)
     _write(tmp_path, "_reports/topics_2026.md", "# Отчёт\n\nТема.\n")
@@ -138,7 +138,7 @@ def test_exclude_dirs_filters_corpus(tmp_path: Path) -> None:
 
 
 def test_iter_corpus_files_exclude_dirs(tmp_path: Path) -> None:
-    """`iter_corpus_files` пропускает файлы из исключённых каталогов."""
+    """`iter_corpus_files` skips files in excluded directories."""
     _write(tmp_path, "a.md", "# A\n")
     _write(tmp_path, "_reports/b.md", "# B\n")
     _write(tmp_path, "sub/_reports/c.md", "# C\n")
@@ -149,7 +149,7 @@ def test_iter_corpus_files_exclude_dirs(tmp_path: Path) -> None:
 
 
 def test_empty_document(tmp_path: Path) -> None:
-    """Пустой документ не даёт фрагментов, но даёт L0/L1."""
+    """An empty document yields no fragments, but still yields L0/L1."""
     file_path = _write(tmp_path, "empty.md", "")
     levels = build_document_levels(file_path, tmp_path, CORPUS_ID)
     assert levels.l2 == []
@@ -158,7 +158,7 @@ def test_empty_document(tmp_path: Path) -> None:
 
 
 def test_validate_levels_accepts_corpus(corpus_dir: Path) -> None:
-    """Валидация проходит на сгенерированном корпусе."""
+    """Validation passes on the generated corpus."""
     levels = build_corpus_levels(corpus_dir, CORPUS_ID)
     validate_levels(levels)
     assert len(levels.l0) >= 40
@@ -166,16 +166,16 @@ def test_validate_levels_accepts_corpus(corpus_dir: Path) -> None:
 
 
 def test_validate_levels_rejects_unknown_document(corpus_dir: Path) -> None:
-    """Фрагмент с неизвестным document_id отклоняется валидатором."""
+    """A fragment with an unknown document_id is rejected by the validator."""
     levels = build_corpus_levels(corpus_dir, CORPUS_ID)
-    broken = levels.l2[0].model_copy(update={"document_id": "нет-такого"})
+    broken = levels.l2[0].model_copy(update={"document_id": "no-such-doc"})
     levels.l2[0] = broken
     with pytest.raises(ValueError):
         validate_levels(levels)
 
 
 def test_validate_levels_rejects_bad_fragment_id(corpus_dir: Path) -> None:
-    """Подделанный fragment_id не воспроизводится — ошибка валидации."""
+    """A forged fragment_id does not reproduce — a validation error."""
     levels = build_corpus_levels(corpus_dir, CORPUS_ID)
     levels.l2[0] = levels.l2[0].model_copy(update={"fragment_id": "deadbeef"})
     with pytest.raises(ValueError):

@@ -1,7 +1,7 @@
-"""Схемы данных Lab 01: каталог документов и выдержки Elasticsearch.
+"""Lab 01 data schemas: the document catalog and Elasticsearch excerpts.
 
-Эти контракты — фундамент для Lab 03: от совпадения в Elasticsearch можно перейти
-к исходному файлу, его папке и соседним строкам.
+These contracts are the foundation for Lab 03: a match in Elasticsearch maps back
+to the source file, its folder, and neighboring lines.
 """
 
 from __future__ import annotations
@@ -15,10 +15,11 @@ IndexingStatus = Literal["indexed", "pending", "error", "empty"]
 
 
 class CatalogDocument(BaseModel):
-    """Запись сервисного каталога (`workspace/catalog.json`).
+    """An entry of the service catalog (`workspace/catalog.json`).
 
-    `document_id` — стабильный UUID, не выводится из пути и переживает `move`.
-    `content_hash` — хэш содержимого (не имени/пути); при перемещении сохраняется.
+    `document_id` is a stable UUID: it is not derived from the path and survives a
+    `move`. `content_hash` is the hash of the content (not of the name or path); it
+    is preserved on a move.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -33,10 +34,10 @@ class CatalogDocument(BaseModel):
 
 
 class Excerpt(BaseModel):
-    """Выдержка — точный фрагмент исходного текста с ссылками на строки.
+    """An excerpt: an exact fragment of the source text with line references.
 
-    `excerpt_id` — стабильный ключ диапазона внутри версии документа:
-    повторная индексация тех же строк использует тот же ключ (дедупликация).
+    `excerpt_id` is a stable key for a line range within one document version:
+    re-indexing the same lines reuses the same key (deduplication).
     """
 
     model_config = ConfigDict(extra="forbid")

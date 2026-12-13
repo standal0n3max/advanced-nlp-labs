@@ -1,7 +1,7 @@
-"""M6: CLI-поверхность Lab 03 — парсер и coverage.
+"""The Lab 03 CLI surface: the parser and coverage.
 
-Синхронные команды (парсер, `coverage_report`) проверяются без сети и ES;
-async-команды (`ask`/`chat`) требуют ES/LLM и проверяются в реальном прогоне
+Synchronous commands (the parser, `coverage_report`) are tested without network or ES;
+the async commands (`ask`/`chat`) need ES/LLM and are exercised in a real run
 (`traces/*.jsonl`).
 """
 
@@ -13,10 +13,10 @@ from anlp_nav.cli import build_parser, coverage_report
 from anlp_nav.registry import CoverageRegistry
 
 
-def test_parser_has_all_m6_commands() -> None:
-    """CLI содержит все команды M3–M6."""
+def test_parser_has_all_commands() -> None:
+    """The CLI has every command."""
     parser = build_parser()
-    actions = [a for a in parser._actions if a.dest == "cmd"]  # noqa: SLF001 - проверка парсера
+    actions = [a for a in parser._actions if a.dest == "cmd"]  # noqa: SLF001 - parser inspection
     choices = set(actions[0].choices or {})
     assert {
         "bootstrap-es", "ingest", "nav", "search", "ask", "chat", "coverage",
@@ -25,7 +25,7 @@ def test_parser_has_all_m6_commands() -> None:
 
 
 def test_parser_accepts_ask_and_limits() -> None:
-    """`ask` принимает текст, `limits` — числовые лимиты."""
+    """`ask` takes text; `limits` takes numeric limits."""
     parser = build_parser()
     ask = parser.parse_args(["ask", "что такое кворум?"])
     assert ask.cmd == "ask" and ask.text == "что такое кворум?"
@@ -34,7 +34,7 @@ def test_parser_accepts_ask_and_limits() -> None:
 
 
 def test_coverage_report_prints_registry(tmp_path: Path) -> None:
-    """`coverage_report` печатает статус и покрытие из durable-реестра."""
+    """`coverage_report` prints the status and coverage from the durable registry."""
     path = tmp_path / "coverage.sqlite"
     registry = CoverageRegistry(path)
     registry.init_run("demo:exhaustive", scope="storage")
@@ -49,12 +49,12 @@ def test_coverage_report_prints_registry(tmp_path: Path) -> None:
 
 
 def test_coverage_report_missing_registry(tmp_path: Path) -> None:
-    """Без реестра `coverage` возвращает код 1 (понятная ошибка)."""
+    """Without a registry, `coverage` returns code 1 (a clear error)."""
     assert coverage_report(tmp_path / "coverage.sqlite", "demo") == 1
 
 
 def test_coverage_report_unknown_task(tmp_path: Path) -> None:
-    """Задача обхода отсутствует в реестре — код 1."""
+    """The scan task is absent from the registry — code 1."""
     path = tmp_path / "coverage.sqlite"
     CoverageRegistry(path).close()
     assert coverage_report(path, "unknown") == 1

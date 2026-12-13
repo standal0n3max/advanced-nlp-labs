@@ -1,27 +1,25 @@
-"""M3 — Temporal Schedule для периодических отчётов (Task 2).
+"""A Temporal Schedule for periodic reports.
 
-Schedule запускает `TopicReportWorkflow` по интервалу `TEMPORAL_REPORT_INTERVAL_SECONDS`
-и управляется из CLI (`schedule-create`/`schedule-list`/`schedule-trigger`/
+The Schedule starts `TopicReportWorkflow` every `TEMPORAL_REPORT_INTERVAL_SECONDS` and is
+managed from the CLI (`schedule-create`/`schedule-list`/`schedule-trigger`/
 `schedule-pause`/`schedule-stop`):
 
 - **create** — `client.create_schedule(TEMPORAL_SCHEDULE_ID, Schedule(...))`
-  **позиционно** (`id` первым аргументом, не `id=`): интервал — `ScheduleSpec(
-  intervals=[ScheduleIntervalSpec(every=...)])`, политика перекрытия —
-  `SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP)` (при длинном анализе и коротком
-  интервале прогоны не накапливаются);
-- **pause** — `ScheduleHandle.pause(note=...)` (останавливает запуски, сохраняя
-  расписание и историю);
-- **stop** — `ScheduleHandle.delete()` (прямое требование ТЗ:516 «create/stop the
-  Schedule»);
-- **trigger** — `ScheduleHandle.trigger()` (немедленный прогон для демо).
+  **positionally** (`id` first, not `id=`): the interval is `ScheduleSpec(
+  intervals=[ScheduleIntervalSpec(every=...)])`, the overlap policy is
+  `SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP)` (a long analysis and a short interval
+  never pile up runs);
+- **pause** — `ScheduleHandle.pause(note=...)` (stops runs while keeping the schedule and
+  history);
+- **stop** — `ScheduleHandle.delete()` (removes the schedule);
+- **trigger** — `ScheduleHandle.trigger()` (an immediate run for demos).
 
-Период отчёта формируется при срабатывании: аргумент Workflow пуст, поэтому период
-берёт детерминированный `workflow.now()` внутри Workflow (не `datetime.now()`).
-Повторный запуск за тот же период безопасен: `analyze_activity`/`publish_report_activity`
-идемпотентны по `report_id = sha1(period)` и durable-ключу `report:<period>`, а
-`ScheduleActionStartWorkflow(id=...)` Temporal дополняет временной меткой срабатывания,
-поэтому каждый запуск получает уникальный Workflow ID (иначе повторный триггер упёрся бы
-в уже занятый ID).
+The report period is formed on fire: the Workflow argument is empty, so the period comes from
+the deterministic `workflow.now()` inside the Workflow (not `datetime.now()`). A repeat run
+for the same period is safe: `analyze_activity`/`publish_report_activity` are idempotent by
+`report_id = sha1(period)` and the durable key `report:<period>`, while Temporal appends the
+fire timestamp to `ScheduleActionStartWorkflow(id=...)`, giving each run a unique Workflow ID
+(otherwise a repeat trigger would hit an occupied ID).
 """
 
 from __future__ import annotations
@@ -47,7 +45,7 @@ from anlp_temporal.config import TemporalSettings, temporal_settings
 from anlp_temporal.contracts import ActivityPolicy, ReportRequest
 from anlp_temporal.workflows import TopicReportWorkflow
 
-# Конечное число попыток Activity отчёта по умолчанию в расписании.
+# The default finite number of report Activity attempts in the schedule.
 DEFAULT_SCHEDULE_ATTEMPTS = 3
 
 
@@ -58,13 +56,13 @@ def build_schedule(
     interval_seconds: float | None = None,
     policy_attempts: int = DEFAULT_SCHEDULE_ATTEMPTS,
 ) -> Schedule:
-    """Собрать `Schedule` для `TopicReportWorkflow`: интервал + overlap=SKIP.
+    """Build the `Schedule` for `TopicReportWorkflow`: an interval plus overlap=SKIP.
 
-    Аргумент Workflow — `ReportRequest` с пустым периодом: реальный период берёт
-    Workflow из `workflow.now()` при срабатывании (детерминированно). Политика ретраев
-    Activity — та же, что у остальных задач лабы. `id` задаём как префикс: Temporal
-    дополняет его временной меткой срабатывания, поэтому каждый запуск уникален и
-    повторный `trigger` не конфликтует по Workflow ID.
+    The Workflow argument is a `ReportRequest` with an empty period: the real period comes
+    from `workflow.now()` when the Workflow fires (deterministically). The Activity retry
+    policy matches the rest of the lab. `id` is a prefix that Temporal extends with the fire
+    timestamp, so every run is unique and a repeat `trigger` never conflicts on the Workflow
+    ID.
     """
     every = interval_seconds if interval_seconds is not None else settings.report_interval_seconds
     policy = ActivityPolicy(
@@ -90,7 +88,7 @@ async def create_schedule(
     *,
     interval_seconds: float | None = None,
 ) -> ScheduleHandle:
-    """Создать расписание отчётов (id из настроек). `id` передаётся **позиционно**."""
+    """Create the report schedule (id from settings). `id` is passed **positionally**."""
     cfg = settings if settings is not None else temporal_settings()
     schedule = build_schedule(cfg, interval_seconds=interval_seconds)
     return await client.create_schedule(cfg.schedule_id, schedule)
@@ -98,11 +96,11 @@ async def create_schedule(
 
 @beartype
 async def list_schedules(client: Client) -> list[dict[str, Any]]:
-    """Список расписаний: id, интервал и признак паузы (для CLI `schedule-list`).
+    """List schedules: id, interval, and paused flag (for the `schedule-list` CLI command).
 
-    Аннотация `Client.list_schedules` в SDK неточна (помечена как возвращающая
-    `ScheduleAsyncIterator`, хотя это `async def`) — приводим к `Any` и итерируем.
-    `schedule` в описании может быть `None` (raw-форма), поэтому проверяем.
+    The `Client.list_schedules` annotation in the SDK is inaccurate (marked as returning
+    `ScheduleAsyncIterator` although it is an `async def`), so we cast to `Any` and iterate.
+    The `schedule` in the description can be `None` (raw form), so we check.
     """
     result: list[dict[str, Any]] = []
     iterator = await cast("Any", client.list_schedules())
@@ -127,7 +125,7 @@ async def list_schedules(client: Client) -> list[dict[str, Any]]:
 
 @beartype
 def schedule_handle(client: Client, settings: TemporalSettings | None = None) -> ScheduleHandle:
-    """Хэндл расписания по id из настроек (без обращения к серверу)."""
+    """The schedule handle by id from settings (no server call)."""
     cfg = settings if settings is not None else temporal_settings()
     return client.get_schedule_handle(cfg.schedule_id)
 
@@ -136,7 +134,7 @@ def schedule_handle(client: Client, settings: TemporalSettings | None = None) ->
 async def trigger_schedule(
     client: Client, settings: TemporalSettings | None = None
 ) -> None:
-    """Немедленно запустить один прогон расписания (демо/тест)."""
+    """Immediately start one schedule run (demo/test)."""
     await schedule_handle(client, settings).trigger()
 
 
@@ -144,13 +142,13 @@ async def trigger_schedule(
 async def pause_schedule(
     client: Client, settings: TemporalSettings | None = None, *, note: str = "paused by CLI"
 ) -> None:
-    """Поставить расписание на паузу (запуски прекращаются, расписание сохраняется)."""
+    """Pause the schedule (runs stop, the schedule is preserved)."""
     await schedule_handle(client, settings).pause(note=note)
 
 
 @beartype
 async def stop_schedule(client: Client, settings: TemporalSettings | None = None) -> None:
-    """Удалить расписание (ТЗ:516 «stop the Schedule»)."""
+    """Delete the schedule."""
     await schedule_handle(client, settings).delete()
 
 

@@ -1,20 +1,19 @@
-"""Генератор компактного корпуса Lab 04 (детерминированный).
+"""Deterministic generator of the compact Lab 04 corpus.
 
-Lab 04 работает поверх корпуса Lab 03; для **трактуемого** реального прогона анализа
-тем (LLM обходит L1 всех документов scope) корпус уменьшен до 12 документов
-(4 темы × 3 документа) + отдельный файл новой темы для сценария роста. Формат
-документов и метаданных — как в `lab03-navigation/tests/seed_corpus.py`
-(`anlp_nav.levels.build_corpus_levels`), поэтому `document_id`/`fragment_id`
-детерминированы и совместимы с Lab 03.
+Lab 04 runs on top of the Lab 03 corpus; to make a topic analysis run **tractable** (the LLM
+walks L1 of every document in scope), the corpus is reduced to 12 documents (4 themes × 3
+documents) plus a separate new-theme file for the growth scenario. The document and metadata
+format matches `lab03-navigation/tests/seed_corpus.py`
+(`anlp_nav.levels.build_corpus_levels`), so `document_id`/`fragment_id` are deterministic and
+Lab 03-compatible.
 
-Пишет:
+It writes:
 
-- файлы корпуса в `workspace/data/<тема>/<NN>-<slug>.md`;
-- `workspace/manifest.json` — замороженный листинг (`document_id`, `path`, `title`,
-  `hash`);
-- `workspace/catalog.json` — Lab 01-совместимый каталог.
+- corpus files to `workspace/data/<theme>/<NN>-<slug>.md`;
+- `workspace/manifest.json` — a frozen listing (`document_id`, `path`, `title`, `hash`);
+- `workspace/catalog.json` — a Lab 01-compatible catalog.
 
-Запуск (из корня `advanced-nlp-labs/`):
+Run (from the `advanced-nlp-labs/` root):
 
     uv run python lab04-temporal/seed_lab04_corpus.py
 """
@@ -32,7 +31,7 @@ from anlp_nav.config import CORPUS_ID
 from anlp_nav.levels import build_corpus_levels, validate_levels
 from anlp_temporal.config import TEMPORAL_LAB
 
-# 4 темы × 3 документа = 12 документов базового корпуса.
+# 4 themes × 3 documents = 12 documents in the base corpus.
 THEMES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     (
         "storage",
@@ -56,7 +55,7 @@ THEMES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     ),
 )
 
-# Файл новой темы для сценария роста корпуса (кладётся в `input/`, не в базовый корпус).
+# The new-theme file for the corpus-growth scenario (placed in `input/`, not in the base corpus).
 GROWTH_THEME = ("observability", "Наблюдаемость")
 GROWTH_TOPIC = ("Трейсинг", "tracing")
 
@@ -82,7 +81,7 @@ def _document_text(
     related: str,
     related_title: str,
 ) -> str:
-    """Собрать текст документа: 4 секции, контрольный факт, кросс-ссылка."""
+    """Assemble the document text: 4 sections, the control fact, and a cross-reference."""
     sections: list[tuple[str, list[str]]] = [
         (
             "Обзор",
@@ -125,7 +124,7 @@ def _document_text(
 
 @beartype
 def _document_plan() -> list[tuple[str, str, str, str, str | None]]:
-    """План базового корпуса: (относительный путь, заголовок, категория, текст, факт)."""
+    """The base-corpus plan: (relative path, title, category, text, fact)."""
     fact_by_path = {path: fact for fact, path in CONTROL_FACTS}
     flat_paths: list[tuple[str, str]] = []
     for theme_slug, theme_title, topics in THEMES:
@@ -145,7 +144,7 @@ def _document_plan() -> list[tuple[str, str, str, str, str | None]]:
 
 @beartype
 def growth_document() -> tuple[str, str]:
-    """Текст и относительный путь файла новой темы (для сценария роста корпуса)."""
+    """The text and relative path of the new-theme file (for the corpus-growth scenario)."""
     theme_slug, theme_title = GROWTH_THEME
     topic_title, topic_slug = GROWTH_TOPIC
     path = f"{theme_slug}/01-{topic_slug}.md"
@@ -155,7 +154,7 @@ def growth_document() -> tuple[str, str]:
 
 @beartype
 def clear_corpus(data_dir: Path) -> None:
-    """Удалить прежние документы корпуса, сохранив служебную папку `_reports/`."""
+    """Delete previous corpus documents, keeping the service `_reports/` folder."""
     if not data_dir.exists():
         return
     for child in data_dir.iterdir():
@@ -169,7 +168,7 @@ def clear_corpus(data_dir: Path) -> None:
 
 @beartype
 def seed() -> dict[str, int]:
-    """Создать базовый корпус Lab 04 и записать manifest/catalog. Вернуть метрики."""
+    """Create the base Lab 04 corpus and write manifest/catalog. Return the metrics."""
     cfg = settings_for_lab(TEMPORAL_LAB)
     data_dir = cfg.workspace_root / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -210,4 +209,4 @@ def seed() -> dict[str, int]:
 if __name__ == "__main__":
     metrics = seed()
     cfg = settings_for_lab(TEMPORAL_LAB)
-    print(f"Корпус Lab 04 создан в {cfg.workspace_root / 'data'}: {metrics}")
+    print(f"Lab 04 corpus created in {cfg.workspace_root / 'data'}: {metrics}")

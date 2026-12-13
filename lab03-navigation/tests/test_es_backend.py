@@ -1,8 +1,8 @@
-"""M3: ElasticBackend — построение ES-запросов и разбор ответов на фейковом клиенте.
+"""The ElasticBackend: ES query building and response parsing on a fake client.
 
-Живой Elasticsearch для юнит-тестов не нужен: фейковый клиент хранит записи и
-умеет минимальный поиск (подстрока/терм), достаточный для проверки того, что
-бэкенд формирует корректные запросы и разбирает ответы.
+Unit tests need no live Elasticsearch: the fake client stores records and offers a minimal
+search (substring/term) that is enough to check that the backend builds correct queries and
+parses responses.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from . import seed_corpus
 
 
 class FakeIndices:
-    """Заглушка `indices` (refresh)."""
+    """A stub for `indices` (refresh)."""
 
     def __init__(self) -> None:
         self.refreshed: list[str] = []
@@ -32,7 +32,7 @@ class FakeIndices:
 
 
 class FakeSearchClient:
-    """Фейковый ES: хранит `_source` и умеет минимальный поиск/получение."""
+    """A fake ES: stores `_source` and offers a minimal search/get."""
 
     def __init__(self) -> None:
         self.docs: dict[tuple[str, str], dict[str, Any]] = {}
@@ -53,7 +53,7 @@ class FakeSearchClient:
         sources = [src for (idx, _id), src in self.docs.items() if idx == index]
         query = body.get("query", {})
         matched = [src for src in sources if self._matches(src, query)]
-        # Сортировка по path/position, если запрошена.
+        # Sort by path/position if requested.
         for sort in body.get("sort", []):
             for field in sort:
                 matched.sort(key=lambda src: str(src.get(field, "")))
@@ -69,7 +69,7 @@ class FakeSearchClient:
 
     @staticmethod
     def _matches(source: dict[str, Any], query: dict[str, Any]) -> bool:
-        """Минимальный матчер: match_all / term / match / match_phrase / bool."""
+        """A minimal matcher: match_all / term / match / match_phrase / bool."""
         if not query or "match_all" in query:
             return True
         if "term" in query:
@@ -90,7 +90,7 @@ class FakeSearchClient:
 
 
 def _setup(tmp_path: Path) -> tuple[ElasticBackend, NavSettings, FakeSearchClient]:
-    """Построить корпус, записать в фейковый ES и вернуть ES-бэкенд."""
+    """Build the corpus, write it to the fake ES, and return the ES backend."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     levels = build_corpus_levels(data_dir, CORPUS_ID)
@@ -102,7 +102,7 @@ def _setup(tmp_path: Path) -> tuple[ElasticBackend, NavSettings, FakeSearchClien
 
 
 def test_full_text_query_targets_level_field(tmp_path: Path) -> None:
-    """Full-text строит `match` по полю уровня (summary для L1, text для L2)."""
+    """Full-text builds a `match` on the level field (summary for L1, text for L2)."""
     backend, _settings, fake = _setup(tmp_path)
     backend.full_text("l1", "поиск", scope=None, page=1, page_size=5, complete=False, cursor=None)
     assert "match" in fake.last_body["query"]
@@ -112,7 +112,7 @@ def test_full_text_query_targets_level_field(tmp_path: Path) -> None:
 
 
 def test_grep_confirms_substring(tmp_path: Path) -> None:
-    """grep использует match_phrase и подтверждает подстроку в коде."""
+    """grep uses match_phrase and confirms the substring in code."""
     backend, _settings, _fake = _setup(tmp_path)
     page = backend.grep(
         "l2", "FACT-CONTROL", scope=None, page=1, page_size=100, complete=True, cursor=None
@@ -122,7 +122,7 @@ def test_grep_confirms_substring(tmp_path: Path) -> None:
 
 
 def test_scope_builds_bool_filter(tmp_path: Path) -> None:
-    """scope оборачивает запрос в bool с prefix-фильтром по path."""
+    """scope wraps the query in a bool with a prefix filter on path."""
     backend, _settings, fake = _setup(tmp_path)
     backend.full_text("l2", "поиск", scope="storage", page=1, page_size=5, complete=False, cursor=None)
     query = fake.last_body["query"]
@@ -131,7 +131,7 @@ def test_scope_builds_bool_filter(tmp_path: Path) -> None:
 
 
 def test_l0_list_and_navigation(tmp_path: Path) -> None:
-    """Листинг L0, получение L1 и чтение L2-фрагмента с соседями."""
+    """The L0 listing, getting L1, and reading an L2 fragment with neighbors."""
     backend, _settings, _fake = _setup(tmp_path)
     documents, total, _cursor = backend.list_l0(page=1, page_size=5, complete=False, cursor=None)
     assert total >= 40
@@ -146,17 +146,17 @@ def test_l0_list_and_navigation(tmp_path: Path) -> None:
 
 
 def test_backend_supports_vector_with_embed_fn(tmp_path: Path) -> None:
-    """`elastic_backend` с функцией эмбеддингов включает векторный поиск."""
+    """`elastic_backend` with an embedding function enables vector search."""
     from anlp_nav.es_backend import elastic_backend
 
     settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
-    client = Elasticsearch("http://localhost:9200")  # конструктор не подключается к сети
+    client = Elasticsearch("http://localhost:9200")  # the constructor does not connect
     backend = elastic_backend(settings, client=client, embed_fn=lambda texts: [[0.0] for _ in texts])
     assert backend.supports_vector is True
 
 
 def test_backend_disables_vector_without_embed_fn(tmp_path: Path) -> None:
-    """`allow_vector=False` оставляет векторный поиск выключенным (без сети)."""
+    """`allow_vector=False` keeps vector search off (no network)."""
     from anlp_nav.es_backend import elastic_backend
 
     settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))

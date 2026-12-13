@@ -1,7 +1,7 @@
-"""Сквозной сценарий Lab 01: организация, move, индексация, поиск.
+"""End-to-end Lab 01 scenario: organization, move, indexing, search.
 
-Запускается вручную (требует OpenRouter + Elasticsearch + MCP-сервер). Пишет трейс
-в traces/. Не является частью unit-тестов.
+Run manually (needs OpenRouter + Elasticsearch + the MCP server). Writes a trace
+to traces/. Not part of the unit tests.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from anlp_agent.agent import build_organizer_agent
 
 
 async def run(prompts: list[str], *, thread: str, label: str, no_mcp: bool = False) -> None:
-    """Прогнать последовательность запросов в одном диалоге."""
+    """Run a sequence of prompts within one conversation."""
     cfg = settings_for_lab("lab01-agent")
     cfg.runtime_dir.mkdir(parents=True, exist_ok=True)
     tracer = Tracer(cfg.traces_dir, label=label)
@@ -48,7 +48,7 @@ async def run(prompts: list[str], *, thread: str, label: str, no_mcp: bool = Fal
             if final_content:
                 tracer.message("agent", final_content)
                 print(f"agent> {final_content}")
-    print(f"\nТрейс: {tracer.path}")
+    print(f"\nTrace: {tracer.path}")
 
 
 if __name__ == "__main__":

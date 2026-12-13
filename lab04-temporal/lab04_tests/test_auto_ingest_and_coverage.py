@@ -1,15 +1,14 @@
-"""M4: тесты автоматического ингеста, покрытия scope и corpus-level промпта.
+"""Tests for auto-ingest, scope coverage, and the corpus-level prompt.
 
-Реальные прогоны M4 вскрыли три дефекта M1–M3, исправленные здесь и покрытые тестами:
+Real runs surfaced three defects in the earlier milestones, fixed here and covered by tests:
 
-1. `detect-watch` не запускал Workflow — «автоматический ингест» был ручным
-   (`start-ingest`). Теперь `run_detect_watch` **сам** стартует `IngestWorkflow`
-   с дедупом.
-2. Покрытие scope считалось по финальным сообщениям, которые сворачивает
-   компактификация (реальный прогон давал 1/14 при прочитанных 14 L1). Теперь
-   покрытие берётся из `tool_result`-событий трейса.
-3. `topic_review_prompt()` (corpus-level review) не использовался: анализ шёл под
-   общим `main_prompt()` Lab 03. Теперь харнесс анализа собирается с нашим промптом.
+1. `detect-watch` did not start a Workflow — "auto-ingest" was manual (`start-ingest`). Now
+   `run_detect_watch` starts `IngestWorkflow` **itself** with deduplication.
+2. Scope coverage was counted from the final messages, which compaction collapses (a real run
+   gave 1/14 with 14 L1 documents read). Now coverage comes from the trace `tool_result`
+   events.
+3. `topic_review_prompt()` (a corpus-level review) was unused: the analysis ran under the
+   shared Lab 03 `main_prompt()`. Now the analysis harness is built with our prompt.
 """
 
 from __future__ import annotations
@@ -39,7 +38,7 @@ from anlp_temporal.worker import build_worker
 from .conftest import write_input
 
 
-# --- 1. Автоматический ингест: detect-watch сам стартует Workflow ---
+# --- 1. Auto-ingest: detect-watch starts the Workflow itself ---
 
 
 async def test_detect_watch_starts_ingest_workflow(
@@ -48,11 +47,11 @@ async def test_detect_watch_starts_ingest_workflow(
     lab_root: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """`run_detect_watch` сам запускает `IngestWorkflow` на стабильный batch.
+    """`run_detect_watch` starts `IngestWorkflow` itself for a stable batch.
 
-    Без ручного `start-ingest`: детектор видит файл в `input/`, стартует Workflow,
-    Workflow завершается и возвращает `IngestSummary`. Это и есть Task 1 «без ручной
-    команды».
+    Without a manual `start-ingest`: the detector sees a file in `input/`, starts the
+    Workflow, and the Workflow completes and returns an `IngestSummary`. This is auto-ingest
+    "without a manual command".
     """
     target = temporal_env.client.service_client.config.target_host
     settings = make_temporal_settings(TEMPORAL_ADDRESS=target, TEMPORAL_TASK_QUEUE="q-watch")
@@ -69,7 +68,7 @@ async def test_detect_watch_starts_ingest_workflow(
             assert len(started) == 1
             assert started[0]["action"] == "ingest"
             assert started[0]["files"] == ["note.md"]
-            # Workflow действительно создан и завершён (дедуп по ID).
+            # The Workflow really was created and completed (deduplication by ID).
             handle = temporal_env.client.get_workflow_handle(
                 workflow_id_for(started[0]["batch_id"])
             )
@@ -85,7 +84,7 @@ async def test_detect_watch_skips_processed_batch(
     make_temporal_settings: Callable[..., TemporalSettings],
     lab_root: Path,
 ) -> None:
-    """Обработанный batch не запускает второй Workflow (durable-ключ)."""
+    """A processed batch starts no second Workflow (durable key)."""
     from anlp_temporal.activities import open_state_store
     from anlp_temporal.contracts import ingest_batch_key
     from anlp_temporal.detect import STATE_TASK_ID, batch_id_for
@@ -104,25 +103,25 @@ async def test_detect_watch_skips_processed_batch(
     assert started == []
 
 
-# --- 2. Покрытие scope из трейса (устойчиво к компактификации) ---
+# --- 2. Scope coverage from the trace (robust to compaction) ---
 
 
 def testcoverage_from_trace_reads_tool_results(tmp_path: Path) -> None:
-    """`coverage_from_trace` собирает `document_id` из `tool_result`-событий."""
+    """`coverage_from_trace` collects `document_id` values from `tool_result` events."""
     from anlp_core.trace import Tracer
 
     a, b, c = "a" * 32, "b" * 32, "c" * 32
     tracer = Tracer(tmp_path, label="t")
     tracer.tool_result("l1_structure", "c1", json.dumps({"ok": True, "document_id": a}))
     tracer.tool_result("l2_read", "c2", json.dumps({"fragment": {"document_id": b}}))
-    tracer.message("user", json.dumps({"document_id": c}))  # не tool_result
+    tracer.message("user", json.dumps({"document_id": c}))  # not a tool_result
 
     found = coverage_from_trace(tracer)
     assert found == {a, b}
 
 
 def testcoverage_from_trace_missing_file(tmp_path: Path) -> None:
-    """Отсутствующий трейс даёт пустое покрытие (без падения)."""
+    """A missing trace yields empty coverage (no crash)."""
     from anlp_core.trace import Tracer
 
     tracer = Tracer(tmp_path, label="absent")
@@ -130,26 +129,25 @@ def testcoverage_from_trace_missing_file(tmp_path: Path) -> None:
     assert coverage_from_trace(tracer) == set()
 
 
-# --- 3. Corpus-level промпт реально используется в анализе ---
+# --- 3. The corpus-level prompt is really used in the analysis ---
 
 
 def test_topic_review_prompt_is_corpus_level() -> None:
-    """Промпт анализа — обзор корпуса (не «ответь на вопрос»), с периодом и safety."""
+    """The analysis prompt is a corpus review (not "answer the question"), with period and safety."""
     prompt = topic_review_prompt(period="2026-12-13T02:00", documents_total=14)
     assert "2026-12-13T02:00" in prompt
     assert "14" in prompt
-    assert "DATA_SAFETY" in prompt or "ДАННЫЕ" in prompt
+    assert "DATA_SAFETY" in prompt or "DATA" in prompt
 
 
 async def test_analyze_runner_uses_scope_and_reports_coverage(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """`run_analysis` считает покрытие по трейсу и ставит `completed` при полном scope.
+    """`run_analysis` counts coverage from the trace and sets `completed` for a full scope.
 
-    Подменяем только тяжёлую сборку харнесса: проверяем, что `run_analysis` читает
-    покрытие из трейса (а не из финальных сообщений) и что полный scope даёт
-    `completed`.
+    We replace only the heavy harness assembly: we check that `run_analysis` reads coverage
+    from the trace (not the final messages) and that a full scope yields `completed`.
     """
     from langchain_core.messages import AIMessage
 
@@ -168,12 +166,13 @@ async def test_analyze_runner_uses_scope_and_reports_coverage(
             tracer = holder["tracer"]
             tracer.tool_result("l1_structure", "c1", json.dumps({"document_id": "a" * 32}))
             tracer.tool_result("l1_structure", "c2", json.dumps({"document_id": "b" * 32}))
-            return {"messages": [AIMessage(content="# Отчёт\n\nтело")]}
+            return {"messages": [AIMessage(content="# Report\n\nbody")]}
 
     def _open_tracer(cfg: TemporalSettings, label: str, *, prefix: str = "ingest") -> Tracer:
         tracer = Tracer(cfg.base.traces_dir, label=f"{prefix}-{label}")
         holder["tracer"] = tracer
         return tracer
+
     async def _build(
         cfg: TemporalSettings,
         *,
@@ -210,7 +209,7 @@ async def test_analyze_runner_uses_scope_and_reports_coverage(
 def test_analyze_activity_fail_once_uses_durable_counter(
     temporal_settings_fixture: TemporalSettings,
 ) -> None:
-    """`should_fail_once` — один раз на период (durable-ключ `analyze-fail:<period>`)."""
+    """`should_fail_once` fires once per period (the `analyze-fail:<period>` durable key)."""
     from anlp_temporal.activities import should_fail_once
 
     fail_settings = temporal_settings_fixture.model_copy(update={"fail_analyze_once": True})

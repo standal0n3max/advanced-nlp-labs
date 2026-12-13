@@ -1,4 +1,4 @@
-"""M5: durable-реестр покрытия — статусы, покрытие, персист после рестарта."""
+"""The durable coverage registry: statuses, coverage, and persistence across restarts."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from anlp_nav.registry import CoverageRegistry
 
 
 def test_registry_tracks_coverage(tmp_path: Path) -> None:
-    """Реестр считает покрытие документов и фрагментов, `is_complete` — по всему scope."""
+    """The registry counts document and fragment coverage; `is_complete` covers the whole scope."""
     registry = CoverageRegistry(tmp_path / "coverage.sqlite")
     registry.init_run("t1", scope="storage")
     registry.register_document("t1", "doc-a", path="storage/a.md")
@@ -39,7 +39,7 @@ def test_registry_tracks_coverage(tmp_path: Path) -> None:
 
 
 def test_registry_persists_across_reopen(tmp_path: Path) -> None:
-    """Реестр переживает переоткрытие файла (рестарт процесса)."""
+    """The registry survives reopening the file (a process restart)."""
     path = tmp_path / "coverage.sqlite"
     registry = CoverageRegistry(path)
     registry.init_run("t2")
@@ -58,7 +58,7 @@ def test_registry_persists_across_reopen(tmp_path: Path) -> None:
 
 
 def test_registry_registration_is_idempotent(tmp_path: Path) -> None:
-    """Повторная регистрация документа/фрагмента не создаёт дублей."""
+    """Re-registering a document/fragment creates no duplicates."""
     registry = CoverageRegistry(tmp_path / "coverage.sqlite")
     registry.init_run("t3")
     registry.register_document("t3", "doc-a")
@@ -72,7 +72,7 @@ def test_registry_registration_is_idempotent(tmp_path: Path) -> None:
 
 
 def test_registry_findings_keep_source(tmp_path: Path) -> None:
-    """Найденные факты сохраняются со ссылкой на источник (document/fragment)."""
+    """Found facts are stored with a source reference (document/fragment)."""
     registry = CoverageRegistry(tmp_path / "coverage.sqlite")
     registry.init_run("t4")
     registry.add_finding("t4", "факт 1", document_id="doc-a", fragment_id="frag-a1")
@@ -84,7 +84,7 @@ def test_registry_findings_keep_source(tmp_path: Path) -> None:
 
 
 def test_registry_rejects_unknown_status(tmp_path: Path) -> None:
-    """Недопустимый статус обхода отклоняется (beartype/ValueError)."""
+    """An invalid scan status is rejected (beartype/ValueError)."""
     from beartype.roar import BeartypeCallHintParamViolation
 
     registry = CoverageRegistry(tmp_path / "coverage.sqlite")

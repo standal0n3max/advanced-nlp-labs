@@ -1,20 +1,20 @@
-"""M4 — главный агент Lab 03 и блокирующее делегирование субагентам.
+"""The Lab 03 main agent and blocking delegation to subagents.
 
-Три роли поверх одного харнесса Lab 02 (`build_harness`):
+Three roles over one Lab 02 harness (`build_harness`):
 
-- **main** (`build_main_agent`) — инструменты M3 + `delegate_deep`/`delegate_exhaustive`;
-- **deep** (`build_deep_agent`) — 6 поисков + навигация, свой контекст, декомпозиция;
-- **exhaustive** (`build_exhaustive_agent`) — набор без top-k + `exhaustive_scan`
-  поверх durable-реестра (M5).
+- **main** (`build_main_agent`) — the six search tools + `delegate_deep`/`delegate_exhaustive`;
+- **deep** (`build_deep_agent`) — the six searches + navigation, its own context, decomposition;
+- **exhaustive** (`build_exhaustive_agent`) — the tool set without top-k + `exhaustive_scan`
+  over the durable coverage registry.
 
-Делегация — через **инструменты**, а не фиксированные поля сценария: главный агент
-передаёт естественно-языковую задачу, субагент запускается **блокирующим** вызовом в
-своём контексте (`thread_id`) и возвращает структурированный результат
-`{status, conclusions, evidence_refs, open_questions, usage}` (+ `covered/uncovered`
-для exhaustive). Бюджет субагента списывается в **общий ledger родителя**.
+Delegation happens through **tools**, not fixed scenario fields: the main agent passes a
+natural-language task, the subagent runs as a **blocking** call in its own context
+(`thread_id`), and returns a structured result
+`{status, conclusions, evidence_refs, open_questions, usage}` (+ `covered`/`uncovered`
+for exhaustive). The subagent's spend is charged to the parent's shared ledger.
 
-Выбор реализации: делегирование **блокирующее** (main ждёт субагента), nonblocking —
-**not applicable** (см. README). Глубину/время/расход ограничивает харнесс.
+Design choice: delegation is **blocking** (main waits for the subagent); a non-blocking
+scheme is **not applicable** (see the README). The harness bounds depth, time, and spend.
 """
 
 from __future__ import annotations
@@ -52,19 +52,19 @@ from anlp_nav.search_tools import (
     build_search_tools,
 )
 
-# Имя файла durable-реестра покрытия (M5) в runtime-каталоге лабы.
+# The durable coverage registry file name in the lab runtime directory.
 COVERAGE_DB = "coverage.sqlite"
 
-# Извлечение ссылок на источник из результатов инструментов (для evidence_refs).
+# Extraction of source references from tool results (for evidence_refs).
 _REF_RE = re.compile(r'"(document_id|fragment_id)":\s*"([^"]+)"')
 
 
 @dataclass
 class NavStack:
-    """Общие зависимости агентов Lab 03 (модель, поиск, бюджет, трейс).
+    """The shared dependencies of the Lab 03 agents (model, search, budget, trace).
 
-    Стек переиспользуется вложенными агентами, чтобы расход субагента попадал в
-    бюджет родителя (один `ledger`), а трейс оставался общим.
+    The stack is reused by nested agents so that a subagent's spend lands in the
+    parent's budget (one `ledger`) and the trace stays shared.
     """
 
     nav: NavSettings
@@ -77,20 +77,20 @@ class NavStack:
     token: CancellationToken | None = None
     state: StateStore | None = None
     task_id: str = "main"
-    # Явный runtime-каталог (тесты): иначе берётся `nav.base.runtime_dir`, который
-    # указывает в `<repo>/runtime/<имя лабы>` и переживает прогон — для тестов это
-    # означало бы перенос покрытия/бюджета между запусками.
+    # An explicit runtime directory (tests); otherwise `nav.base.runtime_dir` is used,
+    # which points to `<repo>/runtime/<lab name>` and survives a run — for tests that
+    # would carry coverage/budget across runs.
     runtime_override: Path | None = None
 
     @property
     def runtime_dir(self) -> Path:
-        """Runtime-каталог лабы (реестр покрытия, состояние, бюджеты)."""
+        """The lab runtime directory (coverage registry, state, budgets)."""
         return self.runtime_override if self.runtime_override is not None else self.nav.base.runtime_dir
 
 
 @dataclass
 class NestedRun:
-    """Итог блокирующего запуска вложенного агента."""
+    """The result of a blocking nested-agent run."""
 
     content: str
     paused: bool
@@ -99,17 +99,17 @@ class NestedRun:
 
 @beartype
 def _json(payload: dict[str, object]) -> str:
-    """JSON-ответ инструмента (кириллица не экранируется)."""
+    """A JSON tool response (Cyrillic is not escaped)."""
     return json.dumps(payload, ensure_ascii=False)
 
 
 def _hs(stack: NavStack) -> HarnessSettings:
-    """Настройки харнесса: явные (тесты) или из окружения."""
+    """Harness settings: explicit (tests) or from the environment."""
     return stack.harness_settings if stack.harness_settings is not None else harness_settings()
 
 
 def _ensure_ledger(stack: NavStack, hs: HarnessSettings) -> BudgetLedger:
-    """Общий ledger задачи: создаётся один раз и переиспользуется субагентами."""
+    """The task's shared ledger: created once and reused by subagents."""
     if stack.ledger is None:
         stack.ledger = BudgetLedger(
             stack.runtime_dir / "budgets.sqlite", _default_limits(hs), task_id=stack.task_id
@@ -118,19 +118,19 @@ def _ensure_ledger(stack: NavStack, hs: HarnessSettings) -> BudgetLedger:
 
 
 def _default_limits(hs: HarnessSettings) -> dict[BudgetKind, int]:
-    """Лимиты бюджета по настройкам харнесса (те же виды, что в Lab 02)."""
+    """Budget limits from the harness settings (the same kinds as in Lab 02)."""
     return default_limits(hs)
 
 
 def _ensure_token(stack: NavStack, hs: HarnessSettings) -> CancellationToken:
-    """Общий токен отмены/дедлайна задачи."""
+    """The task's shared cancellation/deadline token."""
     if stack.token is None:
         stack.token = token_from_deadline(hs.task_deadline_seconds)
     return stack.token
 
 
 def _ensure_state(stack: NavStack) -> StateStore:
-    """Общее состояние задачи (SQLite) для родителя и субагентов."""
+    """The task's shared state (SQLite) for the parent and subagents."""
     if stack.state is None:
         stack.state = StateStore(stack.runtime_dir / "task_state.sqlite")
     return stack.state
@@ -143,7 +143,7 @@ async def _build(
     system_prompt: str,
     task_id: str,
 ) -> Harness:
-    """Собрать харнесс агента с общим бюджетом/токеном/состоянием и своим промптом."""
+    """Build an agent harness with a shared budget/token/state and its own prompt."""
     hs = _hs(stack)
     ledger = _ensure_ledger(stack, hs)
     token = _ensure_token(stack, hs)
@@ -166,7 +166,7 @@ async def _build(
 
 @beartype
 def _extract_evidence(messages: list[BaseMessage]) -> list[dict[str, str]]:
-    """Собрать уникальные ссылки на L2 (document_id/fragment_id) из результатов."""
+    """Collect unique L2 references (document_id/fragment_id) from the results."""
     seen: set[tuple[str, str]] = set()
     refs: list[dict[str, str]] = []
     for message in messages:
@@ -183,7 +183,7 @@ def _extract_evidence(messages: list[BaseMessage]) -> list[dict[str, str]]:
 
 @beartype
 def _last_answer(messages: list[BaseMessage]) -> str:
-    """Последнее содержательное сообщение ассистента (итог субагента)."""
+    """The last substantive assistant message (the subagent's conclusion)."""
     for message in reversed(messages):
         if isinstance(message, AIMessage) and not message.tool_calls:
             content = message.content
@@ -195,7 +195,7 @@ def _last_answer(messages: list[BaseMessage]) -> str:
 
 @beartype
 def _paused(messages: list[BaseMessage]) -> bool:
-    """Прерван ли прогон по бюджету/отмене (маркер `[PAUSED]`)."""
+    """Whether the run stopped on budget/cancellation (the `[PAUSED]` marker)."""
     return any(
         isinstance(message, AIMessage) and "[PAUSED]" in str(message.content)
         for message in messages
@@ -204,7 +204,7 @@ def _paused(messages: list[BaseMessage]) -> bool:
 
 @beartype
 def _usage(ledger: BudgetLedger) -> dict[str, int]:
-    """Расход задачи по ключевым видам (для отчёта делегата)."""
+    """The task's spend by key kinds (for the delegate report)."""
     snapshot = ledger.snapshot()
     return {
         "llm_input_tokens": snapshot["llm_input_tokens"]["spent"],
@@ -216,7 +216,7 @@ def _usage(ledger: BudgetLedger) -> dict[str, int]:
 
 @beartype
 async def _run_nested(harness: Harness, task: str, *, thread_id: str) -> NestedRun:
-    """Блокирующе выполнить вложенного агента в отдельном контексте (`thread_id`)."""
+    """Run a nested agent blocking, in a separate context (`thread_id`)."""
     result = await harness.run_turn(task, thread_id=thread_id)
     raw_messages: Any = result.get("messages", [])
     messages: list[BaseMessage] = (
@@ -240,7 +240,7 @@ def _delegation_payload(
     uncovered: list[str] | None = None,
     coverage: dict[str, object] | None = None,
 ) -> dict[str, object]:
-    """Единый структурированный ответ делегата."""
+    """The delegate's unified structured response."""
     payload: dict[str, object] = {
         "ok": True,
         "status": status,
@@ -258,7 +258,7 @@ def _delegation_payload(
     return payload
 
 
-# --- сборка агентов ---
+# --- agent assembly ---
 
 
 @beartype
@@ -267,7 +267,7 @@ async def build_deep_agent(
     *,
     task_id: str = "deep",
 ) -> Harness:
-    """Собрать deep-субагента: 6 поисков + навигация, свой промпт/контекст."""
+    """Build the deep subagent: the six searches + navigation, its own prompt/context."""
     tools = build_search_tools(stack.backend, stack.nav)
     return await _build(
         stack, extra_tools=tools, system_prompt=deep_prompt(), task_id=task_id
@@ -278,21 +278,22 @@ async def build_deep_agent(
 def exhaustive_scan_tool(
     scanner: ExhaustiveScanner, registry: CoverageRegistry, task_id: str
 ) -> BaseTool:
-    """Инструмент полного перебора scope без top-k поверх durable-реестра."""
+    """A full-scan tool over a scope without top-k, backed by the durable registry."""
 
     @tool
     def exhaustive_scan(
         query: str = "", scope: str = "", max_fragments: int = 0, resume: bool = False
     ) -> str:
-        """Полный перебор scope: обойти все документы и все L2-части (без top-k).
+        """Full scan of a scope: walk every document and every L2 part (no top-k).
 
-        `query` — подстрока для отбора фактов (пусто — собрать все фрагменты).
-        `max_fragments` — лимит на проход (0 — без лимита); при остатке статус partial.
-        `resume=True` — продолжить с непокрытых фрагментов, не сбрасывая покрытие.
+        `query` — the substring used to select facts (empty collects every fragment).
+        `max_fragments` — the per-pass limit (0 means no limit); with a remainder the
+        status is partial. `resume=True` continues from the uncovered fragments without
+        resetting coverage.
         """
         if resume:
             if registry.status(task_id) is None:
-                return _json({"ok": False, "error": "нет задачи для resume"})
+                return _json({"ok": False, "error": "No task to resume"})
             result: ScanResult = scanner.resume(task_id, query, max_fragments=max_fragments)
         else:
             if registry.status(task_id) is None:
@@ -312,7 +313,7 @@ async def build_exhaustive_agent(
     task_id: str = "exhaustive",
     registry_path: Path | None = None,
 ) -> Harness:
-    """Собрать exhaustive-субагента: набор без top-k + `exhaustive_scan`."""
+    """Build the exhaustive subagent: the tool set without top-k + `exhaustive_scan`."""
     path = registry_path if registry_path is not None else stack.runtime_dir / COVERAGE_DB
     registry = CoverageRegistry(path)
     scanner = ExhaustiveScanner(stack.backend, registry)
@@ -325,11 +326,10 @@ async def build_exhaustive_agent(
 
 @beartype
 def build_delegation_tools(stack: NavStack, *, parent_task_id: str) -> list[BaseTool]:
-    """Инструменты делегирования главного агента: `delegate_deep`/`delegate_exhaustive`.
+    """The main agent's delegation tools: `delegate_deep`/`delegate_exhaustive`.
 
-    Принимают естественно-языковую задачу и метаданные (scope, corpus_id,
-    parent_task_id, бюджет); запускают вложенный агент блокирующе и возвращают
-    структурированный результат.
+    They take a natural-language task and metadata (scope, corpus_id, parent_task_id,
+    budget), run the nested agent blocking, and return a structured result.
     """
     hs = _hs(stack)
     ledger = _ensure_ledger(stack, hs)
@@ -343,10 +343,10 @@ def build_delegation_tools(stack: NavStack, *, parent_task_id: str) -> list[Base
         parent_task_id: str = "",
         budget: int = 0,
     ) -> str:
-        """Делегировать сложный вопрос deep-субагенту (декомпозиция, несколько раундов).
+        """Delegate a complex question to the deep subagent (decomposition, several rounds).
 
-        `task` — естественно-языковое задание. `scope`/`corpus_id` уточняют область.
-        Возвращает {status, conclusions, evidence_refs, open_questions, usage}.
+        `task` — the natural-language assignment; `scope`/`corpus_id` narrow the area.
+        Returns {status, conclusions, evidence_refs, open_questions, usage}.
         """
         owner = parent_task_id or owner_task_id
         deep = await build_deep_agent(stack, task_id=f"{owner}:deep")
@@ -357,7 +357,7 @@ def build_delegation_tools(stack: NavStack, *, parent_task_id: str) -> list[Base
                 status="partial" if run.paused else "completed",
                 conclusions=run.content,
                 evidence_refs=run.evidence_refs,
-                open_questions=[] if not run.paused else ["бюджет исчерпан до завершения"],
+                open_questions=[] if not run.paused else ["budget exhausted before completion"],
                 usage=_usage(ledger),
             )
         )
@@ -370,10 +370,10 @@ def build_delegation_tools(stack: NavStack, *, parent_task_id: str) -> list[Base
         max_fragments: int = 0,
         resume: bool = False,
     ) -> str:
-        """Делегировать полный перебор exhaustive-субагенту (все документы и L2-части).
+        """Delegate a full scan to the exhaustive subagent (every document and L2 part).
 
-        Возвращает {status, conclusions, evidence_refs, open_questions, usage,
-        covered, uncovered, coverage}. `resume=True` продолжает прерванный обход.
+        Returns {status, conclusions, evidence_refs, open_questions, usage,
+        covered, uncovered, coverage}. `resume=True` continues an interrupted scan.
         """
         path = stack.runtime_dir / COVERAGE_DB
         registry = CoverageRegistry(path)
@@ -397,7 +397,7 @@ def build_delegation_tools(stack: NavStack, *, parent_task_id: str) -> list[Base
                 status=status,
                 conclusions=run.content,
                 evidence_refs=run.evidence_refs,
-                open_questions=[] if status == "completed" else ["scope не покрыт полностью"],
+                open_questions=[] if status == "completed" else ["scope is not fully covered"],
                 usage=_usage(ledger),
                 covered=coverage.covered_documents,
                 uncovered=coverage.uncovered_documents,
@@ -405,12 +405,12 @@ def build_delegation_tools(stack: NavStack, *, parent_task_id: str) -> list[Base
             )
         )
 
-    owner_task_id = parent_task_id
     return [delegate_deep, delegate_exhaustive]
+
 
 @beartype
 async def build_main_agent(stack: NavStack) -> Harness:
-    """Собрать главного агента: инструменты M3 + делегирование deep/exhaustive."""
+    """Build the main agent: the six search tools + deep/exhaustive delegation."""
     tools = build_search_tools(stack.backend, stack.nav)
     tools.extend(build_delegation_tools(stack, parent_task_id=stack.task_id))
     return await _build(

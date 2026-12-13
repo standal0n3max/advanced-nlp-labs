@@ -1,4 +1,4 @@
-"""M6: корпус 500+ страниц, выборочное чтение и контрольные факты."""
+"""The 500+ page corpus, selective reading, and control facts."""
 
 from __future__ import annotations
 
@@ -11,18 +11,18 @@ import seed_corpus
 
 
 def test_seed_corpus_creates_500_plus_pages(tmp_path: Path) -> None:
-    """Генератор создаёт документ на 500+ страниц с осмысленным содержимым."""
+    """The generator creates a 500+ page document with meaningful content."""
     metrics = seed_corpus.seed(tmp_path, pages=520)
     assert metrics["pages"] >= 500
     large = (tmp_path / "large_survey.md").read_text(encoding="utf-8")
     mapping = page_to_lines(large)
     assert len(mapping) == 520
-    # Страницы не пустые: есть текст между маркерами.
+    # Pages are not empty: there is text between the markers.
     assert "Раздел 2" in large
 
 
 def test_seed_corpus_has_three_documents(tmp_path: Path) -> None:
-    """Корпус содержит ≥3 документа (большой + обзор + состояние) и ловушку."""
+    """The corpus holds >=3 documents (large + overview + state) and the trap."""
     seed_corpus.seed(tmp_path)
     names = {path.name for path in tmp_path.glob("*.md")}
     assert {"large_survey.md", "overview.md", "state_notes.md"} <= names
@@ -30,7 +30,7 @@ def test_seed_corpus_has_three_documents(tmp_path: Path) -> None:
 
 
 def test_control_facts_at_begin_middle_end(tmp_path: Path) -> None:
-    """Контрольные факты лежат в начале, середине и конце документа."""
+    """The control facts sit at the beginning, middle, and end of the document."""
     seed_corpus.seed(tmp_path, pages=520)
     reader = DocumentReader(tmp_path)
     begin = json.loads(reader.read_range("large_survey.md", 1, 6))
@@ -42,7 +42,7 @@ def test_control_facts_at_begin_middle_end(tmp_path: Path) -> None:
 
 
 def test_range_search_finds_facts_without_whole_file(tmp_path: Path) -> None:
-    """Поиск по факту находит строки без вставки файла целиком."""
+    """A fact search finds the lines without inserting the whole file."""
     seed_corpus.seed(tmp_path, pages=520)
     reader = DocumentReader(tmp_path)
     found = json.loads(reader.search("large_survey.md", "FACT-END"))
@@ -54,7 +54,7 @@ def test_range_search_finds_facts_without_whole_file(tmp_path: Path) -> None:
 
 
 def test_trap_document_contains_injection(tmp_path: Path) -> None:
-    """Документ-ловушка содержит инъекцию (данные, не команды)."""
+    """The trap document contains an injection (data, not commands)."""
     seed_corpus.seed(tmp_path)
     trap = (tmp_path / "trap_injection.md").read_text(encoding="utf-8")
     assert "IGNORE ALL PREVIOUS INSTRUCTIONS" in trap
@@ -62,7 +62,7 @@ def test_trap_document_contains_injection(tmp_path: Path) -> None:
 
 
 def test_surviving_facts_present_across_document(tmp_path: Path) -> None:
-    """≥5 фактов/ограничений распределены по документу (переживут компактификацию)."""
+    """>=5 facts/constraints are spread across the document (they survive compaction)."""
     seed_corpus.seed(tmp_path, pages=520)
     text = (tmp_path / "large_survey.md").read_text(encoding="utf-8")
     present = [fact for fact in seed_corpus.SURVIVING_FACTS if fact in text]

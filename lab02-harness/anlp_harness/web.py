@@ -1,16 +1,15 @@
-"""Независимый веб-ресёрч: `web_search`, `web_fetch`, очередь URL, кэш, лимиты.
+"""Independent web research: `web_search`, `web_fetch`, URL queue, cache, limits.
 
-ТЗ Lab 02 («Independent web search/research», «Web requests»):
-- `web_search(query)` — реальный `ddgs` (DuckDuckGo, без ключа); при заданном
-  `FIXTURE_BASE_URL` — детерминированный фикстурный бэкенд;
-- `web_fetch(url)` — чтение полной страницы с лимитами байт/редиректов/ретраев;
-  **кэш-попадание не тратит сеть**;
-- очередь URL `pending|running|done|error` с дедупликацией и причиной отклонения;
-- лимит поисковых вызовов (`web_searches`) считается **отдельно** от HTTP-запросов
-  (`web_fetches`), включая ретраи и редиректы;
-- перед запросом проверяем остаток бюджета; при исчерпании — сохраняем очередь.
+- `web_search(query)` uses the real `ddgs` (DuckDuckGo, no key); with a set
+  `FIXTURE_BASE_URL` it uses the deterministic fixture backend;
+- `web_fetch(url)` reads a full page with byte/redirect/retry limits;
+  **a cache hit does not spend the network**;
+- the URL queue `pending|running|done|error` with deduplication and a rejection reason;
+- the search call limit (`web_searches`) is counted **separately** from HTTP requests
+  (`web_fetches`), including retries and redirects;
+- before a request we check the remaining budget; on exhaustion we save the queue.
 
-Сеть изолирована в одном месте: `WebStack`. Инструменты — тонкие обёртки над ним.
+The network is isolated in one place: `WebStack`. The tools are thin wrappers over it.
 """
 
 from __future__ import annotations
@@ -38,7 +37,7 @@ USER_AGENT = "anlp-harness-lab02/0.1"
 
 @beartype
 def normalize_url(url: str) -> str:
-    """Нормализовать URL: убрать фрагмент и хвостовой слэш пути."""
+    """Normalize a URL: strip the fragment and a trailing path slash."""
     base, _ = urldefrag(url.strip())
     parsed = urlparse(base)
     path = parsed.path
@@ -49,13 +48,13 @@ def normalize_url(url: str) -> str:
 
 @beartype
 def cache_key(url: str) -> str:
-    """Стабильный ключ кэша по нормализованному URL."""
+    """A stable cache key from the normalized URL."""
     return hashlib.sha256(normalize_url(url).encode("utf-8")).hexdigest()
 
 
 @dataclass
 class FetchResult:
-    """Результат чтения страницы: статус, текст, редиректы, байты, кэш."""
+    """The result of reading a page: status, text, redirects, bytes, cache."""
 
     ok: bool
     url: str
@@ -71,12 +70,12 @@ class FetchResult:
 
 @dataclass
 class WebStack:
-    """Единая точка сетевого доступа: поиск, чтение, очередь, кэш, бюджет.
+    """The single point of network access: search, fetch, queue, cache, budget.
 
-    - `fixture_base_url` непустой → поиск и чтение идут по локальным фикстурам
-      (детерминированно, без сети);
-    - `cache_dir` — каталог кэша прочитанных страниц (кэш-попадание не тратит сеть);
-    - все запросы заряжаются в `ledger` (`web_searches`/`web_fetches`).
+    - a non-empty `fixture_base_url` routes search and fetch to the local fixtures
+      (deterministic, no network);
+    - `cache_dir` is the cache directory of fetched pages (a cache hit spends no network);
+    - all requests charge the `ledger` (`web_searches`/`web_fetches`).
     """
 
     settings: HarnessSettings
@@ -89,27 +88,27 @@ class WebStack:
     fixture_search: FixtureSearch = field(default_factory=FixtureSearch)
 
     def __post_init__(self) -> None:
-        """Подготовить каталог кэша."""
+        """Prepare the cache directory."""
         self.cache_dir.mkdir(parents=True, exist_ok=True)
 
-    # --- поиск ---
+    # --- search ---
 
     def _fixture_mode(self) -> bool:
-        """Включён ли фикстурный режим (детерминированный, без сети)."""
+        """Whether fixture mode is on (deterministic, no network)."""
         return self.fixture_base_url.strip() != ""
 
     def _rewrite_to_fixture(self, href: str) -> str:
-        """Переписать канонический фикстурный URL на локальный сервер фикстур."""
+        """Rewrite a canonical fixture URL onto the local fixture server."""
         parsed = urlparse(href)
-        # href вида https://fixtures.local/<slug>/page-<n>.html -> <base>/page/<slug>/page-<n>.html
+        # href like https://fixtures.local/<slug>/page-<n>.html -> <base>/page/<slug>/page-<n>.html
         tail = parsed.path.lstrip("/")
         return f"{self.fixture_base_url.rstrip('/')}/page/{tail}"
 
     @beartype
     def search(self, query: str, *, max_results: int | None = None) -> dict[str, Any]:
-        """Выполнить поиск; вернуть результаты и обновить очередь/историю.
+        """Run a search; return the results and update the queue/history.
 
-        Результаты: `{ok, query, results: [{title, url, snippet, selected}], remaining_searches}`.
+        Results: `{ok, query, results: [{title, url, snippet, selected}], remaining_searches}`.
         """
         if self.token.is_cancelled():
             return self._error("cancelled", query=query, reason=self.token.cancel_reason())
@@ -144,7 +143,7 @@ class WebStack:
         }
 
     def _raw_search(self, query: str, *, limit: int) -> list[dict[str, str]]:
-        """Сырой поиск: фикстуры или реальный `ddgs` (с конечными ретраями)."""
+        """Raw search: fixtures or the real `ddgs` (with bounded retries)."""
         if self._fixture_mode():
             return self.fixture_search.search(query, max_results=limit)
         from ddgs import DDGS  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
@@ -156,17 +155,17 @@ class WebStack:
                 with engine:
                     raw: Any = engine.text(query, max_results=limit)
                 return [dict(item) for item in raw]
-            except Exception as exc:  # noqa: BLE001 - сеть/провайдер нестабильны
+            except Exception as exc:  # noqa: BLE001 - the network/provider is flaky
                 last_error = str(exc)
                 if attempt < self.settings.web_fetch_retries:
                     time.sleep(0.2 * (attempt + 1))
-        raise RuntimeError(f"Поиск недоступен: {last_error}")
+        raise RuntimeError(f"search unavailable: {last_error}")
 
-    # --- чтение ---
+    # --- fetch ---
 
     @beartype
     def fetch(self, url: str) -> dict[str, Any]:
-        """Прочитать страницу с лимитами; обновить очередь; учесть кэш и бюджет."""
+        """Fetch a page with limits; update the queue; account for cache and budget."""
         if self.token.is_cancelled():
             return self._error("cancelled", url=url, reason=self.token.cancel_reason())
         normalized = normalize_url(url)
@@ -233,7 +232,7 @@ class WebStack:
         return payload
 
     def _fetch_network(self, url: str) -> FetchResult:
-        """Сетевой запрос с редиректами (вручную) и ретраями с backoff."""
+        """Network request with manual redirects and retries with backoff."""
         max_bytes = self.settings.web_fetch_max_bytes
         max_redirects = self.settings.web_fetch_max_redirects
         last_error = ""
@@ -263,7 +262,7 @@ class WebStack:
                                     redirects=redirects,
                                     retries=attempt,
                                     cache_hit=False,
-                                    error="Слишком много редиректов",
+                                    error="too many redirects",
                                 )
                             current = urljoin(current, location)
                             redirects += 1
@@ -283,7 +282,7 @@ class WebStack:
                             cache_hit=False,
                             error="" if ok else f"HTTP {response.status_code}",
                         )
-                # Редирект без Location — считаем ошибкой.
+                # A redirect without Location counts as an error.
                 return FetchResult(
                     ok=False,
                     url=url,
@@ -294,7 +293,7 @@ class WebStack:
                     redirects=redirects,
                     retries=attempt,
                     cache_hit=False,
-                    error="Редирект без Location",
+                    error="redirect without Location",
                 )
             except (httpx.TimeoutException, httpx.HTTPError) as exc:
                 last_error = str(exc)
@@ -310,17 +309,17 @@ class WebStack:
             redirects=0,
             retries=self.settings.web_fetch_retries,
             cache_hit=False,
-            error=last_error or "Не удалось прочитать",
+            error=last_error or "failed to fetch",
         )
 
-    # --- кэш ---
+    # --- cache ---
 
     def _cache_path(self, url: str) -> Path:
-        """Путь файла кэша для URL."""
+        """The cache file path for a URL."""
         return self.cache_dir / f"{cache_key(url)}.json"
 
     def _read_cache(self, url: str) -> dict[str, Any] | None:
-        """Прочитать кэш страницы (`None`, если нет)."""
+        """Read the page cache (`None` if absent)."""
         path = self._cache_path(url)
         if not path.exists():
             return None
@@ -333,7 +332,7 @@ class WebStack:
         return cast("dict[str, Any]", raw)
 
     def _write_cache(self, url: str, result: FetchResult) -> None:
-        """Записать страницу в кэш (атомарно)."""
+        """Write a page to the cache (atomically)."""
         payload = {
             "ok": result.ok,
             "url": result.url,
@@ -349,12 +348,12 @@ class WebStack:
         tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         tmp.replace(path)
 
-    # --- вспомогательное ---
+    # --- helpers ---
 
     def _fetch_payload(
         self, data: dict[str, Any], *, cache_hit: bool, remaining: int
     ) -> dict[str, Any]:
-        """Собрать JSON-ответ чтения с признаком кэша и остатком бюджета."""
+        """Assemble the fetch JSON response with the cache flag and remaining budget."""
         return {
             "ok": bool(data.get("ok", False)),
             "url": data.get("url", ""),
@@ -370,26 +369,26 @@ class WebStack:
         }
 
     def _save_pending_queue(self) -> None:
-        """Сохранить очередь при остановке (очередь уже в SQLite — фиксируем причину)."""
+        """Save the queue on stop (the queue is already in SQLite — record the reason)."""
         self.state.add_error(self.task_id, "web budget exhausted; queue saved")
 
     def _error(self, kind: str, **fields: Any) -> dict[str, Any]:
-        """Собрать JSON-ответ об ошибке/остановке."""
+        """Build a JSON error/stop response."""
         return {"ok": False, "error": kind, **fields}
 
 
 @beartype
 def build_web_tools(stack: WebStack) -> list[BaseTool]:
-    """Собрать инструменты `web_search` и `web_fetch` поверх `WebStack`."""
+    """Build the `web_search` and `web_fetch` tools over `WebStack`."""
 
     @tool
     def web_search(query: str) -> str:
-        """Найти источники в вебе по запросу. Возвращает URL, заголовки и сниппеты."""
+        """Find web sources for a query. Returns URLs, titles, and snippets."""
         return json.dumps(stack.search(query), ensure_ascii=False)
 
     @tool
     def web_fetch(url: str) -> str:
-        """Прочитать полную страницу по URL (сниппет не считается доказательством)."""
+        """Read a full page by URL (a snippet does not count as evidence)."""
         return json.dumps(stack.fetch(url), ensure_ascii=False)
 
     return [web_search, web_fetch]

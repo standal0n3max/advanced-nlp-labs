@@ -1,22 +1,21 @@
-"""Worker Temporal: Workflows + Activities + исполнитель Activity.
+"""The Temporal Worker: Workflows, Activities, and the Activity executor.
 
-Worker поднимает один task queue (`TEMPORAL_TASK_QUEUE`) и регистрирует:
+The Worker serves one task queue (`TEMPORAL_TASK_QUEUE`) and registers:
 
-- Workflows `IngestWorkflow` (Task 1) и `TopicReportWorkflow` (Task 2) — координация,
-  sandbox-safe;
-- Activities `ingest_activity`, `freeze_scope_activity`, `analyze_activity`,
-  `publish_report_activity` (весь I/O).
+- the `IngestWorkflow` and `TopicReportWorkflow` Workflows — coordination, sandbox-safe;
+- the `ingest_activity`, `freeze_scope_activity`, `analyze_activity`, and
+  `publish_report_activity` Activities (all I/O).
 
-Activity синхронная/асинхронная смешанного типа: Lab 03 ingestion/анализ — `async`,
-но внутри ходят синхронные ES/FS-вызовы, поэтому задаём `activity_executor`
-(`ThreadPoolExecutor`). `max_concurrent_activities` ограничиваем (1–2): общий
-чекпоинтер/`StateStore` — SQLite, параллельные Activity ловят lock (грабля Lab 02/03).
-`max_workers` executor'а берём не меньше `max_concurrent_activities`, иначе SDK
-предупреждает о нехватке потоков для многопоточных Activity.
+Activities mix synchronous and asynchronous code: Lab 03 ingestion/analysis is `async` but
+runs synchronous ES/FS calls inside, so we set an `activity_executor` (`ThreadPoolExecutor`).
+We cap `max_concurrent_activities` at 1-2: the shared checkpointer/`StateStore` is SQLite and
+concurrent Activities hit a lock (a Lab 02/03 pitfall). The executor's `max_workers` is at
+least `max_concurrent_activities`, otherwise the SDK warns that threads are insufficient for
+multithreaded Activities.
 
-Запуск: `run_worker` подключается (`client.connect_temporal`) и крутит `worker.run()`
-до отмены. Политика retries/timeouts/heartbeat задаётся в контракте запроса
-(см. `client.py`/`schedules.py`), а не здесь.
+To run: `run_worker` connects (`client.connect_temporal`) and spins `worker.run()` until
+cancelled. The retry/timeout/heartbeat policy lives in the request contract (see
+`client.py`/`schedules.py`), not here.
 """
 
 from __future__ import annotations
@@ -37,7 +36,7 @@ from anlp_temporal.client import connect_temporal
 from anlp_temporal.config import TemporalSettings, temporal_settings
 from anlp_temporal.workflows import IngestWorkflow, TopicReportWorkflow
 
-# Ограничение параллельных Activity: общий SQLite (чекпоинтер/StateStore).
+# The cap on concurrent Activities: the shared SQLite (checkpointer/StateStore).
 DEFAULT_MAX_CONCURRENT_ACTIVITIES = 2
 
 
@@ -48,10 +47,10 @@ def build_worker(
     *,
     max_concurrent_activities: int = DEFAULT_MAX_CONCURRENT_ACTIVITIES,
 ) -> Worker:
-    """Собрать Worker для task queue лабы (Workflows + Activities + executor).
+    """Build the Worker for the lab task queue (Workflows + Activities + executor).
 
-    `max_workers` executor'а не меньше `max_concurrent_activities`: иначе SDK
-    предупреждает, что синхронным Activity не хватит потоков.
+    The executor's `max_workers` is at least `max_concurrent_activities`; otherwise the SDK
+    warns that synchronous Activities will run out of threads.
     """
     cfg = settings if settings is not None else temporal_settings()
     executor = ThreadPoolExecutor(
@@ -79,7 +78,7 @@ async def run_worker(
     *,
     max_concurrent_activities: int = DEFAULT_MAX_CONCURRENT_ACTIVITIES,
 ) -> None:
-    """Подключиться к Temporal и запустить Worker до отмены (Ctrl+C)."""
+    """Connect to Temporal and run the Worker until cancelled (Ctrl+C)."""
     cfg = settings if settings is not None else temporal_settings()
     client = await connect_temporal(cfg)
     worker = build_worker(client, cfg, max_concurrent_activities=max_concurrent_activities)

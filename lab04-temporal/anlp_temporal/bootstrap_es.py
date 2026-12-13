@@ -1,13 +1,13 @@
-"""M3 — mapping индекса отчётов `anlp_l0_reports` (через `anlp_core.es.ensure_index`).
+"""The `anlp_l0_reports` report index mapping (via `anlp_core.es.ensure_index`).
 
-Отчёты по темам живут **отдельно** от корпуса L0 (`anlp_l0`): их не должен видеть
-анализ (ТЗ Lab 04:509). Поэтому у отчётов свой индекс с полями-метаданными
-(`report_id`, `period`, `path`, `title`, `created_at`, `documents_covered`,
-`documents_total`, `status`, `corpus_hash`). Векторов здесь нет — отчёт открывается
-по `report_id` через `_reports/index.json`, а не векторным поиском.
+Topic reports live **separately** from the L0 corpus (`anlp_l0`): the analysis must not see
+them. So reports get their own index with metadata fields (`report_id`, `period`, `path`,
+`title`, `created_at`, `documents_covered`, `documents_total`, `status`, `corpus_hash`).
+There are no vectors here — a report opens by `report_id` through `_reports/index.json`, not
+by vector search.
 
-Создание идемпотентно: `ensure_index` не трогает существующий индекс. Чтобы
-пересоздать с нуля, удалите индекс (`curl -X DELETE`) — см. README.
+Creation is idempotent: `ensure_index` leaves an existing index untouched. To recreate from
+scratch, delete the index (`curl -X DELETE`) — see the README.
 """
 
 from __future__ import annotations
@@ -19,13 +19,13 @@ from beartype import beartype
 from anlp_core.es import ensure_index
 from anlp_temporal.config import TemporalSettings, temporal_settings
 
-# Тип text-поля по умолчанию (анализатор стандартный).
+# The default text-field type (standard analyzer).
 _TEXT = {"type": "text"}
 
 
 @beartype
 def reports_mapping() -> dict[str, Any]:
-    """Mapping `anlp_l0_reports`: метаданные отчёта по темам (без векторов)."""
+    """The `anlp_l0_reports` mapping: topic-report metadata (no vectors)."""
     return {
         "properties": {
             "report_id": {"type": "keyword"},
@@ -43,13 +43,13 @@ def reports_mapping() -> dict[str, Any]:
 
 @beartype
 def bootstrap_reports(settings: TemporalSettings | None = None) -> str:
-    """Создать индекс отчётов `anlp_l0_reports`, если его ещё нет. Вернуть имя.
+    """Create the `anlp_l0_reports` index if it does not exist. Return its name.
 
-    Идемпотентно: существующий индекс не трогается. Повторный вызов безопасен.
+    Idempotent: an existing index is left untouched. A repeat call is safe.
     """
     cfg = settings if settings is not None else temporal_settings()
     return ensure_index(cfg.index_reports, reports_mapping(), cfg.base)
 
 
 if __name__ == "__main__":
-    print(f"Индекс отчётов создан: {bootstrap_reports()}")
+    print(f"Report index created: {bootstrap_reports()}")

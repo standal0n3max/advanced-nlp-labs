@@ -1,24 +1,23 @@
-"""Поисковые инструменты Lab 03: 6 комбинаций + навигация L0 → L1 → L2.
+"""Lab 03 search tools: 6 combinations + L0 -> L1 -> L2 navigation.
 
-Шесть комбинаций: **full-text / grep / vector** × **L1 / L2**.
+Six combinations: **full-text / grep / vector** x **L1 / L2**.
 
-- **full-text** — ранжированный поиск (ES `match`/`multi_match`; в памяти — по токенам).
-- **grep** — литеральная подстрока, **не** ранжированная выдача, точные номера строк
-  (проверка подстроки в коде поверх найденных записей).
-- **vector** — kNN по `dense_vector` (в памяти — косинус по эмбеддингам).
+- **full-text** — ranked search (ES `match`/`multi_match`; in memory, by tokens).
+- **grep** — a literal substring, **not** a ranked result, with exact line numbers
+  (the substring is verified in code over the retrieved records).
+- **vector** — kNN over `dense_vector` (in memory, cosine over embeddings).
 
-Навигация: `l0_list`/`l0_enumerate` (пагинация), `l1_structure(document_id)`,
-`l2_read(fragment_id)` + соседи, `l2_list_sections(document_id)`.
+Navigation: `l0_list`/`l0_enumerate` (pagination), `l1_structure(document_id)`,
+`l2_read(fragment_id)` + neighbors, `l2_list_sections(document_id)`.
 
-Инструменты работают через **структурный контракт** `SearchBackend` (Protocol):
-- `ElasticBackend` — реальный Elasticsearch (продакшен/прогоны 4);
-- `MemoryBackend` — детерминированный бэкенд поверх построенных L0/L1/L2 (тесты,
-  fake-ES-мок из плана прогона 2).
+The tools work through the **structural contract** `SearchBackend` (a Protocol):
+- `ElasticBackend` — real Elasticsearch (production/real runs);
+- `MemoryBackend` — a deterministic backend over built L0/L1/L2 (tests, the fake-ES mock).
 
-Пагинация: `page_size` ограничивает **один ответ**, а не общий результат; курсор
-(`next_cursor`) позволяет вычитать всё. Для exhaustive флаг `complete=True` отключает
-top-k и возвращает полный набор (векторный поиск в этом режиме недоступен — это
-принципиально для «полного перебора»).
+Pagination: `page_size` bounds **one response**, not the overall result; the cursor
+(`next_cursor`) lets you read everything. For exhaustive scans, the flag `complete=True`
+disables top-k and returns the full set (vector search is unavailable in this mode —
+which is essential for a "full scan").
 """
 
 from __future__ import annotations
@@ -38,22 +37,22 @@ from anlp_nav.schemas import CorpusDocument, DocSummary, Fragment
 
 Level = Literal["l1", "l2"]
 
-# Верхняя граница «полного» (untruncated) набора: защита от неограниченного ответа.
+# The upper bound of a "complete" (untruncated) set: a guard against an unbounded response.
 MAX_COMPLETE_HITS = 10_000
 
-# Длина сниппета в ответе инструмента.
+# The snippet length in a tool response.
 SNIPPET_CHARS = 300
 
 
 @beartype
 def _tokens(text: str) -> list[str]:
-    """Токены текста в нижнем регистре (для in-memory full-text)."""
+    """Lowercased text tokens (for in-memory full-text)."""
     return [token for token in re.split(r"[^\w]+", text.lower()) if token]
 
 
 @dataclass
 class SearchHit:
-    """Одно совпадение: ID уровня, ссылка на документ/секцию и позиция строк."""
+    """One match: the level ID, a document/section reference, and the line position."""
 
     level: Level
     hit_id: str
@@ -67,7 +66,7 @@ class SearchHit:
     position: int
 
     def to_dict(self) -> dict[str, object]:
-        """JSON-совместимое представление."""
+        """A JSON-compatible view."""
         return {
             "level": self.level,
             "id": self.hit_id,
@@ -84,7 +83,7 @@ class SearchHit:
 
 @dataclass
 class SearchResultPage:
-    """Страница выдачи: совпадения, общий счётчик, курсор и признак полноты."""
+    """A result page: matches, total count, cursor, and completeness flag."""
 
     hits: list[SearchHit]
     total: int
@@ -95,7 +94,7 @@ class SearchResultPage:
     mode: str
 
     def to_dict(self) -> dict[str, object]:
-        """JSON-совместимое представление страницы."""
+        """A JSON-compatible view of the page."""
         return {
             "mode": self.mode,
             "total": self.total,
@@ -110,7 +109,7 @@ class SearchResultPage:
 
 @runtime_checkable
 class SearchBackend(Protocol):
-    """Структурный контракт поискового бэкенда (ES или in-memory)."""
+    """The structural contract of a search backend (ES or in-memory)."""
 
     @property
     def supports_vector(self) -> bool: ...
@@ -143,15 +142,15 @@ class SearchBackend(Protocol):
     def neighbors(self, fragment_id: str, radius: int) -> list[Fragment]: ...
 
 
-# --- In-memory бэкенд (тесты, fake-ES-мок) ---
+# --- In-memory backend (tests, the fake-ES mock) ---
 
 
 class MemoryBackend:
-    """Поиск поверх уже построенных L0/L1/L2 без Elasticsearch.
+    """Search over already-built L0/L1/L2 without Elasticsearch.
 
-    Ранжирование full-text — по числу совпавших токенов; grep — литеральная
-    подстрока; vector — косинус по эмбеддингам (нужна функция `embed_fn`).
-    Порядок результатов детерминирован.
+    Full-text ranking is by the number of matched tokens; grep is a literal substring;
+    vector is cosine over embeddings (requires an `embed_fn`). The result order is
+    deterministic.
     """
 
     def __init__(self, levels: CorpusLevels, embed_fn: EmbeddingFn | None = None) -> None:
@@ -172,17 +171,17 @@ class MemoryBackend:
 
     @property
     def supports_vector(self) -> bool:
-        """Доступен ли векторный поиск (нужна функция эмбеддингов)."""
+        """Whether vector search is available (requires an embedding function)."""
         return self._embed_fn is not None
 
     def _embed_texts(self, texts: list[str]) -> list[list[float]] | None:
-        """Посчитать эмбеддинги для списка текстов (или `None` без функции)."""
+        """Compute embeddings for a list of texts (or `None` without a function)."""
         if self._embed_fn is None or not texts:
             return None
         return [list(vector) for vector in self._embed_fn(texts)]
 
     def _scope_filter(self, path: str, scope: str | None) -> bool:
-        """Попадает ли путь в scope (папка/файл/префикс)."""
+        """Whether the path falls inside the scope (folder/file/prefix)."""
         if scope is None or scope in ("", "*", "."):
             return True
         return path == scope or path.startswith(scope.rstrip("/") + "/")
@@ -190,7 +189,7 @@ class MemoryBackend:
     def _paginate(
         self, hits: list[SearchHit], *, page: int, page_size: int, complete: bool, mode: str
     ) -> SearchResultPage:
-        """Нарезать отсортированные совпадения на страницу по offset-курсору."""
+        """Slice the sorted matches into a page by an offset cursor."""
         total = len(hits)
         if complete:
             return SearchResultPage(
@@ -206,7 +205,7 @@ class MemoryBackend:
         )
 
     def _fulltext_l1(self, query: str, scope: str | None) -> list[SearchHit]:
-        """Ранжированный поиск по L1 (summary + заголовки секций)."""
+        """Ranked search over L1 (summary + section titles)."""
         tokens = _tokens(query)
         hits: list[SearchHit] = []
         for summary in self._l1:
@@ -228,7 +227,7 @@ class MemoryBackend:
         return sorted(hits, key=lambda h: (-h.score, h.path))
 
     def _fulltext_l2(self, query: str, scope: str | None) -> list[SearchHit]:
-        """Ранжированный поиск по L2 (текст фрагментов)."""
+        """Ranked search over L2 (fragment text)."""
         tokens = _tokens(query)
         hits: list[SearchHit] = []
         for fragment in self._l2:
@@ -242,7 +241,7 @@ class MemoryBackend:
         return sorted(hits, key=lambda h: (-h.score, h.path, h.start_line))
 
     def _l2_hit(self, fragment: Fragment, score: float) -> SearchHit:
-        """Собрать `SearchHit` из L2-фрагмента."""
+        """Build a `SearchHit` from an L2 fragment."""
         return SearchHit(
             level="l2", hit_id=fragment.fragment_id, document_id=fragment.document_id,
             score=score, snippet=fragment.text[:SNIPPET_CHARS], path=fragment.path,
@@ -251,7 +250,7 @@ class MemoryBackend:
         )
 
     def _grep_l1(self, substring: str, scope: str | None) -> list[SearchHit]:
-        """Литеральная подстрока в L1 (summary/структура)."""
+        """A literal substring in L1 (summary/structure)."""
         needle = substring.lower()
         hits: list[SearchHit] = []
         for summary in self._l1:
@@ -265,7 +264,7 @@ class MemoryBackend:
             snippet = summary.summary[:SNIPPET_CHARS]
             for title in titles:
                 if needle in title.lower():
-                    snippet = f"[секция] {title}"
+                    snippet = f"[section] {title}"
                     break
             hits.append(
                 SearchHit(
@@ -277,7 +276,7 @@ class MemoryBackend:
         return sorted(hits, key=lambda h: h.path)
 
     def _grep_l2(self, substring: str, scope: str | None) -> list[SearchHit]:
-        """Литеральная подстрока в L2 (точные фрагменты/строки)."""
+        """A literal substring in L2 (exact fragments/lines)."""
         needle = substring.lower()
         hits: list[SearchHit] = []
         for fragment in self._l2:
@@ -288,7 +287,7 @@ class MemoryBackend:
         return sorted(hits, key=lambda h: (h.path, h.start_line))
 
     def _vector(self, level: Level, query: str) -> list[SearchHit]:
-        """kNN по косинусу на выбранном уровне."""
+        """Cosine kNN on the chosen level."""
         assert self._embed_fn is not None
         query_vector = [float(value) for value in self._embed_fn([query])[0]]
         if level == "l1":
@@ -316,7 +315,7 @@ class MemoryBackend:
 
     @staticmethod
     def _cosine(left: list[float], right: list[float]) -> float:
-        """Косинусная близость двух векторов."""
+        """Cosine similarity of two vectors."""
         dot = sum(a * b for a, b in zip(left, right, strict=False))
         norm_left = sum(a * a for a in left) ** 0.5
         norm_right = sum(b * b for b in right) ** 0.5
@@ -328,7 +327,7 @@ class MemoryBackend:
         self, level: Level, query: str, *, scope: str | None, page: int,
         page_size: int, complete: bool, cursor: str | None,
     ) -> SearchResultPage:
-        """Ранжированный поиск по уровню."""
+        """Ranked search over a level."""
         hits = self._fulltext_l1(query, scope) if level == "l1" else self._fulltext_l2(query, scope)
         return self._paginate(hits, page=page, page_size=page_size, complete=complete, mode="full-text")
 
@@ -336,7 +335,7 @@ class MemoryBackend:
         self, level: Level, substring: str, *, scope: str | None, page: int,
         page_size: int, complete: bool, cursor: str | None,
     ) -> SearchResultPage:
-        """Литеральный поиск по уровню."""
+        """Literal search over a level."""
         hits = self._grep_l1(substring, scope) if level == "l1" else self._grep_l2(substring, scope)
         return self._paginate(hits, page=page, page_size=page_size, complete=complete, mode="grep")
 
@@ -344,9 +343,9 @@ class MemoryBackend:
         self, level: Level, query: str, *, scope: str | None, page: int,
         page_size: int, complete: bool, cursor: str | None,
     ) -> SearchResultPage:
-        """Векторный поиск по уровню (требует `embed_fn`)."""
+        """Vector search over a level (requires `embed_fn`)."""
         if not self.supports_vector:
-            raise ValueError("Векторный поиск недоступен: не задана функция эмбеддингов")
+            raise ValueError("Vector search unavailable: no embedding function is set")
         hits = self._vector(level, query)
         if scope is not None:
             hits = [hit for hit in hits if self._scope_filter(hit.path, scope)]
@@ -355,7 +354,7 @@ class MemoryBackend:
     def list_l0(
         self, *, page: int, page_size: int, complete: bool, cursor: str | None,
     ) -> tuple[list[CorpusDocument], int, str | None]:
-        """Листинг L0 (пагинируемый)."""
+        """The L0 listing (paginable)."""
         documents = sorted(self._l0, key=lambda doc: doc.path)
         if complete:
             return documents, len(documents), None
@@ -365,19 +364,19 @@ class MemoryBackend:
         return window, len(documents), next_cursor
 
     def get_l1(self, document_id: str) -> DocSummary | None:
-        """L1-сводка документа."""
+        """The document's L1 summary."""
         return self._l1_by_doc.get(document_id)
 
     def get_fragment(self, fragment_id: str) -> Fragment | None:
-        """L2-фрагмент по ID."""
+        """An L2 fragment by ID."""
         return self._l2_by_id.get(fragment_id)
 
     def fragments_of_document(self, document_id: str) -> list[Fragment]:
-        """Все L2-фрагменты документа по порядку."""
+        """All L2 fragments of a document, in order."""
         return list(self._l2_by_doc.get(document_id, []))
 
     def neighbors(self, fragment_id: str, radius: int) -> list[Fragment]:
-        """Соседние фрагменты (± radius) внутри документа."""
+        """Neighboring fragments (+/- radius) inside the document."""
         fragment = self._l2_by_id.get(fragment_id)
         if fragment is None:
             return []
@@ -388,18 +387,18 @@ class MemoryBackend:
         return fragments[max(0, index - radius) : index + radius + 1]
 
 
-# --- LangChain-инструменты поверх бэкенда ---
+# --- LangChain tools over the backend ---
 
 
 @beartype
 def _json(payload: dict[str, object]) -> str:
-    """JSON-ответ инструмента (кириллица не экранируется)."""
+    """A JSON tool response (Cyrillic is not escaped)."""
     return json.dumps(payload, ensure_ascii=False)
 
 
 @beartype
 def _page_size(cfg: NavSettings, override: int | None) -> int:
-    """Размер страницы: явный параметр инструмента или настройка лабы."""
+    """The page size: an explicit tool parameter or the lab setting."""
     if override is not None and override > 0:
         return override
     return cfg.page_size
@@ -407,7 +406,7 @@ def _page_size(cfg: NavSettings, override: int | None) -> int:
 
 @beartype
 def _parse_cursor(cursor: str | None, page: int) -> int:
-    """Номер страницы: курсор-строкой (offset+1) имеет приоритет над `page`."""
+    """The page number: a string cursor (offset+1) takes priority over `page`."""
     if cursor:
         try:
             offset = int(cursor)
@@ -419,7 +418,7 @@ def _parse_cursor(cursor: str | None, page: int) -> int:
 
 @beartype
 def _level(value: str) -> Level | None:
-    """Проверить и сузить строку уровня до `Level` (`l1`/`l2`)."""
+    """Validate and narrow a level string to `Level` (`l1`/`l2`)."""
     if value == "l1":
         return "l1"
     if value == "l2":
@@ -431,11 +430,11 @@ def _level(value: str) -> Level | None:
 def build_search_tools(
     backend: SearchBackend, settings: NavSettings | None = None
 ) -> list[BaseTool]:
-    """Собрать 6 поисковых инструментов (full-text/grep/vector × L1/L2) + навигацию.
+    """Assemble the 6 search tools (full-text/grep/vector x L1/L2) + navigation.
 
-    Инструменты принимают `level` (`l1`/`l2`), опциональный `scope` (папка/файл),
-    пагинацию (`page`/`cursor`) и флаг `complete` (полная выдача без top-k — для
-    exhaustive). Векторный поиск в режиме `complete=True` недоступен.
+    The tools take a `level` (`l1`/`l2`), an optional `scope` (folder/file), pagination
+    (`page`/`cursor`), and the `complete` flag (full output without top-k — for
+    exhaustive scans). Vector search is unavailable in `complete=True` mode.
     """
     cfg = settings if settings is not None else nav_settings()
 
@@ -444,10 +443,10 @@ def build_search_tools(
         level: str, query: str, scope: str = "", page: int = 1, cursor: str = "",
         complete: bool = False,
     ) -> str:
-        """Ранжированный полнотекстовый поиск по уровню l1| l2. Возвращает ID, сниппет, позицию."""
+        """Ranked full-text search over level l1| l2. Returns IDs, snippets, and positions."""
         parsed = _level(level)
         if parsed is None:
-            return _json({"ok": False, "error": "level должен быть l1 или l2"})
+            return _json({"ok": False, "error": "level must be l1 or l2"})
         result = backend.full_text(
             parsed, query, scope=scope or None, page=page,
             page_size=_page_size(cfg, None), complete=complete, cursor=cursor or None,
@@ -459,12 +458,12 @@ def build_search_tools(
         level: str, substring: str, scope: str = "", page: int = 1, cursor: str = "",
         complete: bool = False,
     ) -> str:
-        """Литеральный поиск подстроки по уровню l1| l2 (не ранжированная выдача). Точные строки."""
+        """Literal substring search over level l1| l2 (not a ranked result). Exact lines."""
         parsed = _level(level)
         if parsed is None:
-            return _json({"ok": False, "error": "level должен быть l1 или l2"})
+            return _json({"ok": False, "error": "level must be l1 or l2"})
         if substring == "":
-            return _json({"ok": False, "error": "Пустой шаблон поиска"})
+            return _json({"ok": False, "error": "Empty search pattern"})
         result = backend.grep(
             parsed, substring, scope=scope or None, page=page,
             page_size=_page_size(cfg, None), complete=complete, cursor=cursor or None,
@@ -476,18 +475,18 @@ def build_search_tools(
         level: str, query: str, scope: str = "", page: int = 1, cursor: str = "",
         complete: bool = False,
     ) -> str:
-        """Векторный (семантический) поиск по уровню l1| l2. Требует эмбеддингов."""
+        """Vector (semantic) search over level l1| l2. Requires embeddings."""
         parsed = _level(level)
         if parsed is None:
-            return _json({"ok": False, "error": "level должен быть l1 или l2"})
+            return _json({"ok": False, "error": "level must be l1 or l2"})
         if not backend.supports_vector:
-            return _json({"ok": False, "error": "Векторный поиск недоступен (нет эмбеддингов)"})
+            return _json({"ok": False, "error": "Vector search unavailable (no embeddings)"})
         if complete:
             return _json(
                 {
                     "ok": False,
-                    "error": "complete=True несовместим с векторным поиском: "
-                    "полный перебор не использует векторную фильтрацию",
+                    "error": "complete=True is incompatible with vector search: "
+                    "a full scan does not use vector filtering",
                 }
             )
         result = backend.vector(
@@ -498,7 +497,7 @@ def build_search_tools(
 
     @tool
     def l0_list(page: int = 1, cursor: str = "", complete: bool = False) -> str:
-        """Листинг корпуса L0 по страницам: document_id, путь, заголовок, категория."""
+        """The L0 corpus listing by page: document_id, path, title, category."""
         documents, total, next_cursor = backend.list_l0(
             page=page, page_size=_page_size(cfg, None), complete=complete, cursor=cursor or None
         )
@@ -516,18 +515,18 @@ def build_search_tools(
 
     @tool
     def l1_structure(document_id: str) -> str:
-        """Структура и summary документа L1 (секции со ссылками на диапазоны строк L2)."""
+        """The document's L1 structure and summary (sections with L2 line-range references)."""
         summary = backend.get_l1(document_id)
         if summary is None:
-            return _json({"ok": False, "error": f"L1 не найден: {document_id}"})
+            return _json({"ok": False, "error": f"L1 not found: {document_id}"})
         return _json({"ok": True, **summary.model_dump(exclude={"embedding"})})
 
     @tool
     def l2_read(fragment_id: str, radius: int = 1) -> str:
-        """Прочитать L2-фрагмент по ID и соседей (± radius) внутри документа."""
+        """Read an L2 fragment by ID and its neighbors (+/- radius) inside the document."""
         fragment = backend.get_fragment(fragment_id)
         if fragment is None:
-            return _json({"ok": False, "error": f"L2 не найден: {fragment_id}"})
+            return _json({"ok": False, "error": f"L2 not found: {fragment_id}"})
         neighbors = backend.neighbors(fragment_id, radius)
         return _json(
             {
@@ -539,10 +538,10 @@ def build_search_tools(
 
     @tool
     def l2_list_sections(document_id: str) -> str:
-        """Секции документа и их L2-фрагменты (навигация L1 → L2 по секциям)."""
+        """The document's sections and their L2 fragments (L1 -> L2 navigation by section)."""
         summary = backend.get_l1(document_id)
         if summary is None:
-            return _json({"ok": False, "error": f"L1 не найден: {document_id}"})
+            return _json({"ok": False, "error": f"L1 not found: {document_id}"})
         fragments = backend.fragments_of_document(document_id)
         by_section: dict[str, list[str]] = {}
         for fragment in fragments:
@@ -575,7 +574,7 @@ def build_search_tools(
     ]
 
 
-# Имена инструментов, которые получают main/deep агенты (все 6 + навигация).
+# The tool names the main/deep agents receive (all 6 + navigation).
 MAIN_TOOL_NAMES: tuple[str, ...] = (
     "full_text_search",
     "grep_search",
@@ -586,7 +585,7 @@ MAIN_TOOL_NAMES: tuple[str, ...] = (
     "l2_list_sections",
 )
 
-# Набор exhaustive: перечисление, чтение L1/L2 и untruncated full-text/grep (без vector).
+# The exhaustive set: enumeration, L1/L2 reading, and untruncated full-text/grep (no vector).
 EXHAUSTIVE_TOOL_NAMES: tuple[str, ...] = (
     "full_text_search",
     "grep_search",
@@ -601,7 +600,7 @@ EXHAUSTIVE_TOOL_NAMES: tuple[str, ...] = (
 def build_exhaustive_tools(
     backend: SearchBackend, settings: NavSettings | None = None
 ) -> list[BaseTool]:
-    """Набор инструментов exhaustive-субагента: без векторного поиска, с полной выдачей."""
+    """The exhaustive subagent's tool set: no vector search, with full output."""
     tools = build_search_tools(backend, settings)
     return [item for item in tools if item.name in EXHAUSTIVE_TOOL_NAMES]
 

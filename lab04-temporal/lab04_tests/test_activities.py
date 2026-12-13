@@ -1,8 +1,8 @@
-"""M2–M3: Activity ингеста и отчётов — обвязка без LLM/ES.
+"""The ingest and report Activities: the wrapper without LLM/ES.
 
-Тяжёлые части (ingestion Lab 03, анализ тем, ES) подменяются фейками: проверяем именно
-обвязку Activity (перемещение файлов, статус в `catalog.json`, durable-ключи, heartbeat,
-черновик отчёта в файле, `partial` при `LAB04_FAIL_ANALYZE_ONCE`).
+The heavy parts (Lab 03 ingestion, topic analysis, ES) are replaced with fakes, so we test the
+Activity wrapper itself: file moves, the `catalog.json` status, durable keys, heartbeat, the
+report draft file, and `partial` under `LAB04_FAIL_ANALYZE_ONCE`.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ from .test_reports import FakeReportES
 
 @beartype
 def _ingestion_result(documents: int, fragments: int) -> IngestionResult:
-    """Фейковый результат Lab 03 ingestion."""
+    """A fake Lab 03 ingestion result."""
     return IngestionResult(
         documents=documents, fragments=fragments, skipped=0, levels=CorpusLevels([], [], [])
     )
@@ -68,7 +68,7 @@ def _ingestion_result(documents: int, fragments: int) -> IngestionResult:
 
 @beartype
 def _policy(heartbeat_seconds: float = 5.0) -> ActivityPolicy:
-    """Короткая политика Activity, чтобы тесты шли быстро."""
+    """A short Activity policy so tests run fast."""
     return ActivityPolicy(
         maximum_attempts=3,
         heartbeat_seconds=heartbeat_seconds,
@@ -77,7 +77,7 @@ def _policy(heartbeat_seconds: float = 5.0) -> ActivityPolicy:
 
 
 def test_unique_target_resolves_conflict(tmp_path: Path) -> None:
-    """Конфликт имён решается суффиксом `-N`, существующие файлы не перезаписываются."""
+    """A name conflict resolves with a `-N` suffix; existing files are never overwritten."""
     data = tmp_path / "data"
     data.mkdir()
     (data / "note.md").write_text("a", encoding="utf-8")
@@ -87,7 +87,7 @@ def test_unique_target_resolves_conflict(tmp_path: Path) -> None:
 
 
 def test_organize_files_moves_input_to_corpus(lab_root: Path) -> None:
-    """Готовые файлы `input` перемещаются в корпус `data` (вход становится пустым)."""
+    """Ready `input` files move into the corpus `data` (the input becomes empty)."""
     write_input(lab_root, "alpha.md", "# Alpha\n\ntext")
     write_input(lab_root, "beta.txt", "beta text")
     input_dir = lab_root / "workspace" / "input"
@@ -99,7 +99,7 @@ def test_organize_files_moves_input_to_corpus(lab_root: Path) -> None:
 
 
 def test_resolve_folder_rejects_escape(temporal_settings_fixture: TemporalSettings) -> None:
-    """Побег из workspace в папке входа отклоняется (`safe_path`)."""
+    """An escape from workspace in the input folder is rejected (`safe_path`)."""
     with pytest.raises(PathEscapeError):
         resolve_folder(temporal_settings_fixture, "../outside")
 
@@ -107,7 +107,7 @@ def test_resolve_folder_rejects_escape(temporal_settings_fixture: TemporalSettin
 def test_register_corpus_is_idempotent(
     lab_root: Path, temporal_settings_fixture: TemporalSettings
 ) -> None:
-    """Повторная регистрация корпуса сохраняет `document_id` (нет дублей каталога)."""
+    """Re-registering the corpus keeps `document_id` (no catalog duplicates)."""
     write_input(lab_root, "doc.md", "# Doc\n\nbody")
     organize_files(lab_root / "workspace" / "input", lab_root / "workspace" / "data")
     register_corpus(temporal_settings_fixture, status="indexed")
@@ -124,10 +124,10 @@ async def test_run_ingest_sets_key_and_status(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Успешный ингест: файлы в корпусе, статус `indexed`, durable-ключ поставлен.
+    """A successful ingest: files in the corpus, status `indexed`, durable key set.
 
-    Проверяем и аддитивный `exclude_dirs=("_reports",)`: папка отчётов не должна
-    попадать в `anlp_l0` (ТЗ Lab 04:509).
+    We also check the additive `exclude_dirs=("_reports",)`: the reports folder must not
+    reach `anlp_l0`.
     """
     forwarded: list[tuple[str, ...]] = []
 
@@ -140,7 +140,7 @@ async def test_run_ingest_sets_key_and_status(
         thread_id: str = "ingest",
         exclude_dirs: tuple[str, ...] = (),
     ) -> IngestionResult:
-        assert folder == Path("input")  # путь относительно корня workspace
+        assert folder == Path("input")  # a path relative to the workspace root
         forwarded.append(exclude_dirs)
         return _ingestion_result(1, 3)
 
@@ -163,14 +163,14 @@ async def test_run_ingest_sets_key_and_status(
 def test_register_corpus_excludes_reports_dir(
     lab_root: Path, temporal_settings_fixture: TemporalSettings
 ) -> None:
-    """`_reports/` не регистрируется в каталоге корпуса (служебная папка отчётов)."""
+    """`_reports/` is not registered in the corpus catalog (the service reports folder)."""
     write_input(lab_root, "doc.md", "# Doc\n\nbody")
     organize_files(lab_root / "workspace" / "input", lab_root / "workspace" / "data")
     reports_dir = temporal_settings_fixture.reports_path
     reports_dir.mkdir(parents=True, exist_ok=True)
-    (reports_dir / "topics_x.md").write_text("# Темы", encoding="utf-8")
+    (reports_dir / "topics_x.md").write_text("# Topics", encoding="utf-8")
     count = register_corpus(temporal_settings_fixture, status="indexed")
-    assert count == 1  # только doc.md, без отчёта
+    assert count == 1  # only doc.md, no report
     catalog = Catalog(root_override=temporal_settings_fixture.workspace_root).load()
     assert len(catalog) == 1
 
@@ -180,7 +180,7 @@ async def test_run_ingest_failure_marks_error_without_key(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Падение ingestion: статус `error`, durable-ключ НЕ поставлен (rescan подхватит)."""
+    """An ingestion failure: status `error`, no durable key (rescan picks it up)."""
 
     async def failing_run_ingestion(
         folder: Path,
@@ -212,7 +212,7 @@ async def test_ingest_activity_returns_summary_with_heartbeats(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Activity возвращает `IngestSummary` и шлёт heartbeat (для heartbeat_timeout)."""
+    """The Activity returns an `IngestSummary` and sends heartbeats (for heartbeat_timeout)."""
     monkeypatch.setattr(
         activities, "temporal_settings", lambda: temporal_settings_fixture
     )
@@ -237,14 +237,14 @@ async def test_ingest_activity_returns_summary_with_heartbeats(
     assert summary.documents == 4
     assert summary.fragments == 9
     assert summary.status == "completed"
-    assert heartbeats  # хотя бы один heartbeat
+    assert heartbeats  # at least one heartbeat
 
 
 async def test_ingest_activity_failure_propagates(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Падение runner'а выходит из Activity (Workflow применит retry-политику)."""
+    """A runner failure escapes the Activity (the Workflow applies the retry policy)."""
     monkeypatch.setattr(
         activities, "temporal_settings", lambda: temporal_settings_fixture
     )
@@ -264,11 +264,11 @@ async def test_ingest_activity_failure_propagates(
         set_ingest_runner(None)
 
 
-# --- M3: Activity отчётов ---
+# --- report Activities ---
 
 
 def test_report_draft_path_shape(temporal_settings_fixture: TemporalSettings) -> None:
-    """Черновик отчёта лежит в `_reports/draft_<period>.md` (крупный текст вне history)."""
+    """The report draft lives at `_reports/draft_<period>.md` (the large text stays out of history)."""
     path = report_draft_path(temporal_settings_fixture, "2026-12-13T02:00")
     assert path.name == "draft_2026-12-13T02:00.md"
     assert path.parent == temporal_settings_fixture.reports_path
@@ -278,7 +278,7 @@ async def test_freeze_scope_activity_uses_runner(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """`freeze_scope_activity` возвращает scope из runner'а и шлёт heartbeat."""
+    """`freeze_scope_activity` returns the scope from the runner and sends a heartbeat."""
     monkeypatch.setattr(activities, "temporal_settings", lambda: temporal_settings_fixture)
 
     async def runner(settings: TemporalSettings) -> ReportScope:
@@ -301,7 +301,7 @@ async def test_analyze_activity_writes_draft_file(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """`analyze_activity` пишет черновик в файл и возвращает лёгкий `ReportDraft`."""
+    """`analyze_activity` writes the draft to a file and returns a light `ReportDraft`."""
     monkeypatch.setattr(activities, "temporal_settings", lambda: temporal_settings_fixture)
     seen: list[tuple[str, tuple[str, ...]]] = []
 
@@ -311,8 +311,8 @@ async def test_analyze_activity_writes_draft_file(
         del settings
         seen.append((period, scope.document_ids))
         return AnalysisOutcome(
-            report_markdown="# Отчёт\n\nтело отчёта",
-            title="Темы корпуса",
+            report_markdown="# Report\n\nreport body",
+            title="Corpus topics",
             documents_covered=2,
             documents_total=2,
             status="completed",
@@ -336,28 +336,28 @@ async def test_analyze_activity_writes_draft_file(
     assert draft.report_id == report_id_for("2026-12-13T02:00")
     assert draft.status == "completed"
     assert heartbeats
-    # Текст отчёта — в файле (в history уходит только путь).
+    # The report text is in the file (only the path reaches the history).
     draft_file = temporal_settings_fixture.data_dir / draft.draft_path
-    assert draft_file.read_text(encoding="utf-8") == "# Отчёт\n\nтело отчёта"
-    assert "тело отчёта" not in draft.model_dump_json()
+    assert draft_file.read_text(encoding="utf-8") == "# Report\n\nreport body"
+    assert "report body" not in draft.model_dump_json()
 
 
 async def test_analyze_activity_fail_once_then_succeeds(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """`LAB04_FAIL_ANALYZE_ONCE=1`: первый вызов падает, второй проходит (счётчик durable)."""
+    """`LAB04_FAIL_ANALYZE_ONCE=1`: the first call fails, the second passes (durable counter)."""
     fail_settings = temporal_settings_fixture.model_copy(update={"fail_analyze_once": True})
     monkeypatch.setattr(activities, "temporal_settings", lambda: fail_settings)
-    period = f"2026-12-13T04:00-{uuid4().hex[:8]}"  # уникальный период (чистый durable-ключ)
+    period = f"2026-12-13T04:00-{uuid4().hex[:8]}"  # a unique period (a clean durable key)
 
     async def runner(
         settings: TemporalSettings, period: str, scope: ReportScope
     ) -> AnalysisOutcome:
         del settings, period, scope
         return AnalysisOutcome(
-            report_markdown="тело",
-            title="Темы",
+            report_markdown="body",
+            title="Topics",
             documents_covered=0,
             documents_total=0,
             status="completed",
@@ -377,12 +377,12 @@ async def test_analyze_activity_fail_once_then_succeeds(
 
 
 def test_should_fail_once_flag_off(temporal_settings_fixture: TemporalSettings) -> None:
-    """Без `LAB04_FAIL_ANALYZE_ONCE` хук не срабатывает."""
+    """Without `LAB04_FAIL_ANALYZE_ONCE`, the hook never fires."""
     assert should_fail_once(temporal_settings_fixture, uuid4().hex) is False
 
 
 def test_should_fail_once_only_first_call(temporal_settings_fixture: TemporalSettings) -> None:
-    """Хук срабатывает ровно один раз на период (durable-ключ)."""
+    """The hook fires exactly once per period (a durable key)."""
     fail_settings = temporal_settings_fixture.model_copy(update={"fail_analyze_once": True})
     period = f"p-{uuid4().hex[:8]}"
     assert should_fail_once(fail_settings, period) is True
@@ -394,19 +394,19 @@ async def test_publish_report_activity_sets_key(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """`publish_report_activity`: файл + индекс + реестр и durable-ключ `report:<period>`."""
+    """`publish_report_activity`: file + index + registry and the `report:<period>` durable key."""
     monkeypatch.setattr(activities, "temporal_settings", lambda: temporal_settings_fixture)
     fake = FakeReportES()
     set_report_index_client(fake)
     try:
         draft_path = report_draft_path(temporal_settings_fixture, "2026-12-13T05:00")
         draft_path.parent.mkdir(parents=True, exist_ok=True)
-        draft_path.write_text("# Темы\n\nтело", encoding="utf-8")
+        draft_path.write_text("# Topics\n\nbody", encoding="utf-8")
         draft = ReportDraft(
             report_id=report_id_for("2026-12-13T05:00"),
             period="2026-12-13T05:00",
-            title="Темы корпуса",
-            draft_path=f"_reports/draft_2026-12-13T05:00.md",
+            title="Corpus topics",
+            draft_path="_reports/draft_2026-12-13T05:00.md",
             corpus_hash=corpus_hash_for([]),
             documents_covered=1,
             documents_total=2,
@@ -424,7 +424,7 @@ async def test_publish_report_activity_sets_key(
     assert ref.status == "partial"
     assert ref.documents_covered == 1
     file_path = temporal_settings_fixture.reports_path / "topics_2026-12-13T05:00.md"
-    assert file_path.read_text(encoding="utf-8") == "# Темы\n\nтело"
+    assert file_path.read_text(encoding="utf-8") == "# Topics\n\nbody"
     assert (temporal_settings_fixture.index_reports, ref.report_id) in fake.docs
     store = open_state_store(temporal_settings_fixture)
     try:

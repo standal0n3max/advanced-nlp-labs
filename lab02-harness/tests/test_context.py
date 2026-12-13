@@ -1,4 +1,4 @@
-"""Тесты оценки контекста и подсчёта токенов."""
+"""Tests for context estimation and token counting."""
 
 from __future__ import annotations
 
@@ -22,35 +22,35 @@ from anlp_harness.tokens import (
 
 @tool
 def echo(text: str) -> str:
-    """Вернуть текст обратно (тестовый инструмент)."""
+    """Return the text back (a test tool)."""
     return text
 
 
 def test_count_text_tokens_scales_with_length() -> None:
-    """Более длинный текст даёт больше токенов."""
-    short = count_text_tokens("привет")
-    long = count_text_tokens("привет " * 1000)
+    """Longer text yields more tokens."""
+    short = count_text_tokens("hello")
+    long = count_text_tokens("hello " * 1000)
     assert long > short
     assert count_text_tokens("") == 0
 
 
 def test_count_message_tokens() -> None:
-    """Список сообщений считается; пустой список — 0."""
+    """A message list is counted; an empty list is 0."""
     assert count_message_tokens([]) == 0
-    assert count_message_tokens([HumanMessage("привет")]) > 0
+    assert count_message_tokens([HumanMessage("hello")]) > 0
 
 
 def test_count_tool_schema_tokens() -> None:
-    """Схема инструмента добавляет токены; без инструментов — 0."""
+    """A tool schema adds tokens; with no tools it is 0."""
     assert count_tool_schema_tokens([]) == 0
     assert count_tool_schema_tokens([echo]) > 0
 
 
 def test_estimate_input_includes_all_parts() -> None:
-    """Оценка включает messages, промпт, skills, схемы, резерв и запас."""
-    messages = [HumanMessage("вопрос")]
+    """The estimate includes messages, prompt, skills, schemas, reserve, and margin."""
+    messages = [HumanMessage("question")]
     base = estimate_input_tokens(messages=messages, system_prompt="")
-    with_prompt = estimate_input_tokens(messages=messages, system_prompt="система " * 100)
+    with_prompt = estimate_input_tokens(messages=messages, system_prompt="system " * 100)
     with_tools = estimate_input_tokens(messages=messages, system_prompt="", tools=[echo])
     with_reserve = estimate_input_tokens(
         messages=messages, system_prompt="", output_reservation=500
@@ -65,7 +65,7 @@ def test_estimate_input_includes_all_parts() -> None:
 
 
 def test_estimate_request_tokens_matches_tokens_module() -> None:
-    """`context.estimate_request_tokens` — тонкая обёртка над `tokens`."""
+    """`context.estimate_request_tokens` is a thin wrapper over `tokens`."""
     messages = [HumanMessage("x")]
     assert estimate_request_tokens(
         messages=messages, system_prompt="sys"
@@ -73,14 +73,14 @@ def test_estimate_request_tokens_matches_tokens_module() -> None:
 
 
 def test_fits_working_window() -> None:
-    """Граница рабочего окна включительна."""
+    """The working window boundary is inclusive."""
     assert fits_working_window(estimated_tokens=100, working_context_limit=100) is True
     assert fits_working_window(estimated_tokens=101, working_context_limit=100) is False
 
 
 def test_needs_compaction() -> None:
-    """Большая история требует компактификации при малом рабочем окне."""
-    big = [HumanMessage("слово " * 5000)]
+    """A large history needs compaction when the working window is small."""
+    big = [HumanMessage("word " * 5000)]
     assert (
         needs_compaction(
             messages=big,
@@ -95,7 +95,7 @@ def test_needs_compaction() -> None:
     )
     assert (
         needs_compaction(
-            messages=[HumanMessage("ок")],
+            messages=[HumanMessage("ok")],
             system_prompt="",
             skills_text="",
             tools=[],
@@ -108,7 +108,7 @@ def test_needs_compaction() -> None:
 
 
 def test_context_report_fields() -> None:
-    """Отчёт содержит оценку, окно, резерв и флаг вхождения."""
+    """The report carries the estimate, window, reserve, and the fits flag."""
     report = context_report(
         messages=[HumanMessage("x")],
         system_prompt="sys",
@@ -125,7 +125,7 @@ def test_context_report_fields() -> None:
 
 
 def test_usage_from_message() -> None:
-    """`usage_metadata` извлекается только из AI-сообщения с usage."""
+    """`usage_metadata` is extracted only from an AI message that carries usage."""
     ai = AIMessage(
         content="x",
         usage_metadata={"input_tokens": 10, "output_tokens": 5, "total_tokens": 15},

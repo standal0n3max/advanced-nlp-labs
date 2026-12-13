@@ -1,4 +1,4 @@
-"""Общие фикстуры тестов Lab 03: временный корень лабы и настройки навигации."""
+"""Shared Lab 03 test fixtures: a temporary lab root and navigation settings."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from . import seed_corpus
 
 @pytest.fixture
 def lab_root(tmp_path: Path) -> Path:
-    """Временный корень лабы с пустыми workspace/skills/traces."""
+    """A temporary lab root with empty workspace/skills/traces."""
     for name in ("workspace", "skills", "traces"):
         (tmp_path / name).mkdir(parents=True, exist_ok=True)
     return tmp_path
@@ -22,19 +22,19 @@ def lab_root(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def settings(lab_root: Path) -> Settings:
-    """Базовые настройки лабы, привязанные к временному корню."""
+    """Base lab settings bound to the temporary root."""
     return Settings(ANLP_LAB_ROOT=lab_root)
 
 
 @pytest.fixture
 def nav_settings_fixture(settings: Settings) -> NavSettings:
-    """Настройки навигации для тестов (база — временный корень лабы)."""
+    """Navigation settings for tests (base = the temporary lab root)."""
     return nav_settings(base=settings, env=NavEnv())
 
 
 @pytest.fixture
 def corpus_dir(lab_root: Path) -> Path:
-    """Сгенерированный синтетический корпус в `workspace/data`."""
+    """The generated synthetic corpus in `workspace/data`."""
     data_dir = lab_root / "workspace" / "data"
     seed_corpus.seed(data_dir)
     seed_corpus.write_metadata(data_dir, lab_root / "workspace")

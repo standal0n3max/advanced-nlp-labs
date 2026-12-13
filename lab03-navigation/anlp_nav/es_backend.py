@@ -1,14 +1,13 @@
-"""Elasticsearch-реализация поискового бэкенда Lab 03.
+"""The Lab 03 Elasticsearch search backend.
 
-Тот же контракт `SearchBackend`, что и у `MemoryBackend`, но поверх реальных
-индексов L0/L1/L2:
+The same `SearchBackend` contract as `MemoryBackend`, but over real L0/L1/L2 indexes:
 
-- **full-text** — `multi_match`/`match` с ранжированием BM25;
-- **grep** — литеральная подстрока: берём кандидатов `match_phrase` по text-полю и
-  **подтверждаем подстроку в коде** (ранжированную выдачу нельзя выдавать за grep);
-- **vector** — `knn` по полю `embedding` (`dense_vector`, cosine);
-- пагинация — `from`/`size`; для `complete=True` вычитываем всё (`search_after`-стиль
-  через последовательные страницы), без top-k.
+- **full-text** — `multi_match`/`match` ranked by BM25;
+- **grep** — a literal substring: fetch `match_phrase` candidates on the text field and
+  **confirm the substring in code** (a ranked result must not be passed off as grep);
+- **vector** — `knn` over the `embedding` field (`dense_vector`, cosine);
+- pagination — `from`/`size`; for `complete=True` everything is read (a `search_after`
+  style via successive pages), without top-k.
 """
 
 from __future__ import annotations
@@ -33,21 +32,21 @@ from anlp_nav.search_tools import (
 
 @beartype
 def _as_dict(response: object) -> dict[str, Any]:
-    """Привести ответ ES (`ObjectApiResponse`/dict) к обычному словарю.
+    """Coerce an ES response (`ObjectApiResponse`/dict) into a plain dict.
 
-    `ObjectApiResponse` из `elastic_transport` не является `dict`/`Mapping`, но
-    поддерживает `dict(...)`. Поэтому проверяем наличие `keys` и копируем.
+    `ObjectApiResponse` from `elastic_transport` is neither a `dict` nor a `Mapping`,
+    but supports `dict(...)`. So we check for `keys` and copy.
     """
     if isinstance(response, Mapping):
         return dict(cast(Mapping[str, Any], response))
     if hasattr(response, "keys"):
         return dict(cast(Any, response))
-    raise TypeError(f"Неожиданный ответ Elasticsearch: {type(response)!r}")
+    raise TypeError(f"Unexpected Elasticsearch response: {type(response)!r}")
 
 
 @beartype
 def _doc_field(hit: dict[str, Any], name: str, default: Any = None) -> Any:
-    """Достать поле `_source` документа из ответа ES."""
+    """Read a field from the `_source` of an ES hit."""
     source = hit.get("_source", {})
     if isinstance(source, dict):
         return cast(dict[str, Any], source).get(name, default)
@@ -56,7 +55,7 @@ def _doc_field(hit: dict[str, Any], name: str, default: Any = None) -> Any:
 
 @beartype
 def _total_value(response: dict[str, Any], fallback: int) -> int:
-    """Достать `hits.total.value` из ответа ES (или fallback)."""
+    """Read `hits.total.value` from an ES response (or the fallback)."""
     hits_obj = response.get("hits")
     if not isinstance(hits_obj, dict):
         return fallback
@@ -70,7 +69,7 @@ def _total_value(response: dict[str, Any], fallback: int) -> int:
 
 @beartype
 def _raw_hits(response: dict[str, Any]) -> list[dict[str, Any]]:
-    """Список `hits.hits` из ответа ES."""
+    """The `hits.hits` list from an ES response."""
     hits_obj = response.get("hits")
     if not isinstance(hits_obj, dict):
         return []
@@ -85,7 +84,7 @@ def _raw_hits(response: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 class ElasticBackend:
-    """Поиск по индексам L0/L1/L2 в Elasticsearch."""
+    """Search over the L0/L1/L2 indexes in Elasticsearch."""
 
     def __init__(
         self,
@@ -99,15 +98,15 @@ class ElasticBackend:
 
     @property
     def supports_vector(self) -> bool:
-        """Доступен ли векторный поиск (нужна функция эмбеддингов)."""
+        """Whether vector search is available (requires an embedding function)."""
         return self._embed_fn is not None
 
     def _index(self, level: Level) -> str:
-        """Имя индекса уровня."""
+        """The index name of a level."""
         return self._settings.index_l1 if level == "l1" else self._settings.index_l2
 
     def _l2_hit(self, source: dict[str, Any], score: float) -> SearchHit:
-        """Собрать `SearchHit` из `_source` L2."""
+        """Build a `SearchHit` from an L2 `_source`."""
         return SearchHit(
             level="l2",
             hit_id=str(source.get("fragment_id", "")),
@@ -122,7 +121,7 @@ class ElasticBackend:
         )
 
     def _l1_hit(self, source: dict[str, Any], score: float) -> SearchHit:
-        """Собрать `SearchHit` из `_source` L1."""
+        """Build a `SearchHit` from an L1 `_source`."""
         return SearchHit(
             level="l1",
             hit_id=str(source.get("document_id", "")),
@@ -139,7 +138,7 @@ class ElasticBackend:
     def _parse_page(
         self, response: dict[str, Any], *, level: Level, page: int, page_size: int, mode: str
     ) -> SearchResultPage:
-        """Преобразовать ответ ES в `SearchResultPage`."""
+        """Turn an ES response into a `SearchResultPage`."""
         raw_hits = _raw_hits(response)
         total = _total_value(response, len(raw_hits))
         hits: list[SearchHit] = []
@@ -157,7 +156,7 @@ class ElasticBackend:
         self, level: Level, query: dict[str, Any], *, page: int, page_size: int,
         mode: str, knn: dict[str, Any] | None = None,
     ) -> SearchResultPage:
-        """Один запрос к ES с пагинацией from/size."""
+        """A single ES query with from/size pagination."""
         body: dict[str, Any] = {
             "query": query,
             "from": max(0, (page - 1) * page_size),
@@ -172,7 +171,7 @@ class ElasticBackend:
     def _search_complete(
         self, level: Level, query: dict[str, Any], *, mode: str, knn: dict[str, Any] | None = None
     ) -> SearchResultPage:
-        """Полная выдача без top-k: вычитываем страницами до исчерпания."""
+        """The full output without top-k: read page by page until exhausted."""
         page_size = 500
         page = 1
         all_hits: list[SearchHit] = []
@@ -192,14 +191,14 @@ class ElasticBackend:
         )
 
     def _text_query(self, field: str, query: str) -> dict[str, Any]:
-        """Ранжированный full-text запрос по полю."""
+        """A ranked full-text query on a field."""
         return {"match": {field: {"query": query}}}
 
     def full_text(
         self, level: Level, query: str, *, scope: str | None, page: int,
         page_size: int, complete: bool, cursor: str | None,
     ) -> SearchResultPage:
-        """Ранжированный поиск (BM25) по text-полю уровня."""
+        """Ranked (BM25) search on the level's text field."""
         field = "summary" if level == "l1" else "text"
         body = self._with_scope(self._text_query(field, query), scope, level)
         if complete:
@@ -210,10 +209,10 @@ class ElasticBackend:
         self, level: Level, substring: str, *, scope: str | None, page: int,
         page_size: int, complete: bool, cursor: str | None,
     ) -> SearchResultPage:
-        """Литеральный поиск: кандидаты `match_phrase` + подтверждение подстроки в коде.
+        """Literal search: `match_phrase` candidates + substring confirmation in code.
 
-        Ранжированную выдачу нельзя выдавать за grep, поэтому после ES-отбора
-        кандидатов проверяем подстроку в тексте фрагмента и убираем неподтверждённые.
+        A ranked result must not be passed off as grep, so after ES pre-selection we
+        check the substring in the fragment text and drop the unconfirmed candidates.
         """
         field = "summary" if level == "l1" else "text"
         candidates = self._search_complete(
@@ -240,9 +239,9 @@ class ElasticBackend:
         self, level: Level, query: str, *, scope: str | None, page: int,
         page_size: int, complete: bool, cursor: str | None,
     ) -> SearchResultPage:
-        """kNN по полю `embedding`."""
+        """kNN over the `embedding` field."""
         if self._embed_fn is None:
-            raise ValueError("Векторный поиск недоступен: не задана функция эмбеддингов")
+            raise ValueError("Vector search unavailable: no embedding function is set")
         vector = list(self._embed_fn([query])[0])
         knn: dict[str, Any] = {
             "field": "embedding",
@@ -258,13 +257,13 @@ class ElasticBackend:
         return self._search(level, {"match_all": {}}, page=page, page_size=page_size, mode="vector", knn=knn)
 
     def _scope_only(self, scope: str | None) -> dict[str, Any] | None:
-        """Фильтр scope (по `path`) для knn, либо `None`."""
+        """A scope filter (on `path`) for knn, or `None`."""
         if scope is None or scope in ("", "*", "."):
             return None
         return {"prefix": {"path": scope.rstrip("/") + "/"}}
 
     def _with_scope(self, query: dict[str, Any], scope: str | None, level: Level) -> dict[str, Any]:
-        """Обернуть запрос фильтром scope (по `path`)."""
+        """Wrap a query in a scope filter (on `path`)."""
         scope_query = self._scope_only(scope)
         if scope_query is None:
             return query
@@ -273,7 +272,7 @@ class ElasticBackend:
     def list_l0(
         self, *, page: int, page_size: int, complete: bool, cursor: str | None,
     ) -> tuple[list[CorpusDocument], int, str | None]:
-        """Листинг L0 из индекса каталога."""
+        """The L0 listing from the catalog index."""
         body: dict[str, Any] = {
             "query": {"match_all": {}},
             "sort": [{"path": {"order": "asc"}}],
@@ -290,21 +289,21 @@ class ElasticBackend:
         return documents, total, next_cursor
 
     def get_l1(self, document_id: str) -> DocSummary | None:
-        """L1-сводка документа по ID."""
+        """The document's L1 summary by ID."""
         if not self._client.exists(index=self._settings.index_l1, id=document_id):
             return None
         response = _as_dict(self._client.get(index=self._settings.index_l1, id=document_id))
         return DocSummary.model_validate(response.get("_source", {}))
 
     def get_fragment(self, fragment_id: str) -> Fragment | None:
-        """L2-фрагмент по ID."""
+        """An L2 fragment by ID."""
         if not self._client.exists(index=self._settings.index_l2, id=fragment_id):
             return None
         response = _as_dict(self._client.get(index=self._settings.index_l2, id=fragment_id))
         return Fragment.model_validate(response.get("_source", {}))
 
     def fragments_of_document(self, document_id: str) -> list[Fragment]:
-        """Все L2-фрагменты документа по порядку позиции."""
+        """All L2 fragments of a document, ordered by position."""
         body: dict[str, Any] = {
             "query": {"term": {"document_id": document_id}},
             "sort": [{"position": {"order": "asc"}}],
@@ -315,7 +314,7 @@ class ElasticBackend:
         return [Fragment.model_validate(hit.get("_source", {})) for hit in raw_hits]
 
     def neighbors(self, fragment_id: str, radius: int) -> list[Fragment]:
-        """Соседние фрагменты (± radius) внутри документа."""
+        """Neighboring fragments (+/- radius) inside the document."""
         fragment = self.get_fragment(fragment_id)
         if fragment is None:
             return []
@@ -336,11 +335,11 @@ def elastic_backend(
     *,
     allow_vector: bool = True,
 ) -> ElasticBackend:
-    """Собрать ES-бэкенд поиска.
+    """Build the ES search backend.
 
-    По умолчанию подключает функцию эмбеддингов OpenRouter (та же модель, что при
-    ingestion), иначе `vector`-поиск падал бы с «не задана функция эмбеддингов».
-    `allow_vector=False` — детерминированный режим без сети (эмбеддинги не считаются).
+    By default it wires the OpenRouter embedding function (the same model as at
+    ingestion); otherwise `vector` search would fail with "no embedding function is set".
+    `allow_vector=False` selects a deterministic, network-free mode (no embeddings).
     """
     cfg = settings if settings is not None else nav_settings()
     from anlp_core.es import es_client

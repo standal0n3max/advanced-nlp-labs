@@ -1,10 +1,10 @@
-"""Асинхронный разговорный CLI агента-организатора.
+"""Asynchronous conversational CLI for the organizer agent.
 
-Инструменты MCP асинхронные, поэтому CLI построен на asyncio и `agent.ainvoke`.
-История сохраняется через `AsyncSqliteSaver` (thread_id), так что контекст живёт
-между запусками процесса.
+The MCP tools are asynchronous, so the CLI is built on asyncio and `agent.ainvoke`.
+History is persisted through `AsyncSqliteSaver` (thread_id), so the context survives
+between process runs.
 
-Команды: ask, chat, state, history, graph, exit.
+Commands: ask, chat, state, history, graph, exit.
 """
 
 from __future__ import annotations
@@ -26,23 +26,23 @@ EXIT_WORDS = {"/quit", "/exit", "exit", "quit"}
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    """Разобрать аргументы командной строки."""
-    parser = argparse.ArgumentParser(prog="anlp-agent", description="Lab 01 — агент-организатор")
-    parser.add_argument("--thread", default="demo", help="ID диалога (история по нему)")
-    parser.add_argument("--label", default="session", help="Метка файла трейса")
-    parser.add_argument("--no-mcp", action="store_true", help="Не подключать MCP (отладка)")
-    parser.add_argument("--no-trace", action="store_true", help="Не писать JSONL-трейс")
+    """Parse the command-line arguments."""
+    parser = argparse.ArgumentParser(prog="anlp-agent", description="Lab 01 — organizer agent")
+    parser.add_argument("--thread", default="demo", help="Conversation ID (history by it)")
+    parser.add_argument("--label", default="session", help="Trace file label")
+    parser.add_argument("--no-mcp", action="store_true", help="Do not attach MCP (debug)")
+    parser.add_argument("--no-trace", action="store_true", help="Do not write a JSONL trace")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("ask", help="Один запрос").add_argument("text", help="Текст запроса")
-    sub.add_parser("chat", help="Интерактивный диалог")
-    sub.add_parser("state", help="Текущее состояние графа")
-    sub.add_parser("history", help="История состояний")
-    sub.add_parser("graph", help="Диаграмма графа (mermaid)")
+    sub.add_parser("ask", help="A single request").add_argument("text", help="Request text")
+    sub.add_parser("chat", help="Interactive conversation")
+    sub.add_parser("state", help="Current graph state")
+    sub.add_parser("history", help="State history")
+    sub.add_parser("graph", help="Graph diagram (mermaid)")
     return parser
 
 
 def _dump(value: Any) -> str:
-    """Сериализовать значение в читаемый JSON."""
+    """Serialize a value into readable JSON."""
     return json.dumps(value, ensure_ascii=False, indent=2, default=str)
 
 
@@ -52,7 +52,7 @@ async def _run_turn(
     payload: dict[str, Any] | None,
     tracer: Tracer | None,
 ) -> None:
-    """Выполнить один ход, записать переходы узлов графа и напечатать ответ."""
+    """Run one turn, record the graph node transitions, and print the answer."""
     final_content = ""
     async for update in agent.astream(payload, config, stream_mode="updates"):
         for node, delta in update.items():
@@ -72,7 +72,7 @@ async def _run_turn(
 
 
 async def _async_main(args: argparse.Namespace) -> None:
-    """Основная асинхронная логика CLI."""
+    """The main asynchronous CLI logic."""
     cfg: Settings = settings_for_lab("lab01-agent")
     cfg.runtime_dir.mkdir(parents=True, exist_ok=True)
     db_path = cfg.runtime_dir / "agent.sqlite"
@@ -129,7 +129,7 @@ async def _async_main(args: argparse.Namespace) -> None:
             await _run_turn(agent, config, {"messages": [HumanMessage(args.text)]}, tracer)
             return
 
-        # chat: интерактивный цикл
+        # chat: the interactive loop
         while True:
             try:
                 text = input("you> ")
@@ -145,7 +145,7 @@ async def _async_main(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    """Точка входа CLI."""
+    """The CLI entry point."""
     args = _build_parser().parse_args()
     try:
         asyncio.run(_async_main(args))

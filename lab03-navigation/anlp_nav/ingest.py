@@ -1,17 +1,17 @@
-"""M2 — agentic ingestion: организация корпуса и построение L0/L1/L2.
+"""Agentic ingestion: organizing the corpus and building L0/L1/L2.
 
-Переиспользуем Lab 01 (`build_organizer_agent`) и Lab 02 (`build_harness`): свой
-ReAct-цикл не пишем. Два уровня работы:
+We reuse Lab 01 (`build_organizer_agent`) and Lab 02 (`build_harness`) rather than writing
+our own ReAct loop. Two levels of work:
 
-- **Детерминированное ядро** (`ingest_folder`): осмотр папки, регистрация в каталоге,
-  построение L0/L1/L2 и запись в ES. Работает без LLM — это основа прогонов 1–2.
-- **Agentic-надстройка** (`build_ingestion_agent` + `run_ingestion`): агент осматривает
-  разрешённую папку, организует файлы (organizer/catalog/move), после чего
-  детерминированный код валидирует ID/позиции/схемы и пишет уровни в ES.
+- **Deterministic core** (`ingest_folder`): scan a folder, register it in the catalog,
+  build L0/L1/L2, and write to ES. Works without an LLM — the basis of the first runs.
+- **Agentic layer** (`build_ingestion_agent` + `run_ingestion`): an agent inspects an
+  allowed folder and organizes the files (organizer/catalog/move); deterministic code then
+  validates IDs/positions/schemas and writes the levels to ES.
 
-Идемпотентность: `document_id` выводится из относительного пути, `fragment_id` — по
-формуле Lab 01; запись в ES идёт по стабильным `_id`, поэтому повторный ingestion
-неизменённых входов не создаёт дублей.
+Idempotency: `document_id` is derived from the relative path, `fragment_id` follows the
+Lab 01 formula, and ES writes use stable `_id`s, so re-ingesting unchanged inputs creates
+no duplicates.
 """
 
 from __future__ import annotations
@@ -35,27 +35,27 @@ from anlp_nav.levels import (
     validate_levels,
 )
 
-# Инструкция ingestion-агенту (какие выборы он делает содержательно).
-INGESTION_PROMPT = """Ты — ingestion-агент корпуса Lab 03.
+# The instruction given to the ingestion agent (the choices it makes on content).
+INGESTION_PROMPT = """You are the Lab 03 corpus ingestion agent.
 
-Задача: осмотреть разрешённую папку новых файлов и организовать их в корпус.
+Task: inspect the allowed folder of new files and organize them into the corpus.
 
-Что сделать:
-1. Осмотри папку `{folder}` инструментом ls (не выходи за её пределы).
-2. Для каждого документа реши по СОДЕРЖИМОМУ, к какой теме он относится, и перемести
-   его в `workspace/data/<тема>/` инструментом move. Имя файла — латиницей.
-3. Зарегистрируй документ в каталоге (catalog_upsert) и выставь статус indexed.
-4. Не перезаписывай существующие файлы молча; при конфликте имён предложи новое имя.
+Steps:
+1. Inspect the folder `{folder}` with the ls tool (do not leave it).
+2. For each document, decide from its CONTENT which topic it belongs to, and move it to
+   `workspace/data/<topic>/` with the move tool. Use a Latin file name.
+3. Register the document in the catalog (catalog_upsert) and set the status to indexed.
+4. Never silently overwrite existing files; on a name conflict, propose a new name.
 
-Границы секций и содержание сводки L1 агент выбирает содержательно — разные документы
-получают разные решения. Детерминированный код затем проверит ID/позиции/схемы и
-запишет L0/L1/L2 в Elasticsearch.
+Section boundaries and the content of the L1 summary are the agent's content decisions —
+different documents get different answers. Deterministic code then validates
+IDs/positions/schemas and writes L0/L1/L2 to Elasticsearch.
 """
 
 
 @dataclass
 class IngestionResult:
-    """Результат ingestion: сколько документов/фрагментов записано."""
+    """The ingestion result: how many documents/fragments were written."""
 
     documents: int
     fragments: int
@@ -74,13 +74,13 @@ def ingest_folder(
     refresh: bool = True,
     exclude_dirs: tuple[str, ...] = (),
 ) -> IngestionResult:
-    """Детерминированно построить L0/L1/L2 по корпусу и записать в ES.
+    """Build L0/L1/L2 from the corpus deterministically and write them to ES.
 
-    `folder` — корень корпуса (`workspace/data`). Уже организованные файлы
-    переиндексируются идемпотентно; неизменённые документы дают те же ID.
+    `folder` is the corpus root (`workspace/data`). Already-organized files are
+    re-indexed idempotently; unchanged documents yield the same IDs.
 
-    `exclude_dirs` (по умолчанию пусто) — аддитивный фильтр каталогов корпуса: Lab 04
-    исключает служебную папку отчётов `_reports/` из входных данных анализа.
+    `exclude_dirs` (empty by default) is an additive filter of corpus directories: Lab 04
+    excludes the service `_reports/` folder from the analysis inputs.
     """
     cfg = settings if settings is not None else nav_settings()
     levels = build_corpus_levels(folder, CORPUS_ID, exclude_dirs=exclude_dirs)
@@ -100,7 +100,7 @@ def ingest_folder(
 
 @beartype
 def new_files(folder: Path) -> list[Path]:
-    """Новые файлы в папке (не входящие в уже построенный корпус — все документы папки)."""
+    """The new files in a folder (every document of the folder, whether or not yet indexed)."""
     return iter_corpus_files(folder)
 
 
@@ -113,10 +113,10 @@ async def build_ingestion_agent(
     tracer: Any | None = None,
     include_mcp: bool = True,
 ) -> Any:
-    """Собрать ingestion-агента (Lab 01 organizer + Lab 02 harness) для навигации.
+    """Build the ingestion agent (Lab 01 organizer + Lab 02 harness) for navigation.
 
-    Возвращает `Harness` (агент + бюджеты + артефакты + состояние), ingestion идёт
-    внутри харнесса. `settings` передаётся явно (изоляция путей Lab 03).
+    Returns a `Harness` (agent + budgets + artifacts + state); ingestion runs inside the
+    harness. `settings` is passed explicitly (Lab 03 path isolation).
     """
     cfg = settings if settings is not None else nav_settings().base
     return await build_harness(
@@ -138,13 +138,13 @@ async def run_ingestion(
     thread_id: str = "ingest",
     exclude_dirs: tuple[str, ...] = (),
 ) -> IngestionResult:
-    """Agentic ingestion: агент организует папку, затем код строит уровни и пишет в ES.
+    """Agentic ingestion: the agent organizes a folder, then code builds the levels and writes ES.
 
-    Папка должна лежать внутри `workspace` (проверяется через `safe_path`).
+    The folder must be inside `workspace` (checked via `safe_path`).
 
-    `exclude_dirs` (по умолчанию пусто) пробрасывается в `ingest_folder`: Lab 04
-    исключает служебную папку отчётов `_reports/`, чтобы отчёты не попадали в
-    `anlp_l0` и не становились входными данными анализа (ТЗ Lab 04:509).
+    `exclude_dirs` (empty by default) is forwarded to `ingest_folder`: Lab 04 excludes the
+    service `_reports/` folder so that reports never reach `anlp_l0` and never become
+    analysis inputs.
     """
     cfg = settings if settings is not None else nav_settings().base
     root = cfg.workspace_root
@@ -152,15 +152,15 @@ async def run_ingestion(
     harness = await build_ingestion_agent(cfg, chat_model=chat_model, tracer=tracer)
     prompt = INGESTION_PROMPT.format(folder=target.relative_to(root).as_posix())
     await harness.run_turn(prompt, thread_id=thread_id)
-    # Агент организовал файлы в `workspace/data/<тема>/`; индексируем организованный
-    # корпус (идемпотентно — уже проиндексированные документы не дублируются).
+    # The agent organized the files under `workspace/data/<topic>/`; index the organized
+    # corpus (idempotently — already-indexed documents are not duplicated).
     nav_cfg = nav_settings(base=cfg)
     return ingest_folder(nav_cfg.data_dir, nav_cfg, exclude_dirs=exclude_dirs)
 
 
 @beartype
 def document_id_for(relative_path: str) -> str:
-    """Стабильный document_id для относительного пути (совместим с построением уровней)."""
+    """A stable document_id for a relative path (compatible with level building)."""
     return default_document_id(relative_path)
 
 

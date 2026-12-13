@@ -1,9 +1,9 @@
-"""M2: клиент Temporal — подключение по адресу, форма запроса и дедуп запуска.
+"""The Temporal client: connecting by address, request shape, and start deduplication.
 
-`connect_temporal` проверяется против реального локального dev-server: адрес берётся
-из настроек (`TEMPORAL_ADDRESS`), клиент создаётся с `pydantic_data_converter`.
-Дедуп: `start_ingest` дважды при running run переиспользует один run; после закрытого
-**упавшего** run повторный старт отклоняется, и файлы подхватывает rescan детектора.
+`connect_temporal` is checked against a real local dev-server: the address comes from
+settings (`TEMPORAL_ADDRESS`) and the client is created with `pydantic_data_converter`.
+Deduplication: `start_ingest` reuses one run across two calls while it is running; after a
+closed **failed** run a repeat start is rejected and the detector rescan picks the files up.
 """
 
 from __future__ import annotations
@@ -43,13 +43,13 @@ from .test_reports import FakeReportES
 
 
 def test_workflow_id_is_deterministic() -> None:
-    """Workflow ID детерминирован по `batch_id` (основа первичного дедупа)."""
+    """The Workflow ID is deterministic by `batch_id` (the basis of primary deduplication)."""
     assert workflow_id_for("abc") == "ingest-abc"
     assert workflow_id_for("abc") == workflow_id_for("abc")
 
 
 def test_ingest_request_carries_policy(temporal_settings_fixture: TemporalSettings) -> None:
-    """`ingest_request` переносит лимиты Activity из настроек лабы в запрос."""
+    """`ingest_request` carries the Activity limits from the lab settings into the request."""
     request = ingest_request(temporal_settings_fixture, folder="input", batch_id="b")
     assert request.folder == "input"
     assert request.batch_id == "b"
@@ -61,7 +61,7 @@ async def test_connect_uses_address_and_dedups(
     temporal_env: WorkflowEnvironment,
     make_temporal_settings: Callable[..., TemporalSettings],
 ) -> None:
-    """`connect_temporal` подключается по адресу из настроек; дедуп переиспользует run."""
+    """`connect_temporal` connects by the address from settings; deduplication reuses the run."""
     target = temporal_env.client.service_client.config.target_host
     settings = make_temporal_settings(
         TEMPORAL_ADDRESS=target, TEMPORAL_TASK_QUEUE="q-client"
@@ -93,11 +93,10 @@ async def test_failed_run_requires_rescan(
     make_temporal_settings: Callable[..., TemporalSettings],
     lab_root: Path,
 ) -> None:
-    """После закрытого упавшего run старт отклоняется; файлы подхватывает rescan детектора.
+    """After a closed failed run the start is rejected; the detector rescan picks files up.
 
-    `USE_EXISTING` покрывает только *running* run, а `REJECT_DUPLICATE` — закрытый
-    успешный; закрытый **упавший** run требует rescan (durable-ключ не поставлен —
-    ТЗ:523 «No lost files»).
+    `USE_EXISTING` covers only a *running* run and `REJECT_DUPLICATE` a closed successful one;
+    a closed **failed** run requires a rescan (no durable key was set — no lost files).
     """
     target = temporal_env.client.service_client.config.target_host
     settings = make_temporal_settings(
@@ -120,7 +119,7 @@ async def test_failed_run_requires_rescan(
     finally:
         set_ingest_runner(None)
 
-    # Durable-ключ не поставлен → детектор снова видит батч как необработанный.
+    # No durable key was set, so the detector sees the batch as unprocessed again.
     detector = Detector(settings)
     pending = detector.pending()
     assert pending is not None
@@ -128,11 +127,11 @@ async def test_failed_run_requires_rescan(
     assert pending.files == ("note.md",)
 
 
-# --- M3: клиент отчётов ---
+# --- report client ---
 
 
 def test_report_workflow_id_and_period() -> None:
-    """Workflow ID отчёта детерминирован по периоду; `current_period` — `YYYY-MM-DDTHH:MM`."""
+    """The report Workflow ID is deterministic by period; `current_period` is `YYYY-MM-DDTHH:MM`."""
     from datetime import UTC, datetime
 
     from anlp_temporal.client import current_period
@@ -143,7 +142,7 @@ def test_report_workflow_id_and_period() -> None:
 
 
 def test_report_request_carries_policy(temporal_settings_fixture: TemporalSettings) -> None:
-    """`report_request` переносит период и лимиты Activity из настроек лабы."""
+    """`report_request` carries the period and the Activity limits from the lab settings."""
     request = report_request(temporal_settings_fixture, period="2026-12-13T02:00")
     assert request.period == "2026-12-13T02:00"
     assert request.policy.maximum_attempts == temporal_settings_fixture.activity_max_attempts
@@ -155,7 +154,7 @@ async def test_start_report_dedups_by_workflow_id(
     make_temporal_settings: Callable[..., TemporalSettings],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """`start_report` переиспользует running run (дедуп по Temporal ID)."""
+    """`start_report` reuses a running run (deduplication by Temporal ID)."""
     import anlp_temporal.activities as activities
 
     target = temporal_env.client.service_client.config.target_host
@@ -177,8 +176,8 @@ async def test_start_report_dedups_by_workflow_id(
         del cfg, scope
         calls.append(period)
         return AnalysisOutcome(
-            report_markdown="тело",
-            title="Темы",
+            report_markdown="body",
+            title="Topics",
             documents_covered=0,
             documents_total=0,
             status="completed",

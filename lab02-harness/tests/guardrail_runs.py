@@ -1,11 +1,11 @@
-"""Реальные прогоны guardrails: лимиты, отмена, стоп/рестарт без дублей.
+"""Real guardrail runs: limits, cancel, stop/restart without duplicates.
 
-Пишет отдельные трейсы в `traces/` для verification-сценариев ТЗ Lab 02:
-- лимит шагов (прогон останавливается, partial сохраняется);
-- отмена (новые шаги не стартуют, прогресс и причина сохранены);
-- стоп/рестарт (прогресс/usage переживают новый процесс, повтор ключа не дублирует).
+Writes separate traces to `traces/` for the Lab 02 verification scenarios:
+- step limit (the run stops, the partial result is kept);
+- cancel (new steps do not start, progress and reason are kept);
+- stop/restart (progress/usage survive a new process, a repeated key is not duplicated).
 
-Требует OpenRouter. Запуск:
+Requires OpenRouter. Run:
 
     uv run python tests/guardrail_runs.py
 """
@@ -28,13 +28,13 @@ from anlp_harness.harness import build_harness
 from anlp_harness.state import StateStore
 
 GOAL = (
-    "Прочитай workspace/data/large_survey.md выборочно: 20 разных страниц по одному "
-    "наблюдению на страницу, затем собери сводку. Работай шаг за шагом."
+    "Read workspace/data/large_survey.md selectively: 20 different pages with one "
+    "observation per page, then assemble a summary. Work step by step."
 )
 
 
 async def _run_limits() -> None:
-    """Лимит шагов: прогон останавливается по бюджету, partial сохраняется."""
+    """Step limit: the run stops on the budget, the partial result is kept."""
     cfg = settings_for_lab("lab02-harness")
     hs = harness_settings()
     hs.budget_steps = 3
@@ -54,11 +54,11 @@ async def _run_limits() -> None:
 
 
 async def _run_cancel() -> None:
-    """Отмена: токен отменён до старта — новые шаги не идут, причина сохранена."""
+    """Cancel: the token is cancelled before start — no new steps run, the reason is kept."""
     cfg = settings_for_lab("lab02-harness")
     hs = harness_settings()
     token = CancellationToken()
-    token.cancel("остановлено пользователем")
+    token.cancel("stopped by the user")
     tracer = Tracer(cfg.traces_dir, label="cancel")
     store = StateStore(cfg.runtime_dir / "cancel_state.sqlite")
     store.init_task("cancel", goal=GOAL, topic="cancel")
@@ -67,7 +67,7 @@ async def _run_cancel() -> None:
         settings=cfg, harness=hs, chat_model=None, checkpointer=InMemorySaver(),
         tracer=tracer, include_mcp=False, ledger=ledger, task_id="cancel", state=store, token=token,
     )
-    harness.cancel("остановлено пользователем")
+    harness.cancel("stopped by the user")
     result = await harness.agent.ainvoke({"messages": [HumanMessage(GOAL)]}, harness.run_config("cancel"))
     texts = [str(m.content) for m in result["messages"]]
     tracer.event("status", snapshot=harness.status())
@@ -76,7 +76,7 @@ async def _run_cancel() -> None:
 
 
 async def _run_restart() -> None:
-    """Стоп/рестарт: прогресс и usage переживают новый экземпляр, без дублей."""
+    """Stop/restart: progress and usage survive a new instance, without duplicates."""
     cfg = settings_for_lab("lab02-harness")
     hs = harness_settings()
     tracer = Tracer(cfg.traces_dir, label="restart")
@@ -87,26 +87,26 @@ async def _run_restart() -> None:
         settings=cfg, harness=hs, chat_model=None, checkpointer=InMemorySaver(),
         tracer=tracer, include_mcp=False, ledger=ledger, task_id="restart", state=store,
     )
-    # Первый (короткий) прогон: фиксируем расход и ключ операции.
+    # First (short) run: record the spend and the operation key.
     await harness.agent.ainvoke(
-        {"messages": [HumanMessage("Прочитай страницу 1 документа large_survey.md.")]},
+        {"messages": [HumanMessage("Read page 1 of the large_survey.md document.")]},
         harness.run_config("restart"),
     )
     spent_before = ledger.spent("llm_input_tokens")
-    store.add_evidence("restart", "FACT-BEGIN найден", source="large_survey.md:2")
+    store.add_evidence("restart", "FACT-BEGIN found", source="large_survey.md:2")
     store.mark_operation("restart", "report:first")
     harness.pause()
 
-    # «Новый процесс»: те же файлы, тот же task_id.
+    # A "new process": the same files, the same task_id.
     store2 = StateStore(cfg.runtime_dir / "restart_state.sqlite")
     ledger2 = BudgetLedger(cfg.runtime_dir / "restart_budgets.sqlite", _limits(hs), task_id="restart")
     harness2 = await build_harness(
         settings=cfg, harness=hs, chat_model=None, checkpointer=InMemorySaver(),
         tracer=tracer, include_mcp=False, ledger=ledger2, task_id="restart", state=store2,
     )
-    dup = not store2.mark_operation("restart", "report:first")  # повтор ключа
+    dup = not store2.mark_operation("restart", "report:first")  # repeated key
     await harness2.agent.ainvoke(
-        {"messages": [HumanMessage("Продолжи: прочитай страницу 2 того же документа.")]},
+        {"messages": [HumanMessage("Continue: read page 2 of the same document.")]},
         harness2.run_config("restart"),
     )
     tracer.event("status", snapshot=harness2.status())
@@ -119,7 +119,7 @@ async def _run_restart() -> None:
 
 
 def _limits(hs: Any, **overrides: int) -> dict[BudgetKind, int]:
-    """Лимиты бюджета из настроек с переопределениями."""
+    """Budget limits from the settings, with overrides."""
     from anlp_harness.harness import default_limits
 
     limits = default_limits(hs)
@@ -129,7 +129,7 @@ def _limits(hs: Any, **overrides: int) -> dict[BudgetKind, int]:
 
 
 async def _run_timeout() -> None:
-    """Таймаут (дедлайн): новые шаги не стартуют после истечения TASK_DEADLINE."""
+    """Timeout (deadline): new steps do not start after TASK_DEADLINE elapses."""
     cfg = settings_for_lab("lab02-harness")
     hs = harness_settings()
     token = CancellationToken()
@@ -150,7 +150,7 @@ async def _run_timeout() -> None:
 
 
 async def main() -> None:
-    """Прогнать все guardrail-сценарии."""
+    """Run every guardrail scenario."""
     await _run_limits()
     await _run_cancel()
     await _run_timeout()

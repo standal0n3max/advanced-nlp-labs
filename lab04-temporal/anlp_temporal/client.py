@@ -1,21 +1,21 @@
-"""Клиент Temporal: подключение, запуск `IngestWorkflow` (Task 1) и `TopicReportWorkflow` (Task 2).
+"""Temporal client: connection, `IngestWorkflow` start, and `TopicReportWorkflow` start.
 
-Двухуровневая идемпотентность Task 1:
+Two-level idempotency for ingest:
 
-1. **Temporal ID** (этот модуль): Workflow ID = `ingest-<batch_id>`, политика
-   `id_conflict_policy=USE_EXISTING` (повторный сигнал при *running* переиспользует
-   тот же run) + `id_reuse_policy=REJECT_DUPLICATE` (после *закрытого успешного* run
-   новый старт отклоняется — второго документа не будет). `USE_EXISTING` **не**
-   покрывает закрытый *упавший* run — его переигрывает rescan детектора по durable-ключу.
-2. **Durable-ключ в Activity** (`activities.py`): `ingest:<batch_id>` ставится после
-   успешной записи L0/L1/L2 и статуса.
+1. **Temporal ID** (this module): the Workflow ID is `ingest-<batch_id>`, with
+   `id_conflict_policy=USE_EXISTING` (a repeat signal while *running* reuses the same run)
+   plus `id_reuse_policy=REJECT_DUPLICATE` (after a *closed successful* run a new start is
+   rejected — no second document). `USE_EXISTING` does **not** cover a closed *failed* run —
+   the detector rescan replays that through the durable key.
+2. **The durable key in the Activity** (`activities.py`): `ingest:<batch_id>` is set after a
+   successful L0/L1/L2 write and status update.
 
-Task 2 (`start_report`) запускает `TopicReportWorkflow` по периоду; дедуп отчёта —
-durable-ключ `report:<period>` в Activity `publish_report_activity` (плюс `report_id`
-= sha1(period) как `_id` записи в ES), поэтому повторный прогон не создаёт второй отчёт.
+`start_report` starts `TopicReportWorkflow` for a period; report deduplication uses the
+durable key `report:<period>` in the `publish_report_activity` Activity (plus `report_id` =
+sha1(period) as the ES entry `_id`), so a repeat run creates no second report.
 
-Клиент создаётся с `pydantic_data_converter`, чтобы контракты ходили как pydantic-модели
-(границы payload — только ID и небольшие счётчики).
+The client is created with `pydantic_data_converter` so contracts travel as pydantic models
+(the payload boundary carries only IDs and small counters).
 """
 
 from __future__ import annotations
@@ -37,17 +37,17 @@ from anlp_temporal.contracts import (
 )
 from anlp_temporal.workflows import IngestWorkflow, TopicReportWorkflow
 
-# Таймаут одного запуска ingest-activity (включая ретраи). Ingestion корпуса —
-# операция длинная (эмбеддинги + запись в ES), поэтому окно широкое.
+# The single-run timeout of the ingest Activity (including retries). Corpus ingestion is a
+# long operation (embeddings plus ES writes), so the window is wide.
 INGEST_START_TO_CLOSE_SECONDS = 900.0
 
-# Таймаут одного запуска activity анализа тем (обход L1/L2 всего scope + LLM).
+# The single-run timeout of the topic-analysis Activity (an L1/L2 walk of the whole scope plus LLM).
 ANALYZE_START_TO_CLOSE_SECONDS = 1800.0
 
 
 @beartype
 async def connect_temporal(settings: TemporalSettings | None = None) -> Client:
-    """Подключиться к Temporal Service (dev-server по умолчанию) с pydantic-конвертером."""
+    """Connect to the Temporal Service (dev-server by default) with the pydantic converter."""
     cfg = settings if settings is not None else temporal_settings()
     return await Client.connect(
         cfg.address,
@@ -58,13 +58,13 @@ async def connect_temporal(settings: TemporalSettings | None = None) -> Client:
 
 @beartype
 def workflow_id_for(batch_id: str) -> str:
-    """Детерминированный Workflow ID батча (основа первичного дедупа)."""
+    """The deterministic Workflow ID of a batch (the basis of primary deduplication)."""
     return f"ingest-{batch_id}"
 
 
 @beartype
 def ingest_request(settings: TemporalSettings, *, folder: str, batch_id: str) -> IngestRequest:
-    """Собрать `IngestRequest` с политикой Activity из настроек лабы."""
+    """Build an `IngestRequest` with the Activity policy from the lab settings."""
     return IngestRequest(
         folder=folder,
         batch_id=batch_id,
@@ -84,10 +84,10 @@ async def start_ingest(
     folder: str,
     batch_id: str,
 ) -> WorkflowHandle[IngestWorkflow, IngestSummary]:
-    """Запустить `IngestWorkflow` с дедупом по Temporal ID.
+    """Start `IngestWorkflow` with deduplication by Temporal ID.
 
-    Повторный вызов при *running* run вернёт существующий (исполнение не дублируется);
-    после закрытого успешного run поднимет `WorkflowAlreadyStartedError`.
+    A repeat call while the run is *running* returns the existing one (no duplicate
+    execution); after a closed successful run it raises `WorkflowAlreadyStartedError`.
     """
     request = ingest_request(settings, folder=folder, batch_id=batch_id)
     return await client.start_workflow(
@@ -102,17 +102,17 @@ async def start_ingest(
 
 @beartype
 def report_workflow_id_for(period: str) -> str:
-    """Детерминированный Workflow ID отчёта периода (`report-<period>`)."""
+    """The deterministic Workflow ID of a period's report (`report-<period>`)."""
     return f"report-{period}"
 
 
 @beartype
 def current_period(moment: datetime | None = None) -> str:
-    """Период отчёта `YYYY-MM-DDTHH:MM` (UTC) — строка для CLI/Schedule.
+    """The report period `YYYY-MM-DDTHH:MM` (UTC) — a string for the CLI/Schedule.
 
-    Период формируется **вне** Workflow (клиент/CLI) и приходит входным аргументом:
-    внутри Workflow `datetime.now()` запрещён (иначе retry дал бы другой период и
-    второй отчёт).
+    The period is formed **outside** the Workflow (client/CLI) and arrives as an input
+    argument: `datetime.now()` is forbidden inside the Workflow (otherwise a retry would
+    yield a different period and a second report).
     """
     now = moment if moment is not None else datetime.now(UTC)
     return now.strftime("%Y-%m-%dT%H:%M")
@@ -122,7 +122,7 @@ def current_period(moment: datetime | None = None) -> str:
 def report_request(
     settings: TemporalSettings, *, period: str, start_to_close_seconds: float | None = None
 ) -> ReportRequest:
-    """Собрать `ReportRequest` с политикой Activity из настроек лабы."""
+    """Build a `ReportRequest` with the Activity policy from the lab settings."""
     window = (
         start_to_close_seconds
         if start_to_close_seconds is not None
@@ -145,11 +145,11 @@ async def start_report(
     *,
     period: str,
 ) -> WorkflowHandle[TopicReportWorkflow, ReportRef]:
-    """Запустить `TopicReportWorkflow` для периода с дедупом по Temporal ID.
+    """Start `TopicReportWorkflow` for a period with deduplication by Temporal ID.
 
-    Повторный вызов при *running* run вернёт существующий; после закрытого успешного
-    run поднимет `WorkflowAlreadyStartedError` (второго отчёта не будет). Дополнительно
-    Activity публикации ставит durable-ключ `report:<period>`.
+    A repeat call while the run is *running* returns the existing one; after a closed
+    successful run it raises `WorkflowAlreadyStartedError` (no second report). In addition,
+    the publication Activity sets the durable key `report:<period>`.
     """
     request = report_request(settings, period=period)
     return await client.start_workflow(

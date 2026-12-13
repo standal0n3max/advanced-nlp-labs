@@ -1,8 +1,8 @@
-"""M2–M3: Workflow авто-ингеста и отчёта по темам на реальном Temporal dev-server.
+"""The ingest and report Workflows on a real Temporal dev-server.
 
-Runner'ы Activity подменяются лёгкими — Workflow/Activity проверяются без LLM/ES, а
-сам Temporal, sandbox, сериализация pydantic и политики ID — настоящие. Дополнительно
-проверяем, что `workflows.py` sandbox-safe (в чистом подпроцессе не тянет `anlp_*`).
+Activity runners are replaced with light ones, so Workflow/Activity are checked without
+LLM/ES while Temporal itself, the sandbox, pydantic serialization, and ID policies are real.
+We also check that `workflows.py` is sandbox-safe (a clean subprocess pulls no `anlp_*`).
 """
 
 from __future__ import annotations
@@ -43,10 +43,10 @@ from .test_reports import FakeReportES
 
 
 def test_workflows_module_is_sandbox_safe() -> None:
-    """`workflows` не тянет langchain/ES/anlp_* (иначе sandbox сломает детерминизм).
+    """`workflows` pulls no langchain/ES/anlp_* (otherwise the sandbox breaks determinism).
 
-    Проверка — в чистом подпроцессе: общий процесс pytest уже мог импортировать
-    `anlp_*` из других тестов, поэтому `sys.modules` основного процесса не годится.
+    The check runs in a clean subprocess: the shared pytest process may already have imported
+    `anlp_*` from other tests, so the main process's `sys.modules` is not usable.
     """
     code = (
         "import sys, anlp_temporal.workflows as w;"
@@ -65,7 +65,7 @@ async def test_ingest_workflow_runs_activity(
     temporal_env: WorkflowEnvironment,
     temporal_settings_fixture: TemporalSettings,
 ) -> None:
-    """Workflow вызывает Activity, получает `IngestSummary` и durable-ключ не ставит."""
+    """The Workflow calls the Activity, gets an `IngestSummary`, and sets no durable key."""
     seen: list[tuple[str, str]] = []
 
     async def runner(settings: TemporalSettings, folder: str, batch_id: str) -> IngestOutcome:
@@ -90,7 +90,7 @@ async def test_ingest_workflow_runs_activity(
         assert summary.documents == 2
         assert summary.fragments == 5
         assert summary.status == "completed"
-        # Workflow сам durable-ключ не ставит (это делает Activity после успеха).
+        # The Workflow itself sets no durable key (the Activity does, after success).
         assert not (
             temporal_settings_fixture.base.runtime_dir / "task_state.sqlite"
         ).exists()
@@ -102,7 +102,7 @@ async def test_use_existing_reuses_running_run(
     temporal_env: WorkflowEnvironment,
     temporal_settings_fixture: TemporalSettings,
 ) -> None:
-    """Повторный старт при running run переиспользует его (нет второго документа)."""
+    """A repeat start while the run is running reuses it (no second document)."""
     calls: list[str] = []
 
     async def runner(settings: TemporalSettings, folder: str, batch_id: str) -> IngestOutcome:
@@ -143,7 +143,7 @@ async def test_reject_duplicate_after_success(
     temporal_env: WorkflowEnvironment,
     temporal_settings_fixture: TemporalSettings,
 ) -> None:
-    """После закрытого успешного run второй старт отклоняется (`REJECT_DUPLICATE`)."""
+    """After a closed successful run, a second start is rejected (`REJECT_DUPLICATE`)."""
 
     async def runner(settings: TemporalSettings, folder: str, batch_id: str) -> IngestOutcome:
         return IngestOutcome(documents=1, fragments=1, status="completed")
@@ -180,7 +180,7 @@ async def test_activity_retries_then_succeeds(
     temporal_env: WorkflowEnvironment,
     temporal_settings_fixture: TemporalSettings,
 ) -> None:
-    """Конечные ретраи: Activity падает один раз, затем проходит (максимум попыток из запроса)."""
+    """Finite retries: the Activity fails once, then passes (the attempt cap from the request)."""
     attempts: list[int] = []
 
     async def runner(settings: TemporalSettings, folder: str, batch_id: str) -> IngestOutcome:
@@ -217,11 +217,11 @@ async def test_activity_retries_then_succeeds(
         set_ingest_runner(None)
 
 
-# --- M3: TopicReportWorkflow ---
+# --- TopicReportWorkflow ---
 
 
 class _ReportRunners:
-    """Лёгкие runner'ы анализа и fake ES-клиент: Workflow без LLM/ES."""
+    """Light analysis runners and a fake ES client: the Workflow without LLM/ES."""
 
     def __init__(self, settings: TemporalSettings) -> None:
         self.es = FakeReportES()
@@ -231,7 +231,7 @@ class _ReportRunners:
         self.status = "completed"
 
     def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """Подменить настройки Activity, заморозку scope, анализ и клиент публикации."""
+        """Replace the Activity settings, the scope freeze, the analysis, and the publication client."""
         monkeypatch.setattr(activities, "temporal_settings", lambda: self.settings)
 
         async def freeze_runner(settings: TemporalSettings) -> ReportScope:
@@ -245,8 +245,8 @@ class _ReportRunners:
         ) -> AnalysisOutcome:
             del settings, scope
             return AnalysisOutcome(
-                report_markdown=f"# Темы корпуса ({period})\n\nтело",
-                title=f"Темы корпуса ({period})",
+                report_markdown=f"# Corpus topics ({period})\n\nbody",
+                title=f"Corpus topics ({period})",
                 documents_covered=self.covered,
                 documents_total=self.total,
                 status=self.status,  # type: ignore[arg-type]
@@ -257,7 +257,7 @@ class _ReportRunners:
         set_report_index_client(self.es)
 
     def uninstall(self) -> None:
-        """Вернуть дефолтные runner'ы (после теста)."""
+        """Restore the default runners (after the test)."""
         set_freeze_runner(None)
         set_analyze_runner(None)
         set_report_index_client(None)
@@ -268,7 +268,7 @@ async def test_report_workflow_publishes_report(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """`TopicReportWorkflow`: freeze → analyze → publish; файл + индекс + реестр."""
+    """`TopicReportWorkflow`: freeze → analyze → publish; file + index + registry."""
     runners = _ReportRunners(temporal_settings_fixture)
     runners.covered = 2
     runners.total = 2
@@ -294,7 +294,7 @@ async def test_report_workflow_publishes_report(
         assert len(runners.es.docs) == 1
         index = load_index(temporal_settings_fixture)
         assert index["latest"] == ref.report_id
-        # durable-ключ report:<period> поставлен после публикации.
+        # The report:<period> durable key is set after publication.
         store = activities.open_state_store(temporal_settings_fixture)
         try:
             from anlp_temporal.detect import STATE_TASK_ID
@@ -311,13 +311,13 @@ async def test_report_workflow_failure_is_partial_without_duplicate(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """`LAB04_FAIL_ANALYZE_ONCE`: анализ падает один раз → retry → partial, без дубля отчёта."""
+    """`LAB04_FAIL_ANALYZE_ONCE`: the analysis fails once → retry → partial, no duplicate report."""
     runners = _ReportRunners(temporal_settings_fixture)
     runners.covered = 1
     runners.total = 2
     runners.status = "partial"
     runners.install(monkeypatch)
-    period = f"2026-12-13T03:00-{uuid4().hex[:8]}"  # уникальный период (чистый durable-ключ)
+    period = f"2026-12-13T03:00-{uuid4().hex[:8]}"  # a unique period (a clean durable key)
 
     settings = temporal_settings_fixture
     fail_settings = settings.model_copy(update={"fail_analyze_once": True})
@@ -335,7 +335,7 @@ async def test_report_workflow_failure_is_partial_without_duplicate(
             )
             ref = await handle.result()
         assert ref.status == "partial"
-        # Ровно один отчёт, несмотря на один ретрай анализа.
+        # Exactly one report, despite one analysis retry.
         assert len(runners.es.docs) == 1
         index = load_index(settings)
         assert len(index["reports"]) == 1
@@ -348,7 +348,7 @@ async def test_report_workflow_uses_deterministic_fallback_period(
     temporal_settings_fixture: TemporalSettings,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Пустой период → детерминированный fallback `workflow.now()` (не `datetime.now()`)."""
+    """An empty period → the deterministic `workflow.now()` fallback (not `datetime.now()`)."""
     runners = _ReportRunners(temporal_settings_fixture)
     runners.covered = 0
     runners.total = 0
@@ -365,7 +365,7 @@ async def test_report_workflow_uses_deterministic_fallback_period(
                 task_queue=temporal_settings_fixture.task_queue,
             )
             ref = await handle.result()
-        assert ref.period  # период сформирован детерминированно внутри Workflow
+        assert ref.period  # the period was formed deterministically inside the Workflow
         assert ref.period.startswith("20")  # YYYY-...
     finally:
         runners.uninstall()

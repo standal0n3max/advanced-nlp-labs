@@ -1,7 +1,7 @@
-"""Запись трейсов прогонов в JSONL: ходы, вызовы инструментов, переходы графа.
+"""Write run traces to JSONL: turns, tool calls, and graph transitions.
 
-Трейсы — обязательный артефакт сдачи: каждый сценарий должен быть воспроизводим,
-а секреты в трейсы не попадают.
+Traces are a required submission artifact: every scenario must be reproducible,
+and secrets never reach the traces.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from beartype import beartype
 
 
 class Tracer:
-    """Пишет события одного прогона в отдельный JSONL-файл."""
+    """Writes the events of one run to a dedicated JSONL file."""
 
     def __init__(self, directory: Path, *, run_id: str | None = None, label: str = "run") -> None:
         self.run_id = run_id or uuid4().hex
@@ -25,7 +25,7 @@ class Tracer:
 
     @beartype
     def event(self, kind: str, **payload: Any) -> None:
-        """Добавить одно событие трейса."""
+        """Append a single trace event."""
         record: dict[str, Any] = {
             "ts": datetime.now(UTC).isoformat(),
             "run_id": self.run_id,
@@ -37,20 +37,20 @@ class Tracer:
 
     @beartype
     def message(self, role: str, content: str) -> None:
-        """Записать сообщение диалога."""
+        """Record a conversation message."""
         self.event("message", role=role, content=content)
 
     @beartype
     def tool_call(self, name: str, args: dict[str, Any], call_id: str) -> None:
-        """Записать вызов инструмента."""
+        """Record a tool call."""
         self.event("tool_call", name=name, args=args, call_id=call_id)
 
     @beartype
     def tool_result(self, name: str, call_id: str, result: str) -> None:
-        """Записать результат инструмента (обрезанный)."""
+        """Record a tool result (truncated)."""
         self.event("tool_result", name=name, call_id=call_id, result=result[:2000])
 
     @beartype
     def graph_transition(self, node: str) -> None:
-        """Записать переход по узлу графа."""
+        """Record a transition through a graph node."""
         self.event("graph", node=node)

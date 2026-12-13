@@ -1,4 +1,4 @@
-"""Контракты восьми файловых инструментов и безопасность путей."""
+"""Contracts of the eight file tools and path safety."""
 
 from __future__ import annotations
 
@@ -17,13 +17,13 @@ from anlp_agent.tools import build_tools
 
 
 def _settings() -> Settings:
-    """Настройки из окружения (workspace задаётся отдельным корнем)."""
+    """Settings from the environment (the workspace is set by a separate root)."""
     return Settings()
 
 
 @pytest.fixture
 def workspace(tmp_path: Path) -> Path:
-    """Готовое рабочее пространство с фиксированными файлами."""
+    """A ready workspace with fixed files."""
     (tmp_path / "input").mkdir()
     (tmp_path / "data").mkdir()
     (tmp_path / "input" / "notes.md").write_text(
@@ -35,21 +35,21 @@ def workspace(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def tools(workspace: Path) -> dict[str, BaseTool]:
-    """Инструменты, привязанные к временному workspace."""
+    """Tools bound to a temporary workspace."""
     built = build_tools(_settings(), root_override=workspace)
     return {tool.name: tool for tool in built}
 
 
 @pytest.fixture
 def slow_tools(workspace: Path) -> dict[str, BaseTool]:
-    """Инструменты с коротким таймаутом web_fetch (для проверки таймаута)."""
+    """Tools with a short web_fetch timeout (to test the timeout)."""
     cfg = Settings(WEB_FETCH_TIMEOUT=0.5)
     built = build_tools(cfg, root_override=workspace)
     return {tool.name: tool for tool in built}
 
 
 def _call(tool: BaseTool, **kwargs: Any) -> dict[str, Any]:
-    """Вызвать инструмент и распарсить JSON-результат."""
+    """Call a tool and parse the JSON result."""
     result: str = tool.invoke(kwargs)
     parsed: dict[str, Any] = json.loads(result)
     return parsed
@@ -123,7 +123,7 @@ def test_move_and_conflict(tools: dict[str, BaseTool], workspace: Path) -> None:
     assert moved["ok"] is True
     assert not (workspace / "input" / "notes.md").exists()
     assert (workspace / "data" / "notes.md").exists()
-    # Повторное перемещение на занятое имя — конфликт, файл не теряется.
+    # Moving again onto a taken name is a conflict; the file is not lost.
     (workspace / "input" / "notes.md").write_text("other", encoding="utf-8")
     conflict = _call(tools["move"], source="input/notes.md", destination="data/notes.md")
     assert conflict["ok"] is False
@@ -148,22 +148,22 @@ def test_path_escape_symlink(tools: dict[str, BaseTool], workspace: Path) -> Non
 
 
 class _Handler(BaseHTTPRequestHandler):
-    """Мини-сервер для проверки web_fetch."""
+    """A minimal server for testing web_fetch."""
 
-    def do_GET(self) -> None:  # noqa: N802 - имя задано протоколом
+    def do_GET(self) -> None:  # noqa: N802 - name fixed by the protocol
         if self.path == "/ok":
             self.send_response(200)
             self.end_headers()
             self.wfile.write(b"hello web")
         elif self.path == "/slow":
-            # Спим дольше клиентского таймаута, чтобы проверить его срабатывание.
+            # Sleep longer than the client timeout to exercise it.
             time.sleep(1.5)
             try:
                 self.send_response(200)
                 self.end_headers()
                 self.wfile.write(b"late")
             except (BrokenPipeError, ConnectionResetError):
-                # Клиент уже разорвал соединение по таймауту — это ожидаемо.
+                # The client already dropped the connection on timeout: expected.
                 pass
         elif self.path == "/error":
             self.send_response(500)
@@ -172,14 +172,14 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
 
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - сигнатура базового класса
-        """Отключить логи сервера в тестах."""
+    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - base class signature
+        """Silence the server log in tests."""
         return
 
 
 @pytest.fixture
 def http_server() -> Iterator[str]:
-    """Локальный HTTP-сервер на свободном порту."""
+    """A local HTTP server on a free port."""
     server = HTTPServer(("127.0.0.1", 0), _Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -202,10 +202,10 @@ def test_web_fetch_http_error(tools: dict[str, BaseTool], http_server: str) -> N
 
 
 def test_web_fetch_timeout(slow_tools: dict[str, BaseTool], http_server: str) -> None:
-    """Медленный ответ дольше таймаута → ok=False с сообщением о таймауте."""
+    """A slow response beyond the timeout → ok=False with a timeout message."""
     result = _call(slow_tools["web_fetch"], url=f"{http_server}/slow")
     assert result["ok"] is False
-    assert "Таймаут" in result["error"]
+    assert "timed out" in result["error"]
 
 
 def test_web_fetch_bad_scheme(tools: dict[str, BaseTool]) -> None:

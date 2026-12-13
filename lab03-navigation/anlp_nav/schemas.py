@@ -1,16 +1,16 @@
-"""Pydantic-схемы уровней Lab 03: L0 (каталог), L1 (summary/структура), L2 (фрагменты).
+"""Pydantic schemas for the Lab 03 levels: L0 (catalog), L1 (summary/structure), L2 (fragments).
 
-Контракты зафиксированы в плане лабы («Контракты данных (L0/L1/L2)»):
+The contracts are fixed by the lab plan ("Data contracts (L0/L1/L2)"):
 
-- **L0** — пагинируемый листинг корпуса: путь, заголовок, `document_id`,
-  `content_hash`, категория и указатель на L1.
-- **L1** — сводка документа и структура (секции со ссылками на диапазоны строк);
-  `summary` — не цитата L2, а описание документа.
-- **L2** — все фрагменты текста с точными позициями строк; `fragment_id`
-  совместим с `excerpt_id` Lab 01.
+- **L0** — a paginable corpus listing: path, title, `document_id`, `content_hash`,
+  category, and a pointer to L1.
+- **L1** — a document summary and structure (sections with line-range references);
+  `summary` describes the document, it is not an L2 quote.
+- **L2** — every text fragment with exact line positions; `fragment_id` is compatible
+  with Lab 01's `excerpt_id`.
 
-`embedding` заполняется позже (при индексации, M1 `index.py`) и по умолчанию
-отсутствует — построение уровней детерминировано и не требует LLM/сети.
+`embedding` is filled in later (during indexing, `index.py`) and is absent by default —
+building the levels is deterministic and needs no LLM or network.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class Section(BaseModel):
-    """Секция документа: заголовок и диапазон строк (1-based, включительно)."""
+    """A document section: title and line range (1-based, inclusive)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -30,7 +30,7 @@ class Section(BaseModel):
 
 
 class CorpusDocument(BaseModel):
-    """Запись L0 — листинг корпуса (полный, пагинируемый)."""
+    """An L0 record — the corpus listing (complete, paginable)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -44,7 +44,7 @@ class CorpusDocument(BaseModel):
 
 
 class DocSummary(BaseModel):
-    """Запись L1 — сводка и структура документа (направляет чтение L2)."""
+    """An L1 record — a document summary and structure (guides L2 reading)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -58,7 +58,7 @@ class DocSummary(BaseModel):
 
 
 class Fragment(BaseModel):
-    """Запись L2 — точный фрагмент текста с позицией и ссылкой на секцию."""
+    """An L2 record — an exact text fragment with its position and section reference."""
 
     model_config = ConfigDict(extra="forbid")
 

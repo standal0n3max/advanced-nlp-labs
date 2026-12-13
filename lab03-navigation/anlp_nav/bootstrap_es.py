@@ -1,12 +1,12 @@
-"""Mapping индексов L0/L1/L2 в Elasticsearch (через `anlp_core.es.ensure_index`).
+"""L0/L1/L2 index mappings in Elasticsearch (through `anlp_core.es.ensure_index`).
 
-- **L0** (`anlp_l0`) — каталог корпуса: только text/keyword-поля, без векторов.
-- **L1** (`anlp_l1`) — сводка и структура документа + `dense_vector` (dims=1536,
-  `index=true`, `similarity=cosine`) для векторного поиска по summary/структуре.
-- **L2** (`anlp_l2`) — фрагменты текста + `dense_vector` для векторного поиска.
+- **L0** (`anlp_l0`) — the corpus catalog: text/keyword fields only, no vectors.
+- **L1** (`anlp_l1`) — the document summary and structure + `dense_vector` (dims from
+  settings, `index=true`, `similarity=cosine`) for vector search over summary/structure.
+- **L2** (`anlp_l2`) — text fragments + `dense_vector` for vector search.
 
-Создание идемпотентно: `ensure_index` не трогает существующий индекс. Чтобы
-пересоздать с нуля, удалите индексы (`curl -X DELETE`) — см. README.
+Creation is idempotent: `ensure_index` leaves an existing index untouched. To recreate
+from scratch, delete the indexes (`curl -X DELETE`) — see the README.
 """
 
 from __future__ import annotations
@@ -18,13 +18,13 @@ from beartype import beartype
 from anlp_core.es import ensure_index
 from anlp_nav.config import NavSettings, nav_settings
 
-# Тип text-поля по умолчанию (анализатор стандартный; для grep используется keyword-поле).
+# The default text-field type (standard analyzer; grep uses the keyword field).
 _TEXT = {"type": "text"}
 
 
 @beartype
 def l0_mapping() -> dict[str, Any]:
-    """Mapping L0: каталог корпуса (без векторов)."""
+    """The L0 mapping: the corpus catalog (no vectors)."""
     return {
         "properties": {
             "corpus_id": {"type": "keyword"},
@@ -40,7 +40,7 @@ def l0_mapping() -> dict[str, Any]:
 
 @beartype
 def _vector_field(dim: int) -> dict[str, Any]:
-    """Поле dense_vector для kNN-поиска по косинусу."""
+    """A dense_vector field for cosine kNN search."""
     return {
         "type": "dense_vector",
         "dims": dim,
@@ -51,7 +51,7 @@ def _vector_field(dim: int) -> dict[str, Any]:
 
 @beartype
 def l1_mapping(dim: int) -> dict[str, Any]:
-    """Mapping L1: summary/структура + эмбеддинг (dense_vector)."""
+    """The L1 mapping: summary/structure + embedding (dense_vector)."""
     return {
         "properties": {
             "document_id": {"type": "keyword"},
@@ -75,7 +75,7 @@ def l1_mapping(dim: int) -> dict[str, Any]:
 
 @beartype
 def l2_mapping(dim: int) -> dict[str, Any]:
-    """Mapping L2: фрагменты текста + эмбеддинг (dense_vector)."""
+    """The L2 mapping: text fragments + embedding (dense_vector)."""
     return {
         "properties": {
             "fragment_id": {"type": "keyword"},
@@ -94,10 +94,10 @@ def l2_mapping(dim: int) -> dict[str, Any]:
 
 @beartype
 def bootstrap_indexes(settings: NavSettings | None = None) -> tuple[str, str, str]:
-    """Создать индексы L0/L1/L2, если их ещё нет. Вернуть имена индексов.
+    """Create the L0/L1/L2 indexes if they do not exist yet. Return the index names.
 
-    Создание идёт через `anlp_core.es.ensure_index` (идемпотентно: существующий
-    индекс не трогается). Повторный вызов безопасен.
+    Creation goes through `anlp_core.es.ensure_index` (idempotent: an existing index is
+    left untouched). Calling it again is safe.
     """
     cfg = settings if settings is not None else nav_settings()
     ensure_index(cfg.index_l0, l0_mapping(), cfg.base)
@@ -107,4 +107,4 @@ def bootstrap_indexes(settings: NavSettings | None = None) -> tuple[str, str, st
 
 
 if __name__ == "__main__":
-    print(f"Индексы созданы: {bootstrap_indexes()}")
+    print(f"Indexes created: {bootstrap_indexes()}")

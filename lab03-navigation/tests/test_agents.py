@@ -1,10 +1,10 @@
-"""M4: главный агент и блокирующее делегирование deep/exhaustive субагентам.
+"""The main agent and blocking delegation to the deep/exhaustive subagents.
 
-Проверяем на детерминированной `DispatchModel` (без сети):
-- состав инструментов main/deep/exhaustive;
-- текстовую задачу и **отдельный контекст** вложенного агента;
-- структурированный ответ делегата и списание расхода в бюджет родителя;
-- делегирование exhaustive с покрытием scope и отсутствием top-k/вектора в трейсе.
+Checked against a deterministic `DispatchModel` (no network):
+- the tool sets of main/deep/exhaustive;
+- the natural-language task and the subagent's **separate context**;
+- the delegate's structured response and the parent-budget charge;
+- exhaustive delegation with scope coverage and no top-k/vector in the trace.
 """
 
 from __future__ import annotations
@@ -32,15 +32,15 @@ from anlp_nav.search_tools import MemoryBackend
 from . import seed_corpus
 from .helpers import DispatchModel, tool_call
 
-MAIN_MARKER = "главный агент"
-DEEP_MARKER = "deep-субагент"
-EXHAUSTIVE_MARKER = "exhaustive-субагент"
+MAIN_MARKER = "You are the main navigation-search agent"
+DEEP_MARKER = "You are the deep subagent"
+EXHAUSTIVE_MARKER = "You are the exhaustive subagent"
 
 
 def _stack(
     tmp_path: Path, model: DispatchModel, *, tracer: Tracer | None = None
 ) -> NavStack:
-    """Собрать корпус, MemoryBackend и `NavStack` с общим бюджетом/чекпоинтером."""
+    """Build the corpus, the MemoryBackend, and a `NavStack` with a shared budget/checkpointer."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     levels = build_corpus_levels(data_dir, CORPUS_ID)
@@ -65,22 +65,22 @@ def _stack(
 
 
 def _names(tools: list[Any]) -> set[str]:
-    """Имена инструментов."""
+    """The tool names."""
     return {str(tool.name) for tool in tools}
 
 
 def _deep_context(model: DispatchModel) -> str:
-    """Склеенный контекст первого вызова deep-субагента."""
+    """The joined context of the deep subagent's first call."""
     for messages in model.seen:
         joined = "\n".join(messages)
-        if joined.startswith("Ты — deep-субагент"):
+        if joined.startswith(DEEP_MARKER):
             return joined
-    raise AssertionError("Контекст deep-субагента не найден")
+    raise AssertionError("Deep subagent context not found")
 
 
 async def test_main_agent_has_all_tools_and_delegation(tmp_path: Path) -> None:
-    """main получает 6 комбинаций + навигацию + оба делегата."""
-    model = DispatchModel(routes={MAIN_MARKER: [AIMessage(content="ок")]})
+    """main receives the six combinations + navigation + both delegates."""
+    model = DispatchModel(routes={MAIN_MARKER: [AIMessage(content="ok")]})
     stack = _stack(tmp_path, model)
     main = await build_main_agent(stack)
     names = _names(tools_from_agent(main.agent))
@@ -98,8 +98,8 @@ async def test_main_agent_has_all_tools_and_delegation(tmp_path: Path) -> None:
 
 
 async def test_exhaustive_agent_has_no_vector_and_scan_tool(tmp_path: Path) -> None:
-    """exhaustive не получает векторный поиск, но получает `exhaustive_scan`."""
-    model = DispatchModel(routes={EXHAUSTIVE_MARKER: [AIMessage(content="ок")]})
+    """exhaustive gets no vector search, but does get `exhaustive_scan`."""
+    model = DispatchModel(routes={EXHAUSTIVE_MARKER: [AIMessage(content="ok")]})
     stack = _stack(tmp_path, model)
     exhaustive = await build_exhaustive_agent(stack, task_id="main:exhaustive")
     names = _names(tools_from_agent(exhaustive.agent))
@@ -109,7 +109,7 @@ async def test_exhaustive_agent_has_no_vector_and_scan_tool(tmp_path: Path) -> N
 
 
 async def test_delegate_deep_uses_separate_context(tmp_path: Path) -> None:
-    """Делегат передаёт текст задачи и получает **отдельный** контекст."""
+    """The delegate passes the task text and gets a **separate** context."""
     model = DispatchModel(
         routes={
             MAIN_MARKER: [
@@ -127,20 +127,20 @@ async def test_delegate_deep_uses_separate_context(tmp_path: Path) -> None:
     result = await main.run_turn("сложный вопрос про кворум", thread_id="main-thread")
 
     deep_context = _deep_context(model)
-    # Текст задачи передан делегату; контекст главного пользователя НЕ попал внутрь.
+    # The task text reached the delegate; the main user context did NOT leak inside.
     assert "исследуй кворум репликации" in deep_context
     assert "сложный вопрос про кворум" not in deep_context
-    # Итоговое сообщение главного опирается на вывод субагента.
+    # The main agent's final message builds on the subagent's output.
     last = result["messages"][-1]
     assert "кворум" in str(last.content).lower()
-    # Расход субагента списан в бюджет родителя (общий ledger).
+    # The subagent's spend is charged to the parent budget (one shared ledger).
     assert stack.ledger is not None
     assert stack.ledger.spent("steps") > 0
     assert stack.ledger.snapshot()["tool_calls"]["reserved"] > 0
 
 
 async def test_delegate_deep_returns_structured_payload(tmp_path: Path) -> None:
-    """Ответ делегата — структурированный JSON с evidence_refs и usage."""
+    """The delegate response is structured JSON with evidence_refs and usage."""
     model = DispatchModel(
         routes={
             MAIN_MARKER: [
@@ -168,8 +168,8 @@ async def test_delegate_deep_returns_structured_payload(tmp_path: Path) -> None:
 
 
 async def test_delegate_exhaustive_covers_scope(tmp_path: Path) -> None:
-    """Делегирование exhaustive покрывает scope и возвращает covered/uncovered."""
-    tracer = Tracer(tmp_path, label="m4-exhaustive")
+    """Exhaustive delegation covers the scope and returns covered/uncovered."""
+    tracer = Tracer(tmp_path, label="exhaustive-cov")
     model = DispatchModel(
         routes={
             MAIN_MARKER: [
@@ -201,15 +201,15 @@ async def test_delegate_exhaustive_covers_scope(tmp_path: Path) -> None:
     assert payload["coverage"]["documents_covered"] == 8
     assert payload["uncovered"] == []
 
-    # В трейсе нет векторного поиска, но есть полный перебор.
+    # The trace has no vector search, but does have the full scan.
     events = tracer.path.read_text(encoding="utf-8")
     assert "exhaustive_scan" in events
     assert "vector_search" not in events
 
 
 async def test_delegate_exhaustive_records_task_text_in_trace(tmp_path: Path) -> None:
-    """В трейсе видно естественно-языковое задание делегирования."""
-    tracer = Tracer(tmp_path, label="m4-task")
+    """The trace shows the natural-language delegation task."""
+    tracer = Tracer(tmp_path, label="exhaustive-task")
     model = DispatchModel(
         routes={
             MAIN_MARKER: [
@@ -236,7 +236,7 @@ async def test_delegate_exhaustive_records_task_text_in_trace(tmp_path: Path) ->
 
 
 async def test_delegate_exhaustive_partial_then_resume(tmp_path: Path) -> None:
-    """Малый бюджет делегата даёт partial; повтор с resume=True завершает обход."""
+    """A small delegate budget yields partial; a repeat with resume=True finishes the scan."""
     model = DispatchModel(
         routes={
             MAIN_MARKER: [

@@ -1,6 +1,6 @@
-"""M1: детерминированное ядро детектора — стабильность, дедуп, rescan-on-restart.
+"""The deterministic detector core: stability, deduplication, rescan-on-restart.
 
-Ядро тестируется **без** Temporal: только файловая система и `StateStore`.
+The core is tested **without** Temporal: only the file system and the `StateStore`.
 """
 
 from __future__ import annotations
@@ -27,18 +27,18 @@ from .conftest import write_input
 
 
 def _settings(lab_root: Path, *, stability: float) -> TemporalSettings:
-    """Настройки Lab 04 с заданным окном стабильности (для управления временем)."""
+    """Lab 04 settings with the given stability window (for controlling time)."""
     return temporal_settings(
         base=Settings(ANLP_LAB_ROOT=lab_root),
         env=TemporalEnv(TEMPORAL_STABILITY_SECONDS=stability),
     )
 
 
-# --- фильтрация файлов ---
+# --- file filtering ---
 
 
 def test_is_candidate_filters_suffix_and_temp_names(tmp_path: Path) -> None:
-    """Кандидаты — только `.md`/`.txt` без временных имён."""
+    """Candidates are only `.md`/`.txt` files without temporary names."""
     assert is_candidate(tmp_path / "a.md")
     assert is_candidate(tmp_path / "b.txt")
     assert not is_candidate(tmp_path / "c.pdf")
@@ -48,7 +48,7 @@ def test_is_candidate_filters_suffix_and_temp_names(tmp_path: Path) -> None:
 
 
 def test_iter_input_files_is_recursive_and_sorted(lab_root: Path) -> None:
-    """Скан рекурсивен и отсортирован; временные файлы не попадают."""
+    """The scan is recursive and sorted; temporary files are excluded."""
     write_input(lab_root, "b.md")
     write_input(lab_root, "a.txt")
     write_input(lab_root, "sub/c.md")
@@ -61,11 +61,11 @@ def test_iter_input_files_is_recursive_and_sorted(lab_root: Path) -> None:
     assert iter_skipped_files(root) == ["half.md.part"]
 
 
-# --- стабильность файла ---
+# --- file stability ---
 
 
 def test_stability_requires_unchanged_window(lab_root: Path) -> None:
-    """Файл стабилен только после окна неизменности `(size, mtime)`."""
+    """A file is stable only after a window of unchanged `(size, mtime)`."""
     write_input(lab_root, "note.md", "v1")
     settings = _settings(lab_root, stability=5.0)
     detector = Detector(settings)
@@ -84,13 +84,13 @@ def test_stability_requires_unchanged_window(lab_root: Path) -> None:
 
 
 def test_stability_window_restarts_on_modification(lab_root: Path) -> None:
-    """Изменение файла перезапускает окно стабильности."""
+    """Modifying a file restarts the stability window."""
     target = write_input(lab_root, "note.md", "v1")
     settings = _settings(lab_root, stability=5.0)
     detector = Detector(settings)
 
     detector.scan(now=100.0)
-    # Файл изменился между сканами — окно начинается заново.
+    # The file changed between scans — the window starts over.
     target.write_text("v2-changed", encoding="utf-8")
     assert detector.scan(now=105.0).batch is None
     assert detector.scan(now=109.0).batch is None
@@ -98,24 +98,24 @@ def test_stability_window_restarts_on_modification(lab_root: Path) -> None:
 
 
 def test_stability_tracker_forgets_vanished_files() -> None:
-    """Исчезнувший файл забывается и не мешает новым наблюдениям."""
+    """A vanished file is forgotten and does not disturb new observations."""
     tracker = StabilityTracker()
     item = fingerprint_of("x.md", size=3, mtime=1.0)
     tracker.observe([item], now=0.0, stability_seconds=5.0)
     tracker.observe([], now=1.0, stability_seconds=5.0)
-    # После «забвения» файл снова первый раз наблюдается — снова нестабилен.
+    # After being forgotten, the file is observed for the first time again — unstable again.
     stable, unstable = tracker.observe([item], now=2.0, stability_seconds=5.0)
     assert stable == ()
     assert unstable == (item,)
 
 
 def fingerprint_of(name: str, *, size: int, mtime: float) -> FileFingerprint:
-    """Вспомогательный отпечаток без файла на диске."""
+    """A helper fingerprint with no file on disk."""
     return FileFingerprint(relative_path=name, size=size, mtime=mtime)
 
 
 def test_zero_stability_marks_file_stable_immediately(lab_root: Path) -> None:
-    """При `TEMPORAL_STABILITY_SECONDS=0` файл готов к ингесту сразу."""
+    """With `TEMPORAL_STABILITY_SECONDS=0`, a file is ready for ingest at once."""
     write_input(lab_root, "note.md")
     settings = _settings(lab_root, stability=0.0)
     outcome = detect_once(settings)
@@ -124,11 +124,11 @@ def test_zero_stability_marks_file_stable_immediately(lab_root: Path) -> None:
     assert outcome.batch.folder == "input"
 
 
-# --- детерминированный batch_id ---
+# --- deterministic batch_id ---
 
 
 def test_batch_id_is_order_independent_and_stable() -> None:
-    """`batch_id` — хэш набора путей: не зависит от порядка и стабилен."""
+    """`batch_id` is a path-set hash: order-independent and stable."""
     first = batch_id_for(["a.md", "b/c.md"])
     second = batch_id_for(["b/c.md", "a.md"])
     other = batch_id_for(["a.md", "b/d.md"])
@@ -138,7 +138,7 @@ def test_batch_id_is_order_independent_and_stable() -> None:
 
 
 def test_batch_id_changes_when_set_changes(lab_root: Path) -> None:
-    """Новый файл даёт новый `batch_id` (отдельный запуск ингеста)."""
+    """A new file yields a new `batch_id` (a separate ingest run)."""
     write_input(lab_root, "a.md")
     settings = _settings(lab_root, stability=0.0)
     first = detect_once(settings).batch
@@ -150,11 +150,11 @@ def test_batch_id_changes_when_set_changes(lab_root: Path) -> None:
     assert second.files == ("a.md", "b.md")
 
 
-# --- дедуп по durable-ключу ---
+# --- deduplication by durable key ---
 
 
 def test_pending_skips_batch_with_durable_key(lab_root: Path, tmp_path: Path) -> None:
-    """Детектор пропускает batch, для которого уже стоит `ingest:<batch_id>`."""
+    """The detector skips a batch whose `ingest:<batch_id>` key already exists."""
     write_input(lab_root, "note.md")
     settings = _settings(lab_root, stability=0.0)
     store = StateStore(tmp_path / "state.sqlite")
@@ -164,7 +164,7 @@ def test_pending_skips_batch_with_durable_key(lab_root: Path, tmp_path: Path) ->
     assert batch is not None
     assert detector.is_processed(batch.batch_id) is False
 
-    # Ключ ставит Activity (M2), а не детектор.
+    # The Activity sets the key, not the detector.
     assert store.mark_operation(STATE_TASK_ID, ingest_batch_key(batch.batch_id)) is True
     assert detector.is_processed(batch.batch_id) is True
     assert detector.pending() is None
@@ -172,7 +172,7 @@ def test_pending_skips_batch_with_durable_key(lab_root: Path, tmp_path: Path) ->
 
 
 def test_mark_submitted_prevents_duplicate_launch(lab_root: Path) -> None:
-    """Отправленный batch не отдаётся повторно в том же процессе."""
+    """A submitted batch is not handed out again in the same process."""
     write_input(lab_root, "note.md")
     settings = _settings(lab_root, stability=0.0)
     detector = Detector(settings)
@@ -186,7 +186,7 @@ def test_mark_submitted_prevents_duplicate_launch(lab_root: Path) -> None:
 
 
 def test_rescan_on_restart_without_key(lab_root: Path, tmp_path: Path) -> None:
-    """После рестарта (новый детектор) необработанный файл виден снова."""
+    """After a restart (a new detector), an unprocessed file shows up again."""
     write_input(lab_root, "note.md")
     settings = _settings(lab_root, stability=0.0)
     db = tmp_path / "state.sqlite"
@@ -196,7 +196,7 @@ def test_rescan_on_restart_without_key(lab_root: Path, tmp_path: Path) -> None:
     assert first is not None
     first_store.close()
 
-    # Ключа нет — новый процесс снова находит файл (никаких потерь).
+    # No key — a new process finds the file again (nothing is lost).
     second_store = StateStore(db)
     restarted = Detector(settings, store=second_store).pending()
     assert restarted is not None
@@ -205,7 +205,7 @@ def test_rescan_on_restart_without_key(lab_root: Path, tmp_path: Path) -> None:
 
 
 def test_rescan_on_restart_with_key_is_skipped(lab_root: Path, tmp_path: Path) -> None:
-    """После рестарта обработанный файл (ключ есть) не запускается повторно."""
+    """After a restart, a processed file (key present) is not started again."""
     write_input(lab_root, "note.md")
     settings = _settings(lab_root, stability=0.0)
     db = tmp_path / "state.sqlite"
@@ -221,11 +221,11 @@ def test_rescan_on_restart_with_key_is_skipped(lab_root: Path, tmp_path: Path) -
     reopened.close()
 
 
-# --- CLI-ядро ---
+# --- CLI core ---
 
 
 def test_detect_once_reports_skipped_and_batch(lab_root: Path) -> None:
-    """`detect_once` возвращает и batch, и список пропущенных файлов."""
+    """`detect_once` returns both the batch and the list of skipped files."""
     write_input(lab_root, "ready.md")
     write_input(lab_root, "half.md.part")
     settings = _settings(lab_root, stability=0.0)

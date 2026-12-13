@@ -1,22 +1,21 @@
-"""Генератор синтетического корпуса Lab 03 (детерминированный).
+"""The deterministic synthetic corpus generator for Lab 03.
 
-ТЗ Lab 03 («Данные»): ≥40 документов, ≥200 L2-фрагментов, несколько тематических
-папок, точные термины + семантические парафразы + кросс-документные связи,
-контрольные факты (в том числе **за пределами первой страницы** выдачи) и конечный
-scope для полного перебора (M5).
+The corpus has >=40 documents, >=200 L2 fragments, several topic folders, exact terms plus
+semantic paraphrases plus cross-document links, control facts (including **beyond the first
+page** of results), and a finite scope for the full scan.
 
-Генератор пишет:
+The generator writes:
 
-- сами файлы корпуса в `workspace/data/<тема>/<NN>-<slug>.md`;
-- `workspace/manifest.json` — замороженный листинг (`document_id`, `path`, `title`,
-  `hash`) для воспроизводимости и входа Lab 04;
-- `workspace/catalog.json` — Lab 01-совместимый каталог (`CatalogDocument`).
+- the corpus files themselves to `workspace/data/<topic>/<NN>-<slug>.md`;
+- `workspace/manifest.json` — a frozen listing (`document_id`, `path`, `title`, `hash`)
+  for reproducibility and as the Lab 04 input;
+- `workspace/catalog.json` — a Lab 01-compatible catalog (`CatalogDocument`).
 
-`document_id` выводится детерминированно из относительного пути
-(`anlp_nav.levels.default_document_id`), поэтому повторный запуск даёт тот же
-корпус, те же ID и те же `fragment_id` — повторный ingestion не создаёт дублей.
+`document_id` is derived deterministically from the relative path
+(`anlp_nav.levels.default_document_id`), so a rerun yields the same corpus, the same IDs,
+and the same `fragment_id`s — re-ingestion creates no duplicates.
 
-Запуск (из корня `advanced-nlp-labs/`):
+Run (from the `advanced-nlp-labs/` root):
 
     cd lab03-navigation && uv run python tests/seed_corpus.py
 """
@@ -33,7 +32,7 @@ from anlp_nav.levels import (
 )
 from anlp_core.config import settings_for_lab
 
-# --- Описание корпуса: 5 тем × 8 документов = 40 документов ---
+# --- Corpus description: 5 topics x 8 documents = 40 documents ---
 
 THEMES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     (
@@ -108,9 +107,9 @@ THEMES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     ),
 )
 
-# Контрольные факты: точная строка -> относительный путь документа, где она лежит.
-# Факты в `search/`, `security/`, `storage/` находятся ЗА пределами первой страницы
-# L0 при `LAB03_PAGE_SIZE=10` (первые 10 документов — `agents/` и начало `networking/`).
+# Control facts: the exact line -> the relative path of the document that contains it.
+# Facts in `search/`, `security/`, and `storage/` lie BEYOND the first L0 page at
+# `LAB03_PAGE_SIZE=10` (the first 10 documents are `agents/` and the start of `networking/`).
 CONTROL_FACTS: tuple[tuple[str, str], ...] = (
     (
         "FACT-CONTROL: кворум репликации требует строгого большинства узлов",
@@ -146,7 +145,7 @@ CONTROL_FACTS: tuple[tuple[str, str], ...] = (
     ),
 )
 
-# Семантические парафразы тех же идей (проверка векторного поиска).
+# Semantic paraphrases of the same ideas (for vector-search testing).
 PARAPHRASES: tuple[str, ...] = (
     "Смысл близок к ранжированию по релевантности, но выражен иначе.",
     "Это утверждение перефразирует идею, не совпадая дословно.",
@@ -155,7 +154,7 @@ PARAPHRASES: tuple[str, ...] = (
 
 
 def _relative_document_path(theme_slug: str, index: int, topic_slug: str) -> str:
-    """Относительный путь документа внутри корпуса."""
+    """The relative path of a document inside the corpus."""
     return f"{theme_slug}/{index:02d}-{topic_slug}.md"
 
 
@@ -167,10 +166,10 @@ def _build_document_text(
     related: str,
     related_title: str,
 ) -> str:
-    """Собрать текст одного документа с секциями, фактами и кросс-ссылкой.
+    """Assemble the text of one document with sections, facts, and a cross-reference.
 
-    Каждая секция — 1–2 абзаца: так документ даёт больше L2-фрагментов, а корпус
-    уверенно перешагивает порог «≥200 фрагментов».
+    Each section has 1-2 paragraphs, so a document yields more L2 fragments and the corpus
+    comfortably clears the ">=200 fragments" threshold.
     """
     sections: list[tuple[str, list[str]]] = [
         (
@@ -213,14 +212,14 @@ def _build_document_text(
         blocks.append(f"## {heading}")
         for position, paragraph in enumerate(paragraphs):
             blocks.append(paragraph)
-            # Контрольный факт — отдельным абзацем в секции «Детали».
+            # The control fact becomes its own paragraph in the "Детали" section.
             if fact is not None and heading == "Детали" and position == 0:
                 blocks.append(fact)
     return "\n\n".join(blocks) + "\n"
 
 
 def _document_plan() -> list[tuple[str, str, str, str, str | None]]:
-    """План корпуса: (относительный путь, заголовок, категория, текст, факт)."""
+    """The corpus plan: (relative path, title, category, text, fact)."""
     fact_by_path = {path: fact for fact, path in CONTROL_FACTS}
     flat: list[tuple[str, str, str, str, str | None]] = []
     all_paths: list[tuple[str, str]] = []
@@ -232,7 +231,7 @@ def _document_plan() -> list[tuple[str, str, str, str, str | None]]:
     for position, (theme_slug, theme_title, topics) in enumerate(THEMES):
         for index, (topic_title, topic_slug) in enumerate(topics, start=1):
             path = _relative_document_path(theme_slug, index, topic_slug)
-            # Кросс-ссылка: следующий документ по кругу (кросс-документная связь).
+            # Cross-reference: the next document around the ring (a cross-document link).
             related_path, related_title = all_paths[(position * 8 + index) % len(all_paths)]
             if related_path == path:
                 related_path, related_title = all_paths[(position * 8 + index + 1) % len(all_paths)]
@@ -244,9 +243,9 @@ def _document_plan() -> list[tuple[str, str, str, str, str | None]]:
 
 
 def seed(root: Path) -> dict[str, int]:
-    """Создать корпус в `root` (папка data) и вернуть метрики.
+    """Create the corpus in `root` (the data folder) and return metrics.
 
-    Возвращает: документы, фрагменты L2, темы, число контрольных фактов.
+    Returns: documents, L2 fragments, topics, and the number of control facts.
     """
     root.mkdir(parents=True, exist_ok=True)
     plan = _document_plan()
@@ -266,7 +265,7 @@ def seed(root: Path) -> dict[str, int]:
 
 
 def build_manifest(root: Path) -> list[dict[str, str]]:
-    """Замороженный листинг корпуса: document_id/path/title/hash по всем документам."""
+    """A frozen corpus listing: document_id/path/title/hash for every document."""
     levels = build_corpus_levels(root, CORPUS_ID)
     return [
         {
@@ -280,7 +279,7 @@ def build_manifest(root: Path) -> list[dict[str, str]]:
 
 
 def build_catalog(root: Path) -> dict[str, dict[str, str]]:
-    """Lab 01-совместимый каталог: document_id -> поля `CatalogDocument`."""
+    """A Lab 01-compatible catalog: document_id -> `CatalogDocument` fields."""
     levels = build_corpus_levels(root, CORPUS_ID)
     catalog: dict[str, dict[str, str]] = {}
     for doc in levels.l0:
@@ -297,7 +296,7 @@ def build_catalog(root: Path) -> dict[str, dict[str, str]]:
 
 
 def write_metadata(root: Path, workspace: Path) -> dict[str, int]:
-    """Записать `manifest.json` и `catalog.json` в `workspace`."""
+    """Write `manifest.json` and `catalog.json` into `workspace`."""
     workspace.mkdir(parents=True, exist_ok=True)
     manifest = build_manifest(root)
     catalog = build_catalog(root)
@@ -311,15 +310,15 @@ def write_metadata(root: Path, workspace: Path) -> dict[str, int]:
 
 
 def find_control_facts(root: Path) -> dict[str, str]:
-    """Проверить, что все контрольные факты присутствуют в корпусе.
+    """Check that every control fact is present in the corpus.
 
-    Возвращает карту «факт -> относительный путь». Отсутствующий факт — ошибка.
+    Returns a "fact -> relative path" map. A missing fact is an error.
     """
     found: dict[str, str] = {}
     for fact, relative_path in CONTROL_FACTS:
         text = (root / relative_path).read_text(encoding="utf-8")
         if fact not in text:
-            raise ValueError(f"Контрольный факт не найден: {relative_path} :: {fact}")
+            raise ValueError(f"Control fact not found: {relative_path} :: {fact}")
         found[fact] = relative_path
     return found
 
@@ -331,6 +330,6 @@ if __name__ == "__main__":
     metadata = write_metadata(data_dir, cfg.workspace_root)
     facts = find_control_facts(data_dir)
     print(
-        f"Корпус создан в {data_dir}: {metrics}; "
-        f"manifest/catalog: {metadata}; контрольных фактов: {len(facts)}"
+        f"Corpus created in {data_dir}: {metrics}; "
+        f"manifest/catalog: {metadata}; control facts: {len(facts)}"
     )

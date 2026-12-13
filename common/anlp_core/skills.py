@@ -1,11 +1,11 @@
-"""Ленивая загрузка навыков (skills) — общий лоадер.
+"""Lazy skill loading: the shared loader.
 
-В системной инструкции — только метаданные (name + description). Полный текст
-`SKILL.md` читается инструментом `load_skill` по требованию.
+The system prompt carries only metadata (name + description). The full `SKILL.md`
+text is read on demand by the `load_skill` tool.
 
-Лоадер принимает **список** каталогов навыков (`skills_dirs`), поэтому лаба может
-подхватить и свои навыки, и навыки предыдущей лабы (например, Lab 02 добавляет
-`analyze_large_docs`/`web_research` и сохраняет `organize_files`/`index_excerpts`).
+The loader accepts a **list** of skill directories (`skills_dirs`), so a lab can
+pick up both its own skills and those of a previous lab (for example, Lab 02 adds
+`analyze_large_docs`/`web_research` and keeps `organize_files`/`index_excerpts`).
 """
 
 from __future__ import annotations
@@ -25,10 +25,10 @@ def skill_directories(
     skills_dirs: Sequence[Path] | None = None,
     settings: Settings | None = None,
 ) -> dict[str, Path]:
-    """Карта name -> путь к SKILL.md для доступных навыков.
+    """Map name -> path to SKILL.md for the available skills.
 
-    Если `skills_dirs` не задан, используется `settings.skills_dir` (навыки лабы).
-    При совпадении имён приоритет у более раннего каталога в списке.
+    When `skills_dirs` is omitted, `settings.skills_dir` (the lab's skills) is used.
+    On a name collision, the earlier directory in the list wins.
     """
     cfg = settings if settings is not None else get_settings()
     dirs = list(skills_dirs) if skills_dirs is not None else [cfg.skills_dir]
@@ -45,7 +45,7 @@ def skill_directories(
 
 @beartype
 def _parse_front_matter(text: str) -> tuple[str, str]:
-    """Извлечь name/description из YAML-front-matter (упрощённо)."""
+    """Extract name/description from the YAML front matter (simplified)."""
     name = ""
     description = ""
     if text.startswith("---"):
@@ -63,11 +63,11 @@ def skills_metadata(
     skills_dirs: Sequence[Path] | None = None,
     settings: Settings | None = None,
 ) -> list[tuple[str, str]]:
-    """Метаданные навыков: (name, description) для системной инструкции."""
+    """Skill metadata: (name, description) for the system prompt."""
     metadata: list[tuple[str, str]] = []
     for name, path in skill_directories(skills_dirs, settings).items():
         _, description = _parse_front_matter(path.read_text(encoding="utf-8"))
-        metadata.append((name, description or "(описание не задано)"))
+        metadata.append((name, description or "(no description)"))
     return metadata
 
 
@@ -76,18 +76,19 @@ def build_skill_tool(
     skills_dirs: Sequence[Path] | None = None,
     settings: Settings | None = None,
 ) -> BaseTool:
-    """Собрать инструмент `load_skill` с ленивым чтением текста навыка."""
+    """Build the `load_skill` tool with lazy reading of the skill text."""
     cfg = settings if settings is not None else get_settings()
     dirs = list(skills_dirs) if skills_dirs is not None else [cfg.skills_dir]
 
     @tool
     def load_skill(name: str) -> str:
-        """Загрузить полный текст навыка по имени (например, organize_files)."""
+        """Load the full text of a skill by name (for example, organize_files)."""
         directories = skill_directories(dirs, cfg)
         if name not in directories:
-            available = ", ".join(sorted(directories)) or "нет"
-            return f"ERROR: неизвестный навык '{name}'. Доступны: {available}"
-        # Навыки лежат в skills/, вне workspace; читаем напрямую по известному пути.
+            available = ", ".join(sorted(directories)) or "none"
+            return f"ERROR: unknown skill '{name}'. Available: {available}"
+        # Skills live in skills/, outside the workspace; read them directly by the
+        # known path.
         base = directories[name].parent.parent
         path = safe_path(base, name + "/SKILL.md", must_exist=True)
         return str(path.read_text(encoding="utf-8"))

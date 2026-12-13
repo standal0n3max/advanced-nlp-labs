@@ -1,4 +1,4 @@
-"""M6: сквозные проверки guardrails — границы, бюджет/таймаут/ретрай, cancel/partial."""
+"""End-to-end guardrail checks: boundaries, budget/timeout/retry, cancel/partial."""
 
 from __future__ import annotations
 
@@ -24,11 +24,11 @@ async def test_boundary_escape_attempts_rejected(
     checkpointer: InMemorySaver,
     ledger: BudgetLedger,
 ) -> None:
-    """Попытки выйти за корень (../, абсолютный путь, symlink) отклоняются."""
+    """Attempts to leave the root (../, absolute path, symlink) are rejected."""
     workspace = settings.workspace_root
     (workspace / "data").mkdir(parents=True, exist_ok=True)
-    outside = settings.lab_root / "secret.md"
-    outside.write_text("секрет", encoding="utf-8")
+    outside = settings.lab_root / "outside.md"
+    outside.write_text("top-secret-content", encoding="utf-8")
     (workspace / "data" / "link.md").symlink_to(outside)
 
     model = ScriptedModel(
@@ -36,7 +36,7 @@ async def test_boundary_escape_attempts_rejected(
             tool_call("read_range", {"path": "../secret.md", "start_line": 1, "end_line": 1}, "c1"),
             tool_call("read_range", {"path": "/etc/passwd", "start_line": 1, "end_line": 1}, "c2"),
             tool_call("read_range", {"path": "data/link.md", "start_line": 1, "end_line": 1}, "c3"),
-            AIMessage(content="готово"),
+            AIMessage(content="done"),
         ]
     )
     harness = await build_harness(
@@ -49,14 +49,14 @@ async def test_boundary_escape_attempts_rejected(
         task_id="boundary",
     )
     result = await harness.agent.ainvoke(
-        {"messages": [HumanMessage("прочитай файлы")]}, harness.run_config("boundary")
+        {"messages": [HumanMessage("read the files")]}, harness.run_config("boundary")
     )
     tool_texts = [str(m.content) for m in result["messages"] if isinstance(m, ToolMessage)]
     assert len(tool_texts) == 3
     for text in tool_texts:
         payload = json.loads(text)
         assert payload["ok"] is False
-    assert not any("секрет" in text for text in tool_texts)
+    assert not any("top-secret-content" in text for text in tool_texts)
 
 
 async def test_budget_exhaustion_saves_partial(
@@ -65,13 +65,13 @@ async def test_budget_exhaustion_saves_partial(
     checkpointer: InMemorySaver,
     tmp_path: Path,
 ) -> None:
-    """Исчерпание бюджета шагов останавливает прогон с partial и статусом."""
+    """Exhausting the step budget stops the run with a partial result and a status."""
     harness_settings.budget_steps = 1
     ledger = BudgetLedger(tmp_path / "b.sqlite", make_limits(steps=1), task_id="partial")
     model = ScriptedModel(
         replies=[
             tool_call("ls", {"path": "."}, "c1"),
-            AIMessage(content="не должно дойти"),
+            AIMessage(content="should not reach this"),
         ]
     )
     harness = await build_harness(
@@ -84,7 +84,7 @@ async def test_budget_exhaustion_saves_partial(
         task_id="partial",
     )
     result = await harness.agent.ainvoke(
-        {"messages": [HumanMessage("работай")]}, harness.run_config("partial")
+        {"messages": [HumanMessage("work")]}, harness.run_config("partial")
     )
     texts = [str(m.content) for m in result["messages"]]
     assert any("[PAUSED] budget" in t for t in texts)
@@ -94,7 +94,7 @@ async def test_budget_exhaustion_saves_partial(
 def test_web_retry_exhaustion_counts(
     lab_root: Path, web_settings: HarnessSettings, state: object, fixture_server: object
 ) -> None:
-    """Ретраи при недоступном URL конечны и учитываются в поле retries."""
+    """Retries on an unavailable URL are finite and counted in the retries field."""
     from anlp_harness.state import StateStore
     from anlp_harness.web import WebStack
 
@@ -125,10 +125,10 @@ async def test_cancel_stops_and_marks_not_completed(
     checkpointer: InMemorySaver,
     ledger: BudgetLedger,
 ) -> None:
-    """Отмена останавливает новые шаги, сохраняет причину и не помечает completed."""
+    """Cancel stops new steps, keeps the reason, and never marks it completed."""
     token = CancellationToken()
-    token.cancel("остановлено пользователем")
-    model = ScriptedModel(replies=[AIMessage(content="не должно дойти")])
+    token.cancel("stopped by the user")
+    model = ScriptedModel(replies=[AIMessage(content="should not reach this")])
     harness = await build_harness(
         settings=settings,
         harness=harness_settings,
@@ -140,13 +140,13 @@ async def test_cancel_stops_and_marks_not_completed(
         token=token,
     )
     await harness.agent.ainvoke(
-        {"messages": [HumanMessage("работай")]}, harness.run_config("cancel")
+        {"messages": [HumanMessage("work")]}, harness.run_config("cancel")
     )
     status = harness.status()
     assert status["cancelled"] is True
-    assert status["cancel_reason"] == "остановлено пользователем"
-    # Отмена через харнесс не помечает completed.
-    assert harness.complete() in (True, False)  # из queued нельзя completed
+    assert status["cancel_reason"] == "stopped by the user"
+    # A cancel through the harness does not mark it completed.
+    assert harness.complete() in (True, False)  # a queued task cannot be completed
     assert harness.status()["task"]["status"] != "completed"
 
 
@@ -157,14 +157,14 @@ async def test_idempotent_operation_key_no_duplicate(
     ledger: BudgetLedger,
     lab_root: Path,
 ) -> None:
-    """Повтор ключа операции не создаёт второй артефакт/вывод."""
+    """A repeated operation key does not create a second artifact/output."""
     from anlp_harness.state import StateStore
 
     store = StateStore(lab_root / "idem_state.sqlite")
     harness = await build_harness(
         settings=settings,
         harness=harness_settings,
-        chat_model=ScriptedModel(replies=[AIMessage(content="ок")]),
+        chat_model=ScriptedModel(replies=[AIMessage(content="ok")]),
         checkpointer=checkpointer,
         include_mcp=False,
         ledger=ledger,
@@ -183,10 +183,10 @@ async def test_large_output_survives_and_readable_after_restart(
     checkpointer: InMemorySaver,
     ledger: BudgetLedger,
 ) -> None:
-    """Крупный вывод уходит в артефакт; факт за excerpt читается после рестарта."""
+    """A large output goes to an artifact; the fact beyond the excerpt is readable after restart."""
     workspace = settings.workspace_root
     (workspace / "data").mkdir(parents=True, exist_ok=True)
-    body = "\n".join(f"строка {i} " + "x" * 200 for i in range(1, 200))
+    body = "\n".join(f"line {i} " + "x" * 200 for i in range(1, 200))
     (workspace / "data" / "big.md").write_text(body, encoding="utf-8")
 
     harness_settings.max_tool_result_chars = 200
@@ -194,7 +194,7 @@ async def test_large_output_survives_and_readable_after_restart(
     model = ScriptedModel(
         replies=[
             tool_call("read_range", {"path": "data/big.md", "start_line": 1, "end_line": 199}, "c1"),
-            AIMessage(content="прочитано"),
+            AIMessage(content="read"),
         ]
     )
     harness = await build_harness(
@@ -207,17 +207,17 @@ async def test_large_output_survives_and_readable_after_restart(
         task_id="artifact",
     )
     result = await harness.agent.ainvoke(
-        {"messages": [HumanMessage("прочитай")]}, harness.run_config("artifact")
+        {"messages": [HumanMessage("read")]}, harness.run_config("artifact")
     )
     tool_texts = [str(m.content) for m in result["messages"] if isinstance(m, ToolMessage)]
     payload = json.loads(tool_texts[0])
     assert payload["truncated"] is True
     artifact_id = payload["artifact_id"]
 
-    # Полный вывод доступен через новый ArtifactStore (рестарт процесса).
+    # The full output is available via a new ArtifactStore (process restart).
     from anlp_harness.artifacts import ArtifactStore
 
     reopened = ArtifactStore(harness.artifacts.root)
     full = json.loads(reopened.read_range(artifact_id, 1, 0))
-    assert "строка 150" in full["text"]
+    assert "line 150" in full["text"]
     reopened.close()

@@ -1,95 +1,147 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="436" viewBox="0 0 900 436">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 70 1600 870" width="1600" height="870" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/>
+    </marker>
+  </defs>
+  <rect x="0" y="70" width="1600" height="870" fill="#ffffff"/>
 
-<rect width="100%" height="100%" fill="#ffffff"/>
-<g transform="translate(0.00,0.00)">
-<path d="M39.83 159.00 L240.28 161.12 L240.80 249.91 L41.68 248.53" stroke="none" fill="#e3f2fd"/>
-<path d="M39.80 159.06 C79.18 160.55,122.02 158.93,239.60 161.57 M39.99 160.77 C89.97 160.36,140.07 160.21,239.90 159.83 M240.87 161.06 C241.66 187.03,241.46 217.84,239.75 251.51 M239.21 160.40 C240.97 193.00,241.03 223.89,239.82 249.50 M240.27 251.39 C180.25 249.05,122.16 247.56,39.31 250.04 M240.36 250.21 C193.01 249.52,147.17 248.93,39.21 249.30 M40.06 249.79 C39.02 215.62,37.52 181.65,40.45 158.63 M40.97 250.01 C39.95 222.94,40.81 197.98,40.61 160.36" stroke="#1e88e5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<text x="140.00" y="201.00" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1e88e5" text-anchor="middle"><tspan x="140.00" dy="0">ReAct agent</tspan><tspan x="140.00" dy="20">(from Lab 01)</tspan></text>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M341.42 38.90 L578.92 38.48 L580.35 103.19 L338.64 103.98" stroke="none" fill="#e8f5e9"/>
-<path d="M339.82 40.38 C387.00 42.91,438.30 40.99,580.37 39.37 M340.76 40.46 C423.85 41.54,506.93 41.42,579.81 40.29 M578.38 40.57 C580.82 62.98,578.30 84.32,579.22 105.34 M579.38 39.21 C579.15 60.89,579.54 80.14,579.51 104.43 M579.20 102.79 C502.36 104.25,425.90 106.53,340.79 102.66 M579.33 104.18 C509.38 102.35,439.49 101.96,340.22 103.84 M341.98 103.84 C340.77 77.10,339.02 51.92,340.73 41.74 M340.02 103.99 C340.55 79.40,340.50 54.60,340.78 40.19" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<text x="460.00" y="77.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#43a047" text-anchor="middle"><tspan x="460.00" dy="0">Budgets</tspan></text>
-</g>
-<g transform="translate(0.00,0.00)">
-<text x="340.00" y="120.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="start"><tspan x="340.00" dy="0">tokens / steps / tool-calls / web</tspan></text>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M239.79 203.69 C262.49 177.75,280.94 151.73,341.78 73.48 M240.29 204.11 C279.62 151.49,319.08 100.50,340.58 71.16" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M339.32 86.20 C339.53 84.29,338.51 80.97,338.81 72.53 M337.75 86.57 C339.03 82.26,339.93 76.50,340.41 72.33" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M341.13 71.31 C338.24 73.75,334.05 74.64,325.01 78.41 M339.57 71.68 C335.54 74.42,331.24 75.57,326.61 78.21" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M340.61 128.71 L580.19 131.19 L579.46 195.74 L340.56 192.89" stroke="none" fill="#e8f5e9"/>
-<path d="M339.82 129.53 C389.57 126.71,438.63 127.27,578.52 128.52 M340.62 129.97 C423.59 130.35,506.24 130.27,579.60 129.53 M581.41 129.59 C580.27 144.39,581.12 162.30,578.16 195.00 M579.71 130.83 C580.45 145.37,579.50 160.04,580.91 194.29 M580.44 194.48 C493.75 195.81,407.97 195.41,340.30 193.25 M580.65 194.16 C526.86 194.25,473.80 194.19,340.46 194.82 M341.80 193.96 C341.15 179.15,338.89 164.64,341.30 129.97 M340.12 193.94 C341.33 170.02,341.44 147.24,339.12 129.85" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<text x="460.00" y="167.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#43a047" text-anchor="middle"><tspan x="460.00" dy="0">Compaction hook</tspan></text>
-</g>
-<g transform="translate(0.00,0.00)">
-<text x="340.00" y="210.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="start"><tspan x="340.00" dy="0">RemoveMessage + fresh tail</tspan></text>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M239.79 206.68 C260.63 196.88,280.36 188.08,339.56 162.46 M240.12 205.52 C280.16 188.06,319.52 171.00,340.33 162.24" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M332.17 172.57 C333.27 172.40,334.66 168.90,340.15 161.77 M330.47 174.76 C334.50 169.39,336.34 166.14,340.22 161.64" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M341.14 160.55 C337.30 162.59,333.83 161.17,325.25 160.01 M339.44 162.74 C335.49 160.99,329.44 161.14,325.32 159.88" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M339.81 218.51 L581.47 219.89 L578.56 284.30 L338.47 285.80" stroke="none" fill="#e8f5e9"/>
-<path d="M339.82 218.69 C388.80 217.83,438.95 217.55,580.00 221.01 M340.49 219.48 C423.33 220.82,505.56 220.79,579.39 220.42 M580.44 218.60 C578.45 242.60,578.66 261.89,581.09 284.65 M580.05 220.45 C579.75 242.66,581.45 263.53,580.30 284.15 M578.33 282.83 C485.14 284.04,390.05 284.29,339.82 283.83 M580.30 284.14 C496.35 283.81,413.77 282.43,340.70 284.13 M341.62 284.08 C340.25 268.39,341.47 251.75,341.88 218.20 M340.22 283.89 C338.82 260.64,339.11 237.89,339.46 219.52" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<text x="460.00" y="257.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#43a047" text-anchor="middle"><tspan x="460.00" dy="0">Guardrails</tspan></text>
-</g>
-<g transform="translate(0.00,0.00)">
-<text x="340.00" y="300.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="start"><tspan x="340.00" dy="0">root, output limit, timeouts</tspan></text>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M239.79 205.67 C260.13 216.03,281.15 224.47,341.34 251.45 M239.96 204.93 C280.00 224.25,319.25 242.73,340.08 251.32" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M326.19 254.06 C327.69 254.27,331.24 252.19,341.48 251.01 M324.37 253.55 C330.58 253.00,334.45 251.86,340.03 252.45" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M341.14 252.79 C337.87 250.81,336.64 246.48,332.92 238.70 M339.32 252.29 C337.72 247.89,333.87 243.11,331.46 240.14" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M339.00 308.32 L578.75 308.60 L581.66 372.85 L340.39 374.71" stroke="none" fill="#e8f5e9"/>
-<path d="M339.83 311.18 C388.04 308.96,435.94 307.83,581.49 310.16 M340.35 310.65 C423.07 309.63,504.88 309.64,579.18 309.66 M579.47 311.62 C581.90 324.01,581.47 339.88,580.03 374.31 M580.38 310.07 C579.77 327.14,580.13 343.43,579.69 374.02 M579.57 374.52 C524.53 375.60,468.13 373.16,339.34 374.42 M579.95 374.12 C515.50 375.71,449.74 374.66,339.28 373.44 M341.45 374.20 C339.34 357.63,340.06 338.87,338.45 310.43 M340.33 373.84 C339.60 353.26,340.05 330.54,339.80 309.18" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<text x="460.00" y="347.63" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#43a047" text-anchor="middle"><tspan x="460.00" dy="0">Checkpoints</tspan></text>
-</g>
-<g transform="translate(0.00,0.00)">
-<text x="340.00" y="390.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#555555" text-anchor="start"><tspan x="340.00" dy="0">Sqlite/Postgres, resume</tspan></text>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M239.80 204.66 C258.27 235.20,280.57 260.91,339.12 340.43 M239.80 204.34 C277.12 258.05,316.28 311.68,339.83 342.40" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M327.42 335.96 C328.00 335.91,332.25 337.56,339.82 343.25 M326.98 335.78 C330.13 338.63,335.16 339.92,339.84 341.76" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M341.14 342.04 C338.46 337.68,339.60 335.07,338.22 328.34 M340.70 341.85 C338.78 337.72,338.81 332.16,338.24 326.85" stroke="#43a047" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M658.19 128.12 L860.02 131.31 L860.77 195.40 L658.30 193.62" stroke="none" fill="#f3e5f5"/>
-<path d="M659.82 130.36 C699.04 130.09,739.92 131.57,859.61 129.26 M660.23 130.17 C727.47 130.12,797.01 130.17,860.69 130.60 M858.50 130.64 C860.08 152.23,859.01 169.46,858.96 193.97 M860.72 129.69 C861.06 154.42,860.09 178.92,859.08 193.88 M860.86 192.78 C806.96 193.93,752.14 192.00,658.76 195.08 M859.57 194.11 C780.85 193.60,701.43 194.62,659.48 194.45 M661.27 194.32 C658.44 172.88,658.65 151.98,659.02 128.66 M660.43 193.79 C659.09 173.88,659.71 153.19,660.14 130.85" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<text x="760.00" y="167.25" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#8e24aa" text-anchor="middle"><tspan x="760.00" dy="0">web_search + web_fetch</tspan></text>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M659.78 228.03 L858.66 228.67 L860.32 294.68 L659.26 295.08" stroke="none" fill="#f3e5f5"/>
-<path d="M659.82 231.71 C702.22 228.84,740.09 229.86,860.41 230.61 M659.26 229.91 C707.39 229.49,755.86 229.56,860.58 229.29 M860.01 230.14 C859.16 252.33,859.78 276.26,858.43 293.80 M860.89 230.50 C860.71 251.66,860.07 273.87,860.78 294.81 M859.73 293.69 C801.66 294.82,744.76 293.25,660.30 293.60 M860.29 294.10 C808.99 292.61,755.55 293.81,660.51 293.17 M659.18 294.38 C659.99 274.50,659.94 252.54,659.30 231.77 M659.48 293.77 C661.12 279.59,660.83 266.31,660.31 230.68" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<text x="760.00" y="267.25" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#8e24aa" text-anchor="middle"><tspan x="760.00" dy="0">500+ page document</tspan></text>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M579.80 204.39 C597.73 197.20,611.56 189.09,661.34 160.17 M580.10 204.60 C606.59 191.29,633.35 174.84,660.51 161.75" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M653.25 174.59 C654.63 172.92,654.39 169.79,661.49 163.05 M651.53 174.80 C653.99 171.54,656.43 167.40,660.36 161.27" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M661.14 161.84 C657.93 162.65,653.04 162.03,646.49 162.59 M659.42 162.05 C655.54 161.98,651.72 161.20,645.36 160.82" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="translate(0.00,0.00)">
-<path d="M579.80 205.14 C597.75 215.33,613.90 227.29,661.79 260.91 M580.56 205.45 C602.43 220.94,626.67 237.46,659.45 262.02" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M646.21 260.97 C648.92 260.17,651.85 259.74,658.82 260.61 M644.83 261.25 C648.11 261.73,651.36 261.41,659.56 261.47" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M661.15 262.40 C659.57 258.60,658.20 255.10,652.59 246.96 M659.77 262.68 C658.21 259.64,656.74 255.96,653.33 247.83" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
+  <!-- Header -->
+  <text x="800" y="102" text-anchor="middle" font-size="24" fill="#4a5f85">Making long-running ReAct tasks controlled, recoverable, and safe</text>
+  <line x1="40" y1="118" x2="1560" y2="118" stroke="#c9d8f0" stroke-width="2"/>
+
+  <!-- LEFT: inputs -->
+  <g>
+    <rect x="30" y="170" width="300" height="130" rx="14" fill="#fff7e6" stroke="#f0b44c" stroke-width="2"/>
+    <text x="50" y="205" font-size="19" font-weight="700" fill="#0f2a5c">Long-running task</text>
+    <text x="50" y="235" font-size="15" fill="#33496e">hundreds of pages,</text>
+    <text x="50" y="258" font-size="15" fill="#33496e">dozens of agent steps</text>
+
+    <rect x="30" y="330" width="300" height="150" rx="14" fill="#e8f1ff" stroke="#7fb0f0" stroke-width="2"/>
+    <text x="50" y="365" font-size="19" font-weight="700" fill="#0f2a5c">500+ page corpus</text>
+    <text x="50" y="395" font-size="15" fill="#33496e">selective page / range reading</text>
+    <text x="50" y="420" font-size="15" fill="#33496e">search inside documents</text>
+
+    <rect x="30" y="510" width="300" height="150" rx="14" fill="#e8f1ff" stroke="#7fb0f0" stroke-width="2"/>
+    <text x="50" y="545" font-size="19" font-weight="700" fill="#0f2a5c">Public web pages</text>
+    <text x="50" y="575" font-size="15" fill="#33496e">autonomous research</text>
+    <text x="50" y="600" font-size="15" fill="#33496e">web search → fetch pages</text>
+  </g>
+
+  <line x1="330" y1="235" x2="368" y2="235" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="330" y1="405" x2="368" y2="405" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="330" y1="585" x2="368" y2="585" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- CENTER container -->
+  <rect x="370" y="140" width="860" height="590" rx="18" fill="#f4f8ff" stroke="#1f4e9c" stroke-width="3"/>
+  <path d="M370,188 L370,158 Q370,140 388,140 L1212,140 Q1230,140 1230,158 L1230,188 Z" fill="#1f4e9c"/>
+  <text x="800" y="172" text-anchor="middle" font-size="24" font-weight="700" fill="#ffffff">HARNESS · wraps the Lab 01 ReAct agent</text>
+
+  <!-- Row A: CONTROL -->
+  <text x="392" y="218" font-size="16" font-weight="700" fill="#1f4e9c">1 · CONTROL</text>
+  <g>
+    <rect x="390" y="230" width="400" height="110" rx="12" fill="#e8f1ff" stroke="#7fb0f0" stroke-width="2"/>
+    <text x="590" y="262" text-anchor="middle" font-size="17" font-weight="700" fill="#0f2a5c">Budget control</text>
+    <text x="590" y="288" text-anchor="middle" font-size="13" fill="#33496e">token / step / tool / web budgets</text>
+    <text x="590" y="308" text-anchor="middle" font-size="13" fill="#33496e">reserve → execute → reconcile</text>
+    <text x="590" y="328" text-anchor="middle" font-size="13" fill="#33496e">pause on exhaustion</text>
+
+    <rect x="810" y="230" width="400" height="110" rx="12" fill="#e3f7ee" stroke="#5cc59a" stroke-width="2"/>
+    <text x="1010" y="262" text-anchor="middle" font-size="17" font-weight="700" fill="#0f2a5c">Guardrails</text>
+    <text x="1010" y="288" text-anchor="middle" font-size="13" fill="#33496e">workspace root boundary</text>
+    <text x="1010" y="308" text-anchor="middle" font-size="13" fill="#33496e">bounded tool output</text>
+    <text x="1010" y="328" text-anchor="middle" font-size="13" fill="#33496e">timeouts, retries, cancellation</text>
+  </g>
+  <line x1="700" y1="342" x2="700" y2="393" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="1010" y1="342" x2="1010" y2="393" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- Row B: wrapped agent -->
+  <text x="392" y="378" font-size="16" font-weight="700" fill="#1f4e9c">2 · WRAPPED AGENT</text>
+  <rect x="390" y="395" width="820" height="100" rx="50" fill="#dff0ff" stroke="#5aa6e8" stroke-width="2"/>
+  <g>
+    <rect x="430" y="410" width="160" height="50" rx="10" fill="#e8f1ff" stroke="#7fb0f0" stroke-width="2"/>
+    <text x="510" y="441" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2a5c">MODEL</text>
+    <rect x="630" y="410" width="160" height="50" rx="10" fill="#efe8ff" stroke="#a58be0" stroke-width="2"/>
+    <text x="710" y="441" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2a5c">TOOL CALLS</text>
+    <rect x="830" y="410" width="160" height="50" rx="10" fill="#efe8ff" stroke="#a58be0" stroke-width="2"/>
+    <text x="910" y="441" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2a5c">TOOL RESULTS</text>
+    <rect x="1030" y="410" width="160" height="50" rx="10" fill="#e8f1ff" stroke="#7fb0f0" stroke-width="2"/>
+    <text x="1110" y="441" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2a5c">MODEL</text>
+  </g>
+  <line x1="592" y1="435" x2="628" y2="435" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="792" y1="435" x2="828" y2="435" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="992" y1="435" x2="1028" y2="435" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="800" y="484" text-anchor="middle" font-size="13" font-style="italic" fill="#4a5f85">Lab 01 ReAct agent · unchanged</text>
+
+  <!-- Row C: SUSTAIN -->
+  <text x="392" y="545" font-size="16" font-weight="700" fill="#1f4e9c">3 · SUSTAIN</text>
+  <g>
+    <rect x="390" y="560" width="260" height="100" rx="12" fill="#efe8ff" stroke="#a58be0" stroke-width="2"/>
+    <text x="520" y="587" text-anchor="middle" font-size="17" font-weight="700" fill="#0f2a5c">Context compaction</text>
+    <text x="520" y="611" text-anchor="middle" font-size="13" fill="#33496e">estimate context before calls</text>
+    <text x="520" y="631" text-anchor="middle" font-size="13" fill="#33496e">summarize history</text>
+    <text x="520" y="651" text-anchor="middle" font-size="13" fill="#33496e">keep fresh tail + key facts</text>
+
+    <rect x="670" y="560" width="260" height="100" rx="12" fill="#e3f7ee" stroke="#5cc59a" stroke-width="2"/>
+    <text x="800" y="587" text-anchor="middle" font-size="17" font-weight="700" fill="#0f2a5c">Durable state</text>
+    <text x="800" y="611" text-anchor="middle" font-size="13" fill="#33496e">SQLite checkpoints</text>
+    <text x="800" y="631" text-anchor="middle" font-size="13" fill="#33496e">task state + URL queue</text>
+    <text x="800" y="651" text-anchor="middle" font-size="13" fill="#33496e">pause / resume / restart</text>
+
+    <rect x="950" y="560" width="260" height="100" rx="12" fill="#e8f1ff" stroke="#7fb0f0" stroke-width="2"/>
+    <text x="1080" y="587" text-anchor="middle" font-size="17" font-weight="700" fill="#0f2a5c">Autonomous web research</text>
+    <text x="1080" y="611" text-anchor="middle" font-size="13" fill="#33496e">search queries</text>
+    <text x="1080" y="631" text-anchor="middle" font-size="13" fill="#33496e">web_search → fetch pages</text>
+    <text x="1080" y="651" text-anchor="middle" font-size="13" fill="#33496e">cache + retries</text>
+  </g>
+  <line x1="520" y1="558" x2="520" y2="497" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="800" y1="558" x2="800" y2="497" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="1080" y1="558" x2="1080" y2="497" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+
+  <!-- Strip -->
+  <rect x="390" y="676" width="820" height="44" rx="12" fill="#fff7e6" stroke="#f0b44c" stroke-width="2"/>
+  <text x="800" y="704" text-anchor="middle" font-size="16" font-weight="600" fill="#5a4210">Controls wrap the agent: the agent logic stays the same, reliability is added around it</text>
+
+  <!-- RIGHT: outputs -->
+  <line x1="1232" y1="240" x2="1268" y2="240" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="1232" y1="415" x2="1268" y2="415" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+  <line x1="1232" y1="590" x2="1268" y2="590" stroke="#1f5fbf" stroke-width="3" marker-end="url(#arr)"/>
+  <g>
+    <rect x="1270" y="170" width="300" height="140" rx="14" fill="#e3f7ee" stroke="#5cc59a" stroke-width="2"/>
+    <text x="1290" y="205" font-size="19" font-weight="700" fill="#0f2a5c">Grounded answer + evidence</text>
+    <text x="1290" y="238" font-size="15" fill="#33496e">every claim traceable</text>
+    <text x="1290" y="263" font-size="15" fill="#33496e">with source links</text>
+
+    <rect x="1270" y="340" width="300" height="150" rx="14" fill="#e8f1ff" stroke="#7fb0f0" stroke-width="2"/>
+    <text x="1290" y="375" font-size="19" font-weight="700" fill="#0f2a5c">Saved artifacts</text>
+    <text x="1290" y="405" font-size="15" fill="#33496e">artifact_id per large output</text>
+    <text x="1290" y="430" font-size="15" fill="#33496e">full output stays readable,</text>
+    <text x="1290" y="455" font-size="15" fill="#33496e">only a bounded view in context</text>
+
+    <rect x="1270" y="520" width="300" height="140" rx="14" fill="#efe8ff" stroke="#a58be0" stroke-width="2"/>
+    <text x="1290" y="555" font-size="19" font-weight="700" fill="#0f2a5c">Task state + trace</text>
+    <text x="1290" y="585" font-size="15" fill="#33496e">progress survives restart</text>
+    <text x="1290" y="610" font-size="15" fill="#33496e">every step inspectable</text>
+  </g>
+
+  <!-- Flow bar -->
+  <rect x="60" y="760" width="1480" height="64" rx="32" fill="#eaf1ff" stroke="#c4d6f3" stroke-width="2"/>
+  <g font-size="19" font-weight="700" fill="#0f2a5c" text-anchor="middle">
+    <text x="200" y="800">RUN</text>
+    <text x="500" y="800">CONTROL</text>
+    <text x="800" y="800">COMPACT / PAUSE</text>
+    <text x="1100" y="800">RESUME</text>
+    <text x="1400" y="800">COMPLETE</text>
+  </g>
+  <g font-size="24" fill="#1f5fbf" text-anchor="middle">
+    <text x="350" y="802">→</text>
+    <text x="650" y="802">→</text>
+    <text x="950" y="802">→</text>
+    <text x="1250" y="802">→</text>
+  </g>
+
+  <!-- Footer -->
+  <rect x="400" y="855" width="800" height="60" rx="30" fill="#e3f7ee" stroke="#5cc59a" stroke-width="2"/>
+  <text x="800" y="892" text-anchor="middle" font-size="21" font-weight="700" fill="#0f2a5c">Same ReAct agent · new reliability layer</text>
 </svg>

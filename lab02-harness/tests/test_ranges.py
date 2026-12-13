@@ -1,4 +1,4 @@
-"""Тесты выборочного чтения: диапазоны строк, page-маркеры, поиск по документу."""
+"""Tests for selective reading: line ranges, page markers, in-document search."""
 
 from __future__ import annotations
 
@@ -13,35 +13,35 @@ from anlp_harness.ranges import (
     page_to_lines,
 )
 
-# Документ с явными page-маркерами для проверки маппинга.
+# A document with explicit page markers for checking the mapping.
 DOC = """[[page 1]]
-Начало документа.
-Факт начала: поиск начинается с индекса.
+Start of the document.
+Opening fact: search starts with an index.
 
 [[page 2]]
-Середина документа.
-Факт середины: ранжирование по BM25.
+Middle of the document.
+Middle fact: ranking by BM25.
 
 [[page 3]]
-Конец документа.
-Факт конца: гибридный поиск.
+End of the document.
+Closing fact: hybrid search.
 """
 
 
 def _reader(tmp_path: Path) -> DocumentReader:
-    """Создать читатель с одним документом во временном корне."""
+    """Create a reader with a single document in the temporary root."""
     (tmp_path / "doc.md").write_text(DOC, encoding="utf-8")
     return DocumentReader(tmp_path)
 
 
 def test_find_page_markers() -> None:
-    """Маркеры страниц находятся с номерами строк (1-based)."""
+    """Page markers are found with their line numbers (1-based)."""
     markers = find_page_markers(DOC)
     assert markers == [(1, 1), (2, 5), (3, 9)]
 
 
 def test_page_to_lines_mapping() -> None:
-    """Каждая страница маппится в диапазон строк до следующего маркера."""
+    """Each page maps to a line range up to the next marker."""
     mapping = page_to_lines(DOC)
     assert mapping[1] == (1, 4)
     assert mapping[2] == (5, 8)
@@ -49,40 +49,40 @@ def test_page_to_lines_mapping() -> None:
 
 
 def test_read_range_returns_lines(tmp_path: Path) -> None:
-    """read_range возвращает запрошенные строки с метаданными."""
+    """read_range returns the requested lines with metadata."""
     reader = _reader(tmp_path)
     payload = json.loads(reader.read_range("doc.md", 2, 3))
     assert payload["ok"] is True
     assert payload["start_line"] == 2
-    assert "Начало документа." in payload["text"]
+    assert "Start of the document." in payload["text"]
     assert payload["total_lines"] == 11
 
 
 def test_read_range_rejects_bad_bounds(tmp_path: Path) -> None:
-    """Некорректные границы диапазона отклоняются."""
+    """Invalid range bounds are rejected."""
     reader = _reader(tmp_path)
     assert json.loads(reader.read_range("doc.md", 0, 3))["ok"] is False
     assert json.loads(reader.read_range("doc.md", 5, 3))["ok"] is False
 
 
 def test_read_range_escapes_root(tmp_path: Path) -> None:
-    """Побег за корень отклоняется."""
+    """An escape from the root is rejected."""
     reader = _reader(tmp_path)
     payload = json.loads(reader.read_range("../secret.md", 1, 1))
     assert payload["ok"] is False
 
 
 def test_read_page_by_marker(tmp_path: Path) -> None:
-    """Страница читается по маркеру как диапазон строк."""
+    """A page is read by marker as a line range."""
     reader = _reader(tmp_path)
     payload = json.loads(reader.read_page("doc.md", 2))
     assert payload["ok"] is True
-    assert "Факт середины" in payload["text"]
+    assert "Middle fact" in payload["text"]
     assert payload["start_line"] == 5
 
 
 def test_read_page_missing(tmp_path: Path) -> None:
-    """Несуществующая страница даёт понятную ошибку."""
+    """A missing page yields a clear error."""
     reader = _reader(tmp_path)
     payload = json.loads(reader.read_page("doc.md", 99))
     assert payload["ok"] is False
@@ -90,22 +90,22 @@ def test_read_page_missing(tmp_path: Path) -> None:
 
 
 def test_search_in_document(tmp_path: Path) -> None:
-    """Поиск по документу возвращает номера строк совпадений."""
+    """An in-document search returns the line numbers of the matches."""
     reader = _reader(tmp_path)
-    payload = json.loads(reader.search("doc.md", "факт"))
+    payload = json.loads(reader.search("doc.md", "fact"))
     assert payload["ok"] is True
     assert payload["count"] == 3
     assert [match["line"] for match in payload["matches"]] == [3, 7, 11]
 
 
 def test_search_empty_pattern(tmp_path: Path) -> None:
-    """Пустой шаблон отклоняется."""
+    """An empty pattern is rejected."""
     reader = _reader(tmp_path)
     assert json.loads(reader.search("doc.md", ""))["ok"] is False
 
 
 def test_page_map(tmp_path: Path) -> None:
-    """page_map возвращает карту страниц документа."""
+    """page_map returns the page map of the document."""
     reader = _reader(tmp_path)
     payload = json.loads(reader.page_map("doc.md"))
     assert payload["ok"] is True
@@ -113,17 +113,17 @@ def test_page_map(tmp_path: Path) -> None:
 
 
 def test_build_range_tools_names(tmp_path: Path) -> None:
-    """Собранные инструменты имеют ожидаемые имена."""
+    """The assembled tools have the expected names."""
     tools = build_range_tools(tmp_path)
     names = {tool.name for tool in tools}
     assert names == {"read_range", "read_page", "search_in_document", "page_map"}
 
 
 def test_build_range_tools_invoke(tmp_path: Path) -> None:
-    """Инструмент read_page работает через invoke."""
+    """The read_page tool works through invoke."""
     tools = {tool.name: tool for tool in build_range_tools(tmp_path)}
     (tmp_path / "doc.md").write_text(DOC, encoding="utf-8")
     raw: Any = tools["read_page"].invoke({"path": "doc.md", "page": 1})
     payload = json.loads(raw)
     assert payload["ok"] is True
-    assert "Факт начала" in payload["text"]
+    assert "Opening fact" in payload["text"]

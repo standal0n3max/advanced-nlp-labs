@@ -1,35 +1,35 @@
-"""Activity Lab 04 (M2 ингест + M3 отчёты): весь I/O вне sandbox Workflow.
+"""Lab 04 Activities (ingest and reports): all I/O lives outside the Workflow sandbox.
 
-Границы Temporal соблюдены: Workflow (`workflows.py`) только координирует, а вся
-работа с LLM/ES/файловой системой — здесь.
+The Temporal boundary holds: `workflows.py` only coordinates, while every interaction with
+the LLM, ES, and the file system happens here.
 
-**Task 1 (`ingest_activity`):**
+**`ingest_activity`:**
 
-1. разрешает папку входа внутри `workspace` (`safe_path`);
-2. **организует** готовые файлы из `workspace/input/` в корпус `workspace/data/`
-   (детерминированное перемещение; имена сохраняются, конфликт → суффикс `-N`);
-3. запускает ingestion Lab 03 (`anlp_nav.ingest.run_ingestion`) с
-   `settings=settings_for_lab("lab04-temporal")` и `thread_id=f"ingest:{batch_id}"`;
-4. обновляет **статус обработки** в Lab 01-совместимом `catalog.json`
-   (`anlp_agent.catalog.Catalog`) — `indexed`/`error` (ТЗ:493);
-5. **в конце** ставит durable-ключ `ingest:<batch_id>` в `StateStore` (общий
-   `task_id = "lab04-temporal"`, что и читает детектор M1). Ключ после успеха, а не
-   до: падение run не теряет файл — детектор снова увидит его (rescan-on-restart).
+1. resolves the input folder inside `workspace` (`safe_path`);
+2. **organizes** ready files from `workspace/input/` into the corpus `workspace/data/`
+   (a deterministic move; names are preserved and a conflict gets a `-N` suffix);
+3. runs Lab 03 ingestion (`anlp_nav.ingest.run_ingestion`) with
+   `settings=settings_for_lab("lab04-temporal")` and `thread_id=f"ingest:{batch_id}"`;
+4. updates the **processing status** in the Lab 01-compatible `catalog.json`
+   (`anlp_agent.catalog.Catalog`) — `indexed`/`error`;
+5. **last**, sets the durable key `ingest:<batch_id>` in the `StateStore` (the shared
+   `task_id = "lab04-temporal"` that the detector reads). The key comes after success, not
+   before: a failed run never loses the file — the detector sees it again (rescan-on-restart).
 
-**Task 2 (отчёты):**
+**Reports:**
 
-- `freeze_scope_activity` — заморозить список `document_id` из L0 (`anlp_l0`);
-- `analyze_activity` — обойти L1 всех документов scope главным агентом Lab 03 в
-  харнессе Lab 02, собрать markdown-отчёт по темам и **записать черновик в файл**;
-  в Temporal history уходит только лёгкий `ReportDraft` (границы payload);
-- `publish_report_activity` — опубликовать отчёт (файл + `anlp_l0_reports` +
-  `_reports/index.json`) и **после** этого поставить durable-ключ `report:<period>`.
+- `freeze_scope_activity` — freeze the `document_id` list from L0 (`anlp_l0`);
+- `analyze_activity` — walk L1 of every document in scope with the Lab 03 main agent inside
+  the Lab 02 harness, build the markdown topic report, and **write the draft to a file**;
+  only the light `ReportDraft` reaches the Temporal history (payload boundary);
+- `publish_report_activity` — publish the report (file + `anlp_l0_reports` +
+  `_reports/index.json`) and **then** set the durable key `report:<period>`.
 
-Activity **идемпотентны**: `document_id`/`fragment_id` стабильны, запись в ES идёт по
-стабильным `_id`, публикация отчёта — по `report_id=sha1(period)`, поэтому повторный
-запуск перезаписывает те же записи, а не плодит дубли. Периодический
-`activity.heartbeat()` держит `heartbeat_timeout` живым, чтобы рестарт Worker'а
-демонстрировался быстро (без ожидания `start_to_close_timeout`).
+Activities are **idempotent**: `document_id`/`fragment_id` are stable, the ES write uses
+stable `_id` values, and the report is published by `report_id=sha1(period)`, so a repeat run
+overwrites the same records instead of duplicating them. A periodic `activity.heartbeat()`
+keeps `heartbeat_timeout` alive so that a Worker restart shows up quickly (without waiting
+for `start_to_close_timeout`).
 """
 
 from __future__ import annotations
@@ -92,27 +92,27 @@ from anlp_temporal.reports import (
 
 @dataclass(frozen=True)
 class IngestOutcome:
-    """Итог ингеста батча (внутренний, до упаковки в `IngestSummary`)."""
+    """The result of a batch ingest (internal, before wrapping into `IngestSummary`)."""
 
     documents: int
     fragments: int
     status: IngestStatus
 
 
-# Тип runner'а ингеста: позволяет подменить тяжёлую часть в детерминированных тестах
-# (Workflow/Activity проверяются без LLM/ES).
+# The ingest runner type: lets deterministic tests replace the heavy part
+# (Workflow/Activity run without LLM/ES).
 IngestRunner = Callable[[TemporalSettings, str, str], Awaitable[IngestOutcome]]
 
 
 @beartype
 def resolve_folder(settings: TemporalSettings, folder: str) -> Path:
-    """Разрешить папку входа внутри `workspace` (защита от побега пути)."""
+    """Resolve the input folder inside `workspace` (guards against path escape)."""
     return safe_path(settings.workspace_root, folder, must_exist=True)
 
 
 @beartype
 def unique_target(data_dir: Path, name: str) -> Path:
-    """Свободный путь в корпусе: имя сохраняется, конфликт → суффикс `-N`."""
+    """A free corpus path: the name is preserved, a conflict gets a `-N` suffix."""
     target = data_dir / name
     if not target.exists():
         return target
@@ -128,11 +128,11 @@ def unique_target(data_dir: Path, name: str) -> Path:
 
 @beartype
 def organize_files(input_dir: Path, data_dir: Path) -> list[str]:
-    """Переместить готовые файлы из `input` в корпус `data`; вернуть их пути.
+    """Move ready files from `input` into the corpus `data`; return their paths.
 
-    Перемещение идемпотентно: после успешного ингеста `input` пуст, повторный вызов
-    ничего не делает. Уже организованный корпус Lab 03 `ingest_folder` переиндексирует
-    идемпотентно (стабильные `document_id`).
+    The move is idempotent: after a successful ingest `input` is empty and a repeat call
+    does nothing. The already-organized corpus is re-indexed idempotently by the Lab 03
+    `ingest_folder` (stable `document_id`).
     """
     data_dir.mkdir(parents=True, exist_ok=True)
     moved: list[str] = []
@@ -145,15 +145,15 @@ def organize_files(input_dir: Path, data_dir: Path) -> list[str]:
 
 @beartype
 def register_corpus(settings: TemporalSettings, *, status: IndexingStatus) -> int:
-    """Зарегистрировать файлы корпуса в каталоге Lab 01 со статусом обработки.
+    """Register the corpus files in the Lab 01 catalog with a processing status.
 
-    Идемпотентно: `Catalog.register` ищет запись по текущему пути и сохраняет
-    `document_id`, поэтому повторный вызов не создаёт дублей и не меняет ID.
+    Idempotent: `Catalog.register` looks the entry up by the current path and keeps the
+    `document_id`, so a repeat call creates no duplicates and changes no IDs.
     """
     data_dir = settings.data_dir
     catalog = Catalog(root_override=settings.workspace_root)
     count = 0
-    # `_reports/` — служебная папка отчётов: в каталог корпуса не регистрируется.
+    # `_reports/` is the service folder for reports: it is not registered in the corpus catalog.
     for path in iter_corpus_files(data_dir, exclude_dirs=(settings.reports_dir,)):
         relative = relative_to_root(data_dir, path)
         parts = Path(relative).parts
@@ -165,16 +165,16 @@ def register_corpus(settings: TemporalSettings, *, status: IndexingStatus) -> in
 
 @beartype
 def open_state_store(settings: TemporalSettings) -> StateStore:
-    """Открыть общий `StateStore` лабы (durable-ключи ингеста)."""
+    """Open the lab's shared `StateStore` (durable keys for ingest)."""
     settings.base.runtime_dir.mkdir(parents=True, exist_ok=True)
     return StateStore(settings.base.runtime_dir / "task_state.sqlite")
 
 
 @beartype
 def open_tracer(settings: TemporalSettings, batch_id: str, *, prefix: str = "ingest") -> Tracer:
-    """Трейсер прогона (`traces/<prefix>-<label>-<run_id>.jsonl`).
+    """The run tracer (`traces/<prefix>-<label>-<run_id>.jsonl`).
 
-    `prefix` — `ingest` для батча авто-ингеста, `report` для анализа тем.
+    `prefix` is `ingest` for an auto-ingest batch and `report` for topic analysis.
     """
     traces_dir = settings.base.traces_dir
     traces_dir.mkdir(parents=True, exist_ok=True)
@@ -185,13 +185,13 @@ def open_tracer(settings: TemporalSettings, batch_id: str, *, prefix: str = "ing
 async def run_ingest(
     settings: TemporalSettings, folder: str, batch_id: str
 ) -> IngestOutcome:
-    """Ингест батча: организовать → Lab 03 ingestion → статус → durable-ключ.
+    """Ingest a batch: organize → Lab 03 ingestion → status → durable key.
 
-    Порядок важен: ключ ставится **последним** (после записи L0/L1/L2 и статуса).
-    При ошибке каталог получает статус `error`, ключ не ставится — файлы не потеряны.
+    Order matters: the key is set **last** (after the L0/L1/L2 write and the status). On
+    error the catalog gets status `error` and no key is set — no file is lost.
 
-    `run_ingestion` ждёт путь **относительно** корня workspace (внутри он зовёт
-    `safe_path(root, str(folder))`), поэтому абсолютный путь туда не передаём.
+    `run_ingestion` expects a path **relative** to the workspace root (it calls
+    `safe_path(root, str(folder))` internally), so we never pass an absolute path.
     """
     input_dir = resolve_folder(settings, folder)
     relative_folder = relative_to_root(settings.workspace_root, input_dir)
@@ -207,8 +207,8 @@ async def run_ingest(
                 settings.base,
                 tracer=tracer,
                 thread_id=f"ingest:{batch_id}",
-                # Служебная папка отчётов `_reports/` не должна попадать в `anlp_l0`
-                # (ТЗ Lab 04:509: отчёты исключены из входных данных анализа).
+                # The service reports folder `_reports/` must not reach `anlp_l0`
+                # (reports stay out of the analysis input).
                 exclude_dirs=(settings.reports_dir,),
             )
         except Exception:
@@ -227,29 +227,28 @@ async def run_ingest(
 async def _default_ingest_runner(
     settings: TemporalSettings, folder: str, batch_id: str
 ) -> IngestOutcome:
-    """Runner по умолчанию: настоящий ingestion Lab 03 (LLM/ES/FS)."""
+    """The default runner: real Lab 03 ingestion (LLM/ES/FS)."""
     return await run_ingest(settings, folder, batch_id)
 
 
-# Текущий runner ингеста (подменяется в тестах через `set_ingest_runner`).
+# The current ingest runner (replaced in tests via `set_ingest_runner`).
 _ingest_runner: IngestRunner = _default_ingest_runner
 
 
 @beartype
 def set_ingest_runner(runner: IngestRunner | None) -> None:
-    """Подменить runner ингеста (тесты: без LLM/ES) или вернуть дефолтный."""
+    """Replace the ingest runner (tests: without LLM/ES) or restore the default."""
     global _ingest_runner
     _ingest_runner = runner if runner is not None else _default_ingest_runner
 
 
 @asynccontextmanager
 async def _heartbeat_loop(interval: float, *details: object) -> AsyncGenerator[None, None]:
-    """Периодически слать `activity.heartbeat()` во время длинной работы.
+    """Periodically send `activity.heartbeat()` during long work.
 
-    Первый heartbeat отправляется сразу (Activity стартовала), затем — каждые
-    `interval` секунд. Без этого убийство Worker'а ждало бы весь
-    `start_to_close_timeout`, и рестарт демонстрировался бы невоспроизводимо долго
-    (грабля из плана).
+    The first heartbeat is sent immediately (the Activity has started), then every
+    `interval` seconds. Without it, killing the Worker would wait for the full
+    `start_to_close_timeout` and a restart would take unreproducibly long to show up.
     """
     activity.heartbeat(*details)
 
@@ -270,10 +269,10 @@ async def _heartbeat_loop(interval: float, *details: object) -> AsyncGenerator[N
 @activity.defn(name=INGEST_ACTIVITY_NAME)
 @beartype
 async def ingest_activity(request: IngestRequest) -> IngestSummary:
-    """Activity ингеста: выполнить runner и вернуть сводку для Workflow.
+    """The ingest Activity: run the runner and return a summary for the Workflow.
 
-    Настройки читаются здесь (Activity — не sandbox), поэтому Workflow остаётся
-    детерминированным и импортирует только `contracts`/`temporalio`.
+    Settings are read here (the Activity is not sandboxed), so the Workflow stays
+    deterministic and imports only `contracts`/`temporalio`.
     """
     settings = temporal_settings()
     interval = max(request.policy.heartbeat_seconds / 3.0, 1.0)
@@ -287,16 +286,16 @@ async def ingest_activity(request: IngestRequest) -> IngestSummary:
     )
 
 
-# --- Task 2 (M3): заморозка scope, анализ тем, публикация отчёта ---
+# --- Reports: scope freeze, topic analysis, report publication ---
 
-# Регулярка ссылок на источник в ответе агента (document_id/fragment_id) — для
-# оценки покрытия по факту прочитанных документов.
+# The regex for source references in the agent answer (document_id/fragment_id), used to
+# estimate coverage from the documents actually read.
 _REF_RE = re.compile(r'"(document_id|fragment_id)":\s*"([^"]+)"')
 
 
 @dataclass(frozen=True)
 class AnalysisOutcome:
-    """Итог анализа тем (внутренний, до упаковки в `ReportDraft`)."""
+    """The result of topic analysis (internal, before wrapping into `ReportDraft`)."""
 
     report_markdown: str
     title: str
@@ -305,22 +304,22 @@ class AnalysisOutcome:
     status: ReportStatus
 
 
-# Тип runner'а анализа: позволяет подменить тяжёлую часть (LLM/ES) в тестах.
+# The analysis runner type: lets tests replace the heavy part (LLM/ES).
 AnalyzeRunner = Callable[[TemporalSettings, str, ReportScope], Awaitable[AnalysisOutcome]]
 
-# Тип runner'а заморозки scope: позволяет подменить чтение L0 (ES) в тестах.
+# The scope-freeze runner type: lets tests replace the L0 (ES) read.
 FreezeRunner = Callable[[TemporalSettings], Awaitable[ReportScope]]
 
 
 @beartype
 def report_draft_path(settings: TemporalSettings, period: str) -> Path:
-    """Путь к файлу-черновику отчёта (крупный текст вне Temporal history)."""
+    """The path to the report draft file (the large text stays out of the Temporal history)."""
     return settings.reports_path / f"draft_{period}.md"
 
 
 @beartype
 def _last_answer(messages: Sequence[BaseMessage]) -> str:
-    """Последнее содержательное сообщение ассистента (тело отчёта)."""
+    """The last substantive assistant message (the report body)."""
     for message in reversed(messages):
         if isinstance(message, AIMessage) and not message.tool_calls:
             content = message.content
@@ -332,7 +331,7 @@ def _last_answer(messages: Sequence[BaseMessage]) -> str:
 
 @beartype
 def _paused(messages: Sequence[BaseMessage]) -> bool:
-    """Прерван ли прогон по бюджету/отмене (маркер `[PAUSED]`)."""
+    """Whether the run was paused by budget or cancellation (the `[PAUSED]` marker)."""
     return any(
         isinstance(message, AIMessage) and "[PAUSED]" in str(message.content)
         for message in messages
@@ -348,13 +347,13 @@ async def _build_report_harness(
     checkpointer: BaseCheckpointSaver[Any],
     tracer: Tracer,
 ) -> Any:
-    """Собрать харнесс анализа тем с corpus-level промптом (без делегирования).
+    """Build the topic-analysis harness with the corpus-level prompt (no delegation).
 
-    Lab 03 `build_main_agent` использует общий `main_prompt()` («ответь на вопрос»),
-    а Task 2 — это **обзор корпуса**. Поэтому собираем харнесс Lab 02 напрямую:
-    поисковые инструменты Lab 03 (`build_search_tools`) + наш `topic_review_prompt`.
-    Делегирование не подключаем: обзор идёт одним агентом, чтобы покрытие scope было
-    наблюдаемым (а не спрятанным во вложенных прогонах).
+    The Lab 03 `build_main_agent` uses the shared `main_prompt()` ("answer the question"),
+    whereas topic analysis is a **corpus review**. So we build the Lab 02 harness directly:
+    the Lab 03 search tools (`build_search_tools`) plus our `topic_review_prompt`. We wire
+    no delegation: the review runs in one agent so that scope coverage stays observable
+    rather than hidden inside nested runs.
     """
     hs = harness_settings()
     nav_cfg = nav_settings(base=settings.base)
@@ -383,10 +382,10 @@ async def _build_report_harness(
 
 @beartype
 def coverage_from_trace(tracer: Tracer) -> set[str]:
-    """`document_id`, прочитанные инструментами, — из JSONL-трейса прогона.
+    """The `document_id` values read by the tools, taken from the run's JSONL trace.
 
-    Читаем `tool_result`-события трейса: в финальных сообщениях ссылки теряются из-за
-    компактификации, а трейс фиксирует каждый результат инструмента.
+    We read the trace `tool_result` events: the final messages lose references through
+    compaction, while the trace records every tool result.
     """
     found: set[str] = set()
     if not tracer.path.exists():
@@ -412,13 +411,13 @@ def coverage_from_trace(tracer: Tracer) -> set[str]:
 async def run_analysis(
     settings: TemporalSettings, period: str, scope: ReportScope
 ) -> AnalysisOutcome:
-    """Анализ тем: агент обходит L1/L2 scope корпуса и собирает markdown-отчёт.
+    """Analyze topics: the agent walks L1/L2 of the corpus scope and builds a markdown report.
 
-    Scope заморожен (список `document_id`), поэтому даже если корпус вырос, анализ
-    читает тот же набор. Тяжёлая сборка (ES-бэкенд, харнесс, чекпоинтер) — здесь;
-    Workflow остаётся детерминированным. Покрытие оценивается по фактически
-    прочитанным инструментами `document_id` (из трейса, а не из финальных сообщений —
-    их сворачивает компактификация); непрочитанное и `[PAUSED]` дают `partial`.
+    The scope is frozen (a `document_id` list), so even if the corpus grew the analysis
+    reads the same set. The heavy assembly (ES backend, harness, checkpointer) lives here,
+    keeping the Workflow deterministic. Coverage is estimated from the `document_id` values
+    the tools actually read (from the trace, not the final messages, which compaction
+    collapses); unread documents and `[PAUSED]` yield `partial`.
     """
     total = len(scope.document_ids)
     tracer = open_tracer(settings, period, prefix="report")
@@ -440,7 +439,7 @@ async def run_analysis(
     )
     return AnalysisOutcome(
         report_markdown=markdown,
-        title=f"Темы корпуса ({period})",
+        title=f"Corpus topics ({period})",
         documents_covered=covered,
         documents_total=total,
         status=status,
@@ -450,55 +449,55 @@ async def run_analysis(
 async def _default_analyze_runner(
     settings: TemporalSettings, period: str, scope: ReportScope
 ) -> AnalysisOutcome:
-    """Runner по умолчанию: настоящий анализ тем (LLM/ES)."""
+    """The default runner: real topic analysis (LLM/ES)."""
     return await run_analysis(settings, period, scope)
 
 
-# Текущий runner анализа (подменяется в тестах через `set_analyze_runner`).
+# The current analysis runner (replaced in tests via `set_analyze_runner`).
 _analyze_runner: AnalyzeRunner = _default_analyze_runner
 
 
 @beartype
 def set_analyze_runner(runner: AnalyzeRunner | None) -> None:
-    """Подменить runner анализа тем (тесты: без LLM/ES) или вернуть дефолтный."""
+    """Replace the topic-analysis runner (tests: without LLM/ES) or restore the default."""
     global _analyze_runner
     _analyze_runner = runner if runner is not None else _default_analyze_runner
 
 
 async def _default_freeze_runner(settings: TemporalSettings) -> ReportScope:
-    """Runner по умолчанию: настоящая заморозка scope (чтение L0 из ES)."""
+    """The default runner: real scope freeze (reading L0 from ES)."""
     return freeze_scope(settings)
 
 
-# Текущий runner заморозки scope (подменяется в тестах через `set_freeze_runner`).
+# The current scope-freeze runner (replaced in tests via `set_freeze_runner`).
 _freeze_runner: FreezeRunner = _default_freeze_runner
 
 
 @beartype
 def set_freeze_runner(runner: FreezeRunner | None) -> None:
-    """Подменить runner заморозки scope (тесты: без ES) или вернуть дефолтный."""
+    """Replace the scope-freeze runner (tests: without ES) or restore the default."""
     global _freeze_runner
     _freeze_runner = runner if runner is not None else _default_freeze_runner
 
 
-# Клиент индекса отчётов (по умолчанию берётся из `anlp_core.es`; тесты подменяют).
+# The report-index client (taken from `anlp_core.es` by default; tests replace it).
 _report_index_client: ReportIndexClient | None = None
 
 
 @beartype
 def set_report_index_client(client: ReportIndexClient | None) -> None:
-    """Подменить ES-клиент публикации отчётов (тесты: без ES) или вернуть дефолтный."""
+    """Replace the report-publication ES client (tests: without ES) or restore the default."""
     global _report_index_client
     _report_index_client = client
 
 
 @beartype
 def should_fail_once(settings: TemporalSettings, period: str) -> bool:
-    """Первый ли это запуск анализа для периода при включённом `LAB04_FAIL_ANALYZE_ONCE`.
+    """Whether this is the first analysis run for the period with `LAB04_FAIL_ANALYZE_ONCE` on.
 
-    Воспроизводимый трейс failure/retry (ТЗ:524): Activity анализа падает один раз,
-    затем проходит. Счётчик попыток — durable-ключ `analyze-fail:<period>` в
-    `StateStore` (переживает рестарт). Возвращает `True` один раз на период.
+    A reproducible failure/retry trace: the analysis Activity fails once, then passes. The
+    attempt counter is the durable key `analyze-fail:<period>` in the `StateStore` (it
+    survives a restart). Returns `True` once per period.
     """
     if not settings.fail_analyze_once:
         return False
@@ -515,7 +514,7 @@ def should_fail_once(settings: TemporalSettings, period: str) -> bool:
 @activity.defn(name=FREEZE_SCOPE_ACTIVITY_NAME)
 @beartype
 async def freeze_scope_activity(period: str) -> ReportScope:
-    """Activity заморозки scope: отсортированные `document_id` из L0 (`anlp_l0`)."""
+    """The scope-freeze Activity: the sorted `document_id` values from L0 (`anlp_l0`)."""
     settings = temporal_settings()
     interval = max(settings.heartbeat_seconds / 3.0, 1.0)
     async with _heartbeat_loop(interval, "freeze_scope", period):
@@ -525,15 +524,17 @@ async def freeze_scope_activity(period: str) -> ReportScope:
 @activity.defn(name=ANALYZE_ACTIVITY_NAME)
 @beartype
 async def analyze_activity(request: AnalyzeRequest) -> ReportDraft:
-    """Activity анализа тем: runner собирает отчёт, черновик пишется в файл.
+    """The topic-analysis Activity: the runner builds the report, the draft is written to a file.
 
-    Возвращает лёгкий `ReportDraft` (путь к черновику), а не текст — крупный отчёт не
-    идёт в Temporal history (границы payload). Периодический heartbeat держит
-    `heartbeat_timeout` живым.
+    It returns a light `ReportDraft` (the draft path), not the text — the large report never
+    enters the Temporal history (payload boundary). A periodic heartbeat keeps
+    `heartbeat_timeout` alive.
     """
     settings = temporal_settings()
     if should_fail_once(settings, request.period):
-        raise RuntimeError(f"LAB04_FAIL_ANALYZE_ONCE: анализ {request.period} падает один раз")
+        raise RuntimeError(
+            f"LAB04_FAIL_ANALYZE_ONCE: analysis for {request.period} fails once"
+        )
     interval = max(request.policy.heartbeat_seconds / 3.0, 1.0)
     async with _heartbeat_loop(interval, "analyze", request.period):
         outcome = await _analyze_runner(settings, request.period, request.scope)
@@ -555,11 +556,11 @@ async def analyze_activity(request: AnalyzeRequest) -> ReportDraft:
 @activity.defn(name=PUBLISH_REPORT_ACTIVITY_NAME)
 @beartype
 async def publish_report_activity(request: ReportRequest, draft: ReportDraft) -> ReportRef:
-    """Activity публикации отчёта: файл + `anlp_l0_reports` + `index.json` + ключ.
+    """The report-publication Activity: file + `anlp_l0_reports` + `index.json` + key.
 
-    Текст берётся из файла-черновика (`draft.draft_path`). Durable-ключ
-    `report:<period>` ставится **после** успешной публикации: повторный запуск не
-    создаст второй отчёт, а упавший — не потеряет (rescan/retry переиграет).
+    The text comes from the draft file (`draft.draft_path`). The durable key
+    `report:<period>` is set **after** a successful publication: a repeat run creates no
+    second report, and a failed run loses nothing (rescan/retry replays it).
     """
     settings = temporal_settings()
     draft_file = settings.data_dir / draft.draft_path

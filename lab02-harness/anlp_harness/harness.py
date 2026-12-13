@@ -1,14 +1,14 @@
-"""Сборка харнесса Lab 02 поверх `build_organizer_agent` (Lab 01).
+"""Assemble the Lab 02 harness on top of `build_organizer_agent` (Lab 01).
 
-Ключевое (грабли из плана): `build_organizer_agent` берёт `settings` из аргумента,
-иначе `get_settings()` (= Lab 01). Харнесс **обязан** явно передавать
-`settings=settings_for_lab("lab02-harness")`, иначе `skills_dir`/`traces_dir`/
-`runtime_dir` уедут в Lab 01.
+Key subtlety: `build_organizer_agent` takes `settings` from its argument, otherwise
+`get_settings()` (= Lab 01). The harness **must** pass
+`settings=settings_for_lab("lab02-harness")` explicitly, or `skills_dir`/`traces_dir`/
+`runtime_dir` would point into Lab 01.
 
-Порядок middleware (контракт):
-`BudgetMiddleware` -> `CompactionMiddleware` -> `OutputGuard` -> дефолтные
-лимиты/трейсинг (`anlp_core.agent.default_middleware`). Явный `pre_model_hook`
-не используем.
+Middleware order (contract):
+`BudgetMiddleware` -> `CompactionMiddleware` -> `OutputGuard` -> the default
+limits/tracing (`anlp_core.agent.default_middleware`). We do not use an explicit
+`pre_model_hook`.
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ from anlp_harness.web import WebStack, build_web_tools
 
 @beartype
 def default_limits(harness: HarnessSettings) -> dict[BudgetKind, int]:
-    """Лимиты бюджета из настроек харнесса."""
+    """Budget limits from the harness settings."""
     return {
         "llm_input_tokens": harness.budget_llm_input_tokens,
         "llm_output_tokens": harness.budget_llm_output_tokens,
@@ -67,10 +67,10 @@ def default_limits(harness: HarnessSettings) -> dict[BudgetKind, int]:
 
 @beartype
 def tools_from_agent(agent: Any) -> list[BaseTool]:
-    """Достать инструменты, реально привязанные к графу (для оценки схем).
+    """Extract the tools actually bound to the graph (for schema estimation).
 
-    Возвращает пустой список, если внутренняя структура недоступна: оценка
-    контекста тогда чуть занижена, но сборка не падает.
+    Returns an empty list if the internal structure is unavailable: the context
+    estimate is then slightly low, but the assembly does not fail.
     """
     try:
         node = agent.nodes["tools"]
@@ -82,13 +82,13 @@ def tools_from_agent(agent: Any) -> list[BaseTool]:
 
 
 class BudgetMiddleware(AgentMiddleware):
-    """Бюджетный middleware: резерв до вызова, реконсиляция после.
+    """Budget middleware: reserve before a call, reconcile after.
 
-    - `before_model`: резерв входных токенов + шаг; стоп с сохранением partial при
-      исчерпании;
-    - `after_model`: реконсиляция по `usage_metadata` + резерв tool-calls на
-      предстоящий вызов инструментов;
-    - `awrap_tool_call`: страховка — не стартуем tool call, который не влезает.
+    - `before_model`: reserve input tokens + a step; stop with the partial result
+      preserved on exhaustion;
+    - `after_model`: reconcile from `usage_metadata` + reserve tool-calls for the
+      upcoming tool run;
+    - `awrap_tool_call`: a safety net — do not start a tool call that does not fit.
     """
 
     def __init__(
@@ -111,7 +111,7 @@ class BudgetMiddleware(AgentMiddleware):
         self.tracer = tracer
 
     def _estimate(self, messages: Sequence[Any]) -> int:
-        """Оценка входа текущего запроса (messages + фиксированная надбавка)."""
+        """Estimate the current request input (messages + fixed overhead)."""
         return estimate_request_tokens(
             messages=messages,
             system_prompt="",
@@ -122,7 +122,7 @@ class BudgetMiddleware(AgentMiddleware):
         ) + self.static_context_tokens
 
     def _pause(self, reason: str) -> dict[str, Any]:
-        """Остановить задачу с причиной (partial сохраняет чекпоинтер)."""
+        """Stop the task with a reason (the partial result is kept by the checkpointer)."""
         if self.tracer is not None:
             self.tracer.event("budget_stop", reason=reason, snapshot=self.ledger.snapshot())
         return {
@@ -132,7 +132,7 @@ class BudgetMiddleware(AgentMiddleware):
 
     @hook_config(can_jump_to=["end"])
     def before_model(self, state: AgentState[Any], runtime: Runtime[Any]) -> dict[str, Any] | None:
-        """Зарезервировать входные токены и шаг; остановиться при исчерпании."""
+        """Reserve input tokens and a step; stop on exhaustion."""
         if self.token.is_cancelled():
             return self._pause(f"cancelled: {self.token.cancel_reason()}")
         messages = list(state["messages"])
@@ -154,7 +154,7 @@ class BudgetMiddleware(AgentMiddleware):
 
     @hook_config(can_jump_to=["end"])
     def after_model(self, state: AgentState[Any], runtime: Runtime[Any]) -> dict[str, Any] | None:
-        """Реконсилировать usage; зарезервировать tool-calls перед их запуском."""
+        """Reconcile usage; reserve tool-calls before they run."""
         messages = list(state["messages"])
         if messages:
             usage = usage_from_message(messages[-1])
@@ -172,7 +172,7 @@ class BudgetMiddleware(AgentMiddleware):
 
     @staticmethod
     def _pending_tool_calls(messages: Sequence[Any]) -> int:
-        """Сколько вызовов инструментов предстоит исполнить по последнему AI-сообщению."""
+        """How many tool calls the last AI message will execute."""
         if not messages:
             return 0
         last = messages[-1]
@@ -185,7 +185,7 @@ class BudgetMiddleware(AgentMiddleware):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command[Any]]],
     ) -> ToolMessage | Command[Any]:
-        """Страховка: не запускать tool call при исчерпании бюджета/отмене."""
+        """Safety net: do not run a tool call when the budget is exhausted or cancelled."""
         if self.token.is_cancelled():
             return ToolMessage(
                 content=f"[PAUSED] cancelled: {self.token.cancel_reason()}",
@@ -196,7 +196,7 @@ class BudgetMiddleware(AgentMiddleware):
 
 @dataclass
 class Harness:
-    """Собранный харнесс: агент + бюджет + артефакты + guard + компактификация."""
+    """An assembled harness: agent + budget + artifacts + guard + compaction."""
 
     agent: Any
     settings: Settings
@@ -215,11 +215,11 @@ class Harness:
 
     @beartype
     def run_config(self, thread_id: str) -> dict[str, Any]:
-        """Конфиг запуска графа (thread_id + лимит рекурсии).
+        """The graph run config (thread_id + recursion limit).
 
-        Рекурсия LangGraph считает супершаги (model + tools). На каждый шаг модели
-        приходится до одного узла инструментов, поэтому лимит берём с запасом:
-        иначе длинный автономный прогон падает по recursion_limit раньше бюджета.
+        LangGraph counts supersteps (model + tools). Each model step is followed by
+        at most one tool node, so we take the limit with headroom: otherwise a long
+        autonomous run fails on recursion_limit before the budget does.
         """
         return {
             "configurable": {"thread_id": thread_id},
@@ -228,7 +228,7 @@ class Harness:
 
     @beartype
     async def run_turn(self, text: str, *, thread_id: str) -> dict[str, Any]:
-        """Выполнить один ход пользователя и вернуть финальное состояние."""
+        """Run one user turn and return the final state."""
         if self.tracer is not None:
             self.tracer.message("user", text)
         if self.state is not None:
@@ -241,21 +241,21 @@ class Harness:
 
     @beartype
     def pause(self, reason: str = "paused by user") -> bool:
-        """Поставить задачу на паузу (незавершённое не помечаем completed)."""
+        """Pause the task (unfinished work is not marked completed)."""
         if self.state is None:
             return False
         return self.state.set_status(self.task_id, "paused")
 
     @beartype
     def resume(self) -> bool:
-        """Продолжить задачу с сохранённого прогресса (без сброса расхода)."""
+        """Resume the task from saved progress (without resetting spend)."""
         if self.state is None:
             return False
         return self.state.set_status(self.task_id, "running")
 
     @beartype
     def cancel(self, reason: str = "cancelled by user") -> bool:
-        """Отменить задачу: остановить новые шаги и сохранить прогресс/причину."""
+        """Cancel the task: stop new steps and save progress/reason."""
         self.token.cancel(reason)
         if self.state is None:
             return False
@@ -264,14 +264,14 @@ class Harness:
 
     @beartype
     def complete(self) -> bool:
-        """Отметить задачу завершённой (только из допустимого статуса)."""
+        """Mark the task completed (only from an allowed status)."""
         if self.state is None:
             return False
         return self.state.set_status(self.task_id, "completed")
 
     @beartype
     def fail(self, reason: str) -> bool:
-        """Отметить задачу провалившейся с причиной."""
+        """Mark the task failed with a reason."""
         if self.state is None:
             return False
         self.state.add_error(self.task_id, reason)
@@ -279,7 +279,7 @@ class Harness:
 
     @beartype
     def status(self) -> dict[str, Any]:
-        """Срез состояния харнесса: бюджет, отмена, компактификации, задача, очередь."""
+        """A harness state snapshot: budget, cancellation, compactions, task, queue."""
         task = self.state.state(self.task_id) if self.state is not None else None
         queue_counts = (
             self.state.queue_counts(self.task_id) if self.state is not None else {}
@@ -306,7 +306,7 @@ class Harness:
 
     @beartype
     def history(self, task_id: str | None = None) -> dict[str, Any]:
-        """Сохранённая история задачи: запросы, очередь, диапазоны, факты, ошибки."""
+        """Saved task history: queries, queue, ranges, facts, errors."""
         if self.state is None:
             return {}
         target = task_id if task_id is not None else self.task_id
@@ -321,11 +321,11 @@ class Harness:
 
 @beartype
 def build_read_artifact_tool(store: ArtifactStore) -> BaseTool:
-    """Инструмент `read_artifact`: дочитать полный вывод по id и диапазону строк."""
+    """The `read_artifact` tool: read more of the full output by id and line range."""
 
     @tool
     def read_artifact(artifact_id: str, start: int = 0, end: int = 0) -> str:
-        """Прочитать строки полного вывода из артефакта (start/end 1-based; 0 = край)."""
+        """Read lines of the full output from an artifact (start/end 1-based; 0 = edge)."""
         return store.read_range(artifact_id, start, end)
 
     return read_artifact
@@ -348,12 +348,12 @@ async def build_harness(
     web: WebStack | None = None,
     system_prompt: str | None = None,
 ) -> Harness:
-    """Собрать харнесс: Lab 01 агент + harness middleware.
+    """Assemble the harness: the Lab 01 agent + harness middleware.
 
-    Явно передаём `settings=settings_for_lab("lab02-harness")`, чтобы пути не уехали
-    в Lab 01. `extra_tools` дополняют встроенные инструменты харнесса (веб-стек,
-    ranges и т.п.). `state`/`web` можно передать готовыми (рестарт в новом процессе).
-    `system_prompt` — своя системная инструкция лабы-потребителя (Lab 03).
+    We pass `settings=settings_for_lab("lab02-harness")` explicitly so the paths do
+    not point into Lab 01. `extra_tools` extend the built-in harness tools (web
+    stack, ranges, etc.). `state`/`web` can be passed ready-made (a restart in a new
+    process). `system_prompt` is a consuming lab's own instruction (Lab 03).
     """
     cfg = settings if settings is not None else settings_for_lab(HARNESS_LAB)
     hs = harness if harness is not None else harness_settings()
@@ -372,7 +372,7 @@ async def build_harness(
     store = state if state is not None else StateStore(cfg.runtime_dir / "task_state.sqlite")
     store.init_task(task_id)
 
-    # Навыки: свои + навыки Lab 01 (чтобы ingestion оставался Lab01-совместимым).
+    # Skills: our own + Lab 01's (so ingestion stays Lab01-compatible).
     skills_dirs = [cfg.skills_dir, settings_for_lab("lab01-agent").skills_dir]
     root = cfg.workspace_root
     root.mkdir(parents=True, exist_ok=True)
@@ -395,7 +395,7 @@ async def build_harness(
     if extra_tools:
         extra_tools_list.extend(extra_tools)
 
-    # Фиксированная надбавка: системный промпт + метаданные skills + схемы инструментов.
+    # Fixed overhead: system prompt + skills metadata + tool schemas.
     base_prompt = build_system_prompt(cfg, skills_metadata=skills_metadata(skills_dirs, cfg))
     system_prompt = system_prompt if system_prompt is not None else base_prompt
     static_context_tokens = count_text_tokens(system_prompt)
@@ -433,7 +433,7 @@ async def build_harness(
         include_mcp=include_mcp,
         system_prompt=system_prompt,
     )
-    # Уточняем надбавку по фактическим схемам инструментов графа.
+    # Refine the overhead from the graph's actual tool schemas.
     tools = tools_from_agent(agent)
     static_context_tokens += count_tool_schema_tokens(tools)
     compaction.static_context_tokens = static_context_tokens
@@ -458,7 +458,7 @@ async def build_harness(
 
 
 def _placeholder_model(cfg: Settings) -> BaseChatModel:
-    """Модель для суммаризации, если `chat_model` не передан (ленивая сборка)."""
+    """The model for summarization when `chat_model` is not passed (lazy assembly)."""
     from anlp_core.llm import build_chat_model
 
     return build_chat_model(cfg)

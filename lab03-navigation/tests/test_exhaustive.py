@@ -1,4 +1,4 @@
-"""M5: полный перебор scope без top-k — coverage, partial и resume."""
+"""A full scan of a scope without top-k: coverage, partial, and resume."""
 
 from __future__ import annotations
 
@@ -13,13 +13,13 @@ from anlp_nav.search_tools import MemoryBackend
 
 from . import seed_corpus
 
-# Контрольный факт за пределами первой страницы L0 (в папке storage/).
+# A control fact beyond the first L0 page (in the storage/ folder).
 FACT = "FACT-CONTROL: кворум репликации требует строгого большинства узлов"
 FACT_PATH = "storage/07-quorum.md"
 
 
 def _scanner(tmp_path: Path) -> tuple[ExhaustiveScanner, CoverageRegistry, MemoryBackend]:
-    """Собрать корпус, MemoryBackend, реестр и сканер."""
+    """Build the corpus, the MemoryBackend, the registry, and the scanner."""
     data_dir = tmp_path / "data"
     seed_corpus.seed(data_dir)
     levels = build_corpus_levels(data_dir, CORPUS_ID)
@@ -29,7 +29,7 @@ def _scanner(tmp_path: Path) -> tuple[ExhaustiveScanner, CoverageRegistry, Memor
 
 
 def test_scan_covers_entire_scope_and_finds_fact(tmp_path: Path) -> None:
-    """Полный обход посещает все документы/фрагменты и находит факт за 1-й страницей."""
+    """A full scan visits every document/fragment and finds a fact beyond page 1."""
     scanner, registry, backend = _scanner(tmp_path)
     result = scanner.scan("t1", "FACT-CONTROL")
     assert result.status == "completed"
@@ -39,14 +39,14 @@ def test_scan_covers_entire_scope_and_finds_fact(tmp_path: Path) -> None:
     assert result.used_top_k is False
     assert result.used_vector is False
     assert registry.is_complete("t1")
-    # Контрольный факт найден, и его источник — нужный документ.
+    # The control fact is found, and its source is the expected document.
     assert any(item.text == FACT and item.document_id for item in result.findings)
     quorum_doc = next(doc for doc in backend.list_l0(page=1, page_size=1, complete=True, cursor=None)[0] if doc.path == FACT_PATH)
     assert any(item.document_id == quorum_doc.document_id for item in result.findings)
 
 
 def test_scope_limits_traversal(tmp_path: Path) -> None:
-    """scope ограничивает перебор одной папкой."""
+    """scope bounds the scan to a single folder."""
     scanner, _registry, _backend = _scanner(tmp_path)
     result = scanner.scan("t2", "FACT-CONTROL", scope="storage")
     assert result.status == "completed"
@@ -54,12 +54,12 @@ def test_scope_limits_traversal(tmp_path: Path) -> None:
     assert result.processed_documents == 8
     coverage = scanner.coverage("t2")
     assert all(doc_id for doc_id in coverage.covered_documents)
-    # Документы других тем не попали в scope.
+    # Documents from other topics never entered the scope.
     assert coverage.documents_total == 8
 
 
 def test_partial_scan_then_resume(tmp_path: Path) -> None:
-    """Малый бюджет даёт partial с остатком; resume продолжает до completed."""
+    """A small budget yields partial with a remainder; resume continues to completed."""
     scanner, registry, _backend = _scanner(tmp_path)
     first = scanner.scan("t3", "FACT-CONTROL", max_fragments=10)
     assert first.status == "partial"
@@ -67,7 +67,7 @@ def test_partial_scan_then_resume(tmp_path: Path) -> None:
     assert first.remaining_fragments
     assert not registry.is_complete("t3")
 
-    # Прогресс сохранён: покрытые фрагменты не переобрабатываются.
+    # Progress is preserved: covered fragments are not reprocessed.
     covered_before = first.processed_fragments
     second = scanner.resume("t3", "FACT-CONTROL")
     assert second.status == "completed"
@@ -77,7 +77,7 @@ def test_partial_scan_then_resume(tmp_path: Path) -> None:
 
 
 def test_resume_without_run_is_rejected(tmp_path: Path) -> None:
-    """resume без заведённой задачи — понятная ошибка."""
+    """resume without an existing task gives a clear error."""
     scanner, _registry, _backend = _scanner(tmp_path)
     raised = False
     try:
@@ -88,7 +88,7 @@ def test_resume_without_run_is_rejected(tmp_path: Path) -> None:
 
 
 def test_partial_progress_persists_across_reopen(tmp_path: Path) -> None:
-    """Частичный прогресс переживает переоткрытие реестра (рестарт процесса)."""
+    """Partial progress survives reopening the registry (a process restart)."""
     scanner, _registry, backend = _scanner(tmp_path)
     scanner.scan("t4", "FACT-CONTROL", max_fragments=5)
 
@@ -100,7 +100,7 @@ def test_partial_progress_persists_across_reopen(tmp_path: Path) -> None:
 
 
 def test_scan_query_filters_findings(tmp_path: Path) -> None:
-    """Пустой query собирает все фрагменты; непустой — только совпадения."""
+    """An empty query collects every fragment; a non-empty one only the matches."""
     scanner, _registry, _backend = _scanner(tmp_path)
     result = scanner.scan("t5", "FACT-CONTROL", scope="security")
     assert result.status == "completed"
@@ -110,7 +110,7 @@ def test_scan_query_filters_findings(tmp_path: Path) -> None:
 
 
 def test_scan_result_serializes(tmp_path: Path) -> None:
-    """`ScanResult.to_dict` даёт JSON-совместимый срез покрытия."""
+    """`ScanResult.to_dict` yields a JSON-compatible coverage snapshot."""
     scanner, _registry, _backend = _scanner(tmp_path)
     result = scanner.scan("t6", "FACT-CONTROL", scope="agents")
     payload = result.to_dict()
@@ -122,7 +122,7 @@ def test_scan_result_serializes(tmp_path: Path) -> None:
 
 
 def test_scanner_uses_nav_settings(tmp_path: Path) -> None:
-    """Сканер работает с настройками лабы (страница/scope) без сети."""
+    """The scanner works with the lab settings (page/scope) without network."""
     settings = nav_settings(base=Settings(ANLP_LAB_ROOT=tmp_path))
     assert settings.page_size >= 1
     scanner, _registry, _backend = _scanner(tmp_path)

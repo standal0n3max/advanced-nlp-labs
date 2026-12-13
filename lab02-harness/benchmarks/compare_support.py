@@ -1,8 +1,8 @@
-"""Вспомогательный fake-LLM для `benchmarks/compare.py` (режим `--fake`).
+"""A helper fake LLM for `benchmarks/compare.py` (`--fake` mode).
 
-Детерминированная модель: сначала вызывает `read_range` (выборочное чтение
-большого документа), затем отдаёт итоговый ответ с контрольными фактами. Одинакова
-для baseline и harness, чтобы сравнение было честным.
+A deterministic model: it first calls `read_range` (selective reading of the large
+document), then returns the final answer with the control facts. It is identical for
+the baseline and the harness, so the comparison is fair.
 """
 
 from __future__ import annotations
@@ -16,14 +16,14 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
 ANSWER = (
-    "Обзор: FACT-BEGIN (начало), FACT-MIDDLE (середина), FACT-END (конец). "
-    "Ограничения: LIMIT на бюджет и корень задачи. Полный вывод доступен по "
-    "artifact_id. Спорное утверждение: универсально лучшего метода нет."
+    "Overview: FACT-BEGIN (start), FACT-MIDDLE (middle), FACT-END (end). "
+    "Limitations: LIMIT on the budget and the task root. The full output is available via "
+    "artifact_id. Contested claim: there is no universally best method."
 )
 
 
 class BenchModel(BaseChatModel):
-    """Модель: один вызов read_range, затем финальный ответ с фактами."""
+    """The model: one read_range call, then the final answer with the facts."""
 
     cursor: int = 0
 
@@ -32,7 +32,7 @@ class BenchModel(BaseChatModel):
         return "bench-fake-model"
 
     def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> BaseChatModel:
-        """Игнорировать привязку инструментов."""
+        """Ignore tool binding."""
         return self
 
     def _generate(
@@ -65,5 +65,5 @@ class BenchModel(BaseChatModel):
 
 
 def fake_model() -> BenchModel:
-    """Собрать детерминированную модель для бенчмарка."""
+    """Build the deterministic benchmark model."""
     return BenchModel()

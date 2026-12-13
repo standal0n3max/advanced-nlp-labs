@@ -1,29 +1,28 @@
-"""CLI Lab 04 (прогоны 1–3) — детектор, Temporal (Task 1) и Schedule/отчёты (Task 2).
+"""Lab 04 CLI — detector, Temporal ingest, and Schedule/reports.
 
-Команды:
+Commands:
 
-- `detect-once` — один проход детектора: скан `workspace/input/`, проверка
-  стабильности, сборка batch и печать результата (для тестов/демо);
-- `detect-watch` — цикл детектора: печатает новые батчи по мере появления
-  стабильных файлов;
-- `worker` — запуск Temporal Worker (Workflows + Activities) до отмены;
-- `start-ingest --folder <папка>` — ручной запуск `IngestWorkflow` для демо/теста:
-  собрать batch из готовых файлов папки, стартовать Workflow с дедупом
-  (`USE_EXISTING` + `REJECT_DUPLICATE`) и дождаться сводки;
-- `schedule-create [--interval <сек>]` — создать расписание отчётов по темам
-  (Task 2), интервал — `TEMPORAL_REPORT_INTERVAL_SECONDS`;
-- `schedule-list` — список расписаний (id, интервал, пауза);
-- `schedule-trigger` — немедленный прогон расписания (демо/тест);
-- `schedule-pause` — поставить расписание на паузу (сохраняя историю);
-- `schedule-stop` — удалить расписание (ТЗ:516 «stop the Schedule»);
-- `reports` — реестр отчётов `_reports/index.json` (история + `latest`);
-- `reports-open <report_id>` — напечатать markdown-отчёт по `report_id`;
-- `status` — сводка: реестр отчётов + состояние расписаний (если сервер доступен).
+- `detect-once` — a single detector pass: scan `workspace/input/`, check stability, assemble
+  a batch, and print the result (for tests/demos);
+- `detect-watch` — the detector loop: print new batches as stable files appear;
+- `worker` — run the Temporal Worker (Workflows + Activities) until cancelled;
+- `start-ingest --folder <folder>` — manually start `IngestWorkflow` for a demo/test:
+  assemble a batch from the folder's ready files, start the Workflow with deduplication
+  (`USE_EXISTING` + `REJECT_DUPLICATE`), and await the summary;
+- `schedule-create [--interval <seconds>]` — create the topic-report schedule, with the
+  interval from `TEMPORAL_REPORT_INTERVAL_SECONDS`;
+- `schedule-list` — list schedules (id, interval, paused);
+- `schedule-trigger` — an immediate schedule run (demo/test);
+- `schedule-pause` — pause the schedule (keeping history);
+- `schedule-stop` — delete the schedule;
+- `reports` — the `_reports/index.json` registry (history plus `latest`);
+- `reports-open <report_id>` — print the markdown report for `report_id`;
+- `status` — a summary: the report registry plus schedule state (when the server is reachable).
 
-Каждый вызов CLI — новый процесс; durable-ключи лежат в SQLite
-(`runtime/lab04-temporal/task_state.sqlite`) и переживают рестарт. Настройки берутся
-через `settings_for_lab("lab04-temporal")` (изоляция путей — грабля Lab 02: иначе
-пути уедут в Lab 01).
+Every CLI call is a new process; durable keys live in SQLite
+(`runtime/lab04-temporal/task_state.sqlite`) and survive restarts. Settings come from
+`settings_for_lab("lab04-temporal")` (path isolation — a Lab 02 pitfall: otherwise paths
+drift into Lab 01).
 """
 
 from __future__ import annotations
@@ -63,20 +62,20 @@ from anlp_temporal.worker import run_worker
 
 @beartype
 def _dump(value: Any) -> str:
-    """Сериализовать значение в читаемый JSON."""
+    """Serialize a value into readable JSON."""
     return json.dumps(value, ensure_ascii=False, indent=2, default=str)
 
 
 @beartype
 def _state_store(settings: TemporalSettings) -> StateStore:
-    """Открыть общий StateStore лабы (durable-ключи ингеста)."""
+    """Open the lab's shared StateStore (durable keys for ingest)."""
     settings.base.runtime_dir.mkdir(parents=True, exist_ok=True)
     return StateStore(settings.base.runtime_dir / "task_state.sqlite")
 
 
 @beartype
 def outcome_payload(outcome: ScanOutcome) -> dict[str, Any]:
-    """Преобразовать результат скана в JSON-совместимый словарь."""
+    """Convert a scan result into a JSON-compatible dictionary."""
     batch: dict[str, Any] | None = None
     if outcome.batch is not None:
         batch = {
@@ -94,7 +93,7 @@ def outcome_payload(outcome: ScanOutcome) -> dict[str, Any]:
 
 @beartype
 def cmd_detect_once(settings: TemporalSettings) -> int:
-    """Один проход детектора: печать стабильных/нестабильных файлов и batch."""
+    """One detector pass: print stable/unstable files and the batch."""
     store = _state_store(settings)
     try:
         detector = Detector(settings, store=store)
@@ -117,20 +116,20 @@ async def run_detect_watch(
     max_batches: int | None = None,
     max_scans: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Цикл детектора: на каждый новый стабильный batch **сам** стартовать ингест.
+    """The detector loop: start ingest **itself** for each new stable batch.
 
-    Это и есть «автоматический ингест» Task 1: детектор не просто печатает batch, а
-    запускает `IngestWorkflow` (дедуп `USE_EXISTING`/`REJECT_DUPLICATE`), поэтому файлы
-    попадают в корпус **без ручной команды** `start-ingest`. Возвращает список
-    запущенных батчей (для тестов/демо).
+    This is auto-ingest: the detector does not merely print a batch but starts
+    `IngestWorkflow` (deduplication `USE_EXISTING`/`REJECT_DUPLICATE`), so files reach the
+    corpus **without a manual** `start-ingest` command. Returns the list of started batches
+    (for tests/demos).
 
-    `max_batches` — выйти после N запущенных батчей; `max_scans` — выйти после N
-    проходов скана (нужно тестам, чтобы ограничить ожидание, когда батчей нет).
+    `max_batches` exits after N started batches; `max_scans` exits after N scan passes (tests
+    use it to bound waiting when there are no batches).
     """
     store = _state_store(settings)
     detector = Detector(settings, store=store)
     pause = settings.ingest_interval_seconds if interval is None else interval
-    print(f"Наблюдение за {settings.input_dir} (интервал {pause}с, Ctrl+C для выхода)", flush=True)
+    print(f"Watching {settings.input_dir} (interval {pause}s, Ctrl+C to exit)", flush=True)
     started: list[dict[str, Any]] = []
     client: Client | None = None
     scans = 0
@@ -166,7 +165,7 @@ async def run_detect_watch(
 
 @beartype
 def cmd_detect_watch(settings: TemporalSettings, *, interval: float | None) -> int:
-    """Цикл детектора: запускать ингест новых батчей до Ctrl+C."""
+    """The detector loop: start ingest for new batches until Ctrl+C."""
     try:
         asyncio.run(run_detect_watch(settings, interval=interval))
     except KeyboardInterrupt:
@@ -176,11 +175,11 @@ def cmd_detect_watch(settings: TemporalSettings, *, interval: float | None) -> i
 
 @beartype
 def normalize_folder(settings: TemporalSettings, folder: str) -> str:
-    """Нормализовать папку входа: принять и `input`, и `workspace/input`.
+    """Normalize the input folder: accept both `input` and `workspace/input`.
 
-    `run_ingestion`/`safe_path` ждут путь **относительно корня workspace**, а в
-    документации/гейтах встречается форма `workspace/input`. Срезаем ведущее имя
-    корня, чтобы работали обе формы.
+    `run_ingestion`/`safe_path` expect a path **relative to the workspace root**, while
+    documentation and gates use the `workspace/input` form. We strip the leading root name so
+    both forms work.
     """
     cleaned = folder.strip().strip("/\\")
     root_name = settings.workspace_root.name
@@ -196,7 +195,7 @@ def normalize_folder(settings: TemporalSettings, folder: str) -> str:
 def ingest_batch(
     settings: TemporalSettings, folder: str
 ) -> tuple[str, tuple[str, ...]] | None:
-    """Собрать batch готовых файлов папки: `(batch_id, относительные имена)` или `None`."""
+    """Assemble the batch of the folder's ready files: `(batch_id, relative names)` or `None`."""
     resolved = safe_path(settings.workspace_root, normalize_folder(settings, folder), must_exist=True)
     files = iter_input_files(resolved)
     if not files:
@@ -207,9 +206,9 @@ def ingest_batch(
 
 @beartype
 async def run_ingest_for_folder(settings: TemporalSettings, *, folder: str) -> dict[str, Any]:
-    """Ядро `start-ingest`: собрать batch, проверить ключ, стартовать Workflow, дождаться.
+    """The `start-ingest` core: assemble the batch, check the key, start the Workflow, await it.
 
-    Возвращает payload для печати (включая признак пропуска по durable-ключу).
+    Returns the payload to print (including the durable-key skip flag).
     """
     normalized = normalize_folder(settings, folder)
     batch = ingest_batch(settings, folder)
@@ -243,7 +242,7 @@ async def run_ingest_for_folder(settings: TemporalSettings, *, folder: str) -> d
 
 @beartype
 def cmd_start_ingest(settings: TemporalSettings, *, folder: str) -> int:
-    """Ручной запуск `IngestWorkflow` для папки (демо/тест): дедуп + ожидание сводки."""
+    """Manually start `IngestWorkflow` for a folder (demo/test): dedup plus awaiting the summary."""
     payload = asyncio.run(run_ingest_for_folder(settings, folder=folder))
     print(_dump(payload))
     return 1 if payload["action"] == "nothing to ingest" else 0
@@ -251,7 +250,7 @@ def cmd_start_ingest(settings: TemporalSettings, *, folder: str) -> int:
 
 @beartype
 def cmd_worker(settings: TemporalSettings) -> int:
-    """Запустить Temporal Worker до отмены (Ctrl+C)."""
+    """Run the Temporal Worker until cancelled (Ctrl+C)."""
     try:
         asyncio.run(run_worker(settings))
     except KeyboardInterrupt:
@@ -259,12 +258,12 @@ def cmd_worker(settings: TemporalSettings) -> int:
     return 0
 
 
-# --- Task 2 (M3): Schedule и отчёты по темам ---
+# --- Schedule and topic reports ---
 
 
 @beartype
 def cmd_schedule_create(settings: TemporalSettings, *, interval: float | None) -> int:
-    """Создать расписание отчётов (`TEMPORAL_SCHEDULE_ID`) с заданным интервалом."""
+    """Create the report schedule (`TEMPORAL_SCHEDULE_ID`) with the given interval."""
     payload = asyncio.run(_schedule_create(settings, interval=interval))
     print(_dump(payload))
     return 0
@@ -273,7 +272,7 @@ def cmd_schedule_create(settings: TemporalSettings, *, interval: float | None) -
 async def _schedule_create(
     settings: TemporalSettings, *, interval: float | None
 ) -> dict[str, Any]:
-    """Создать расписание и вернуть его описание (id, интервал, пауза)."""
+    """Create the schedule and return its description (id, interval, paused)."""
     client = await connect_temporal(settings)
     handle = await create_schedule(client, settings, interval_seconds=interval)
     schedules = await list_schedules(client)
@@ -289,66 +288,66 @@ async def _schedule_create(
 
 @beartype
 def cmd_schedule_list(settings: TemporalSettings) -> int:
-    """Печать списка расписаний (id, интервал, пауза)."""
+    """Print the schedule list (id, interval, paused)."""
     payload = asyncio.run(_schedule_list(settings))
     print(_dump(payload))
     return 0
 
 
 async def _schedule_list(settings: TemporalSettings) -> list[dict[str, Any]]:
-    """Список расписаний (вынесено из синхронной обёртки)."""
+    """List schedules (split out from the synchronous wrapper)."""
     return await list_schedules(await connect_temporal(settings))
 
 
 @beartype
 def cmd_schedule_trigger(settings: TemporalSettings) -> int:
-    """Немедленно запустить один прогон расписания (демо/тест)."""
+    """Immediately start one schedule run (demo/test)."""
     asyncio.run(_schedule_trigger(settings))
     print(_dump({"schedule_id": settings.schedule_id, "action": "triggered"}))
     return 0
 
 
 async def _schedule_trigger(settings: TemporalSettings) -> None:
-    """Триггер расписания (вынесено, чтобы не мешать синхронной обёртке)."""
+    """Trigger the schedule (split out to keep the synchronous wrapper clean)."""
     await trigger_schedule(await connect_temporal(settings), settings)
 
 
 @beartype
 def cmd_schedule_pause(settings: TemporalSettings, *, note: str = "paused by CLI") -> int:
-    """Поставить расписание на паузу (запуски прекращаются, история сохраняется)."""
+    """Pause the schedule (runs stop, history is preserved)."""
     asyncio.run(_schedule_pause(settings, note=note))
     print(_dump({"schedule_id": settings.schedule_id, "action": "paused", "note": note}))
     return 0
 
 
 async def _schedule_pause(settings: TemporalSettings, *, note: str) -> None:
-    """Пауза расписания (вынесено из синхронной обёртки)."""
+    """Pause the schedule (split out from the synchronous wrapper)."""
     await pause_schedule(await connect_temporal(settings), settings, note=note)
 
 
 @beartype
 def cmd_schedule_stop(settings: TemporalSettings) -> int:
-    """Удалить расписание (ТЗ:516 «stop the Schedule»)."""
+    """Delete the schedule."""
     asyncio.run(_schedule_stop(settings))
     print(_dump({"schedule_id": settings.schedule_id, "action": "stopped"}))
     return 0
 
 
 async def _schedule_stop(settings: TemporalSettings) -> None:
-    """Удаление расписания (вынесено из синхронной обёртки)."""
+    """Delete the schedule (split out from the synchronous wrapper)."""
     await stop_schedule(await connect_temporal(settings), settings)
 
 
 @beartype
 def cmd_reports(settings: TemporalSettings) -> int:
-    """Печать реестра отчётов `_reports/index.json` (история + `latest`)."""
+    """Print the `_reports/index.json` registry (history plus `latest`)."""
     print(_dump(reports_list(settings)))
     return 0
 
 
 @beartype
 def cmd_reports_open(settings: TemporalSettings, *, report_id: str) -> int:
-    """Напечатать markdown-отчёт по `report_id` (код 1, если отчёт не найден)."""
+    """Print the markdown report for `report_id` (exit code 1 when the report is missing)."""
     markdown = reports_open(settings, report_id)
     if markdown is None:
         print(_dump({"report_id": report_id, "action": "not found"}))
@@ -359,7 +358,7 @@ def cmd_reports_open(settings: TemporalSettings, *, report_id: str) -> int:
 
 @beartype
 def cmd_status(settings: TemporalSettings) -> int:
-    """Сводка лабы: реестр отчётов и состояние расписаний (если сервер доступен)."""
+    """The lab summary: the report registry and schedule state (when the server is reachable)."""
     payload: dict[str, Any] = {
         "schedule_id": settings.schedule_id,
         "index_reports": settings.index_reports,
@@ -367,7 +366,7 @@ def cmd_status(settings: TemporalSettings) -> int:
     }
     try:
         payload["schedules"] = asyncio.run(_schedule_list(settings))
-    except Exception as exc:  # noqa: BLE001 - CLI-статус не должен падать без сервера
+    except Exception as exc:  # noqa: BLE001 - the CLI status must not fail without a server
         payload["schedules"] = None
         payload["schedules_error"] = str(exc)
     print(_dump(payload))
@@ -376,56 +375,56 @@ def cmd_status(settings: TemporalSettings) -> int:
 
 @beartype
 def build_parser() -> argparse.ArgumentParser:
-    """Собрать парсер аргументов CLI."""
+    """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(
-        prog="anlp-temporal", description="Lab 04 — Temporal: авто-ингест и отчёты по темам"
+        prog="anlp-temporal", description="Lab 04 — Temporal: auto-ingest and topic reports"
     )
     sub = parser.add_subparsers(dest="cmd")
 
-    sub.add_parser("detect-once", help="Один проход детектора новых файлов")
+    sub.add_parser("detect-once", help="A single pass of the new-file detector")
 
-    watch = sub.add_parser("detect-watch", help="Цикл детектора новых файлов")
+    watch = sub.add_parser("detect-watch", help="The new-file detector loop")
     watch.add_argument(
-        "--interval", type=float, default=None, help="Пауза между сканами, секунды"
+        "--interval", type=float, default=None, help="Pause between scans, seconds"
     )
 
-    sub.add_parser("worker", help="Запустить Temporal Worker (Workflows + Activities)")
+    sub.add_parser("worker", help="Run the Temporal Worker (Workflows + Activities)")
 
-    start = sub.add_parser("start-ingest", help="Ручной запуск IngestWorkflow для папки")
+    start = sub.add_parser("start-ingest", help="Manually start IngestWorkflow for a folder")
     start.add_argument(
         "--folder",
         type=str,
         required=True,
-        help="Папка новых файлов (напр. input или workspace/input)",
+        help="The new-files folder (e.g. input or workspace/input)",
     )
 
     sched_create = sub.add_parser(
-        "schedule-create", help="Создать расписание отчётов по темам (Task 2)"
+        "schedule-create", help="Create the topic-report schedule"
     )
     sched_create.add_argument(
         "--interval",
         type=float,
         default=None,
-        help="Интервал расписания в секундах (по умолчанию TEMPORAL_REPORT_INTERVAL_SECONDS)",
+        help="The schedule interval in seconds (default TEMPORAL_REPORT_INTERVAL_SECONDS)",
     )
 
-    sub.add_parser("schedule-list", help="Список расписаний (id, интервал, пауза)")
-    sub.add_parser("schedule-trigger", help="Немедленный прогон расписания (демо)")
-    sub.add_parser("schedule-pause", help="Поставить расписание на паузу")
-    sub.add_parser("schedule-stop", help="Удалить расписание (stop the Schedule)")
+    sub.add_parser("schedule-list", help="List schedules (id, interval, paused)")
+    sub.add_parser("schedule-trigger", help="An immediate schedule run (demo)")
+    sub.add_parser("schedule-pause", help="Pause the schedule")
+    sub.add_parser("schedule-stop", help="Delete the schedule")
 
-    sub.add_parser("reports", help="Реестр отчётов (_reports/index.json)")
+    sub.add_parser("reports", help="The report registry (_reports/index.json)")
 
-    reports_open = sub.add_parser("reports-open", help="Напечатать отчёт по report_id")
-    reports_open.add_argument("report_id", type=str, help="report_id из реестра отчётов")
+    reports_open = sub.add_parser("reports-open", help="Print the report for a report_id")
+    reports_open.add_argument("report_id", type=str, help="A report_id from the report registry")
 
-    sub.add_parser("status", help="Сводка лабы: отчёты и состояние расписаний")
+    sub.add_parser("status", help="The lab summary: reports and schedule state")
     return parser
 
 
 @beartype
 def main(argv: Sequence[str] | None = None) -> int:
-    """Точка входа CLI. Вернуть код выхода."""
+    """The CLI entry point. Return the exit code."""
     parser = build_parser()
     args = parser.parse_args(argv)
     settings = temporal_settings()

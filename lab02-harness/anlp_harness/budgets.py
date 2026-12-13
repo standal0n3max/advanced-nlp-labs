@@ -1,20 +1,21 @@
-"""Бюджеты задачи: резерв до вызова, реконсиляция по факту, персист в SQLite.
+"""Task budgets: reserve before a call, reconcile on actuals, persist to SQLite.
 
-Гарантии (ТЗ Lab 02, раздел «Total budget»):
-- **резерв до вызова** (`reserve`): не стартуем вызов, который не влезает;
-- **реконсиляция после** (`reconcile`): заменяем резерв фактическим расходом
-  из `usage_metadata`;
-- **персист в SQLite**: рестарт процесса не сбрасывает накопленный расход;
-- **подъём лимитов** (`raise_limits`): CLI `limits` явно поднимает лимит, но
-  накопленный расход сохраняется.
+Guarantees:
+- **reserve before a call** (`reserve`): we do not start a call that does not fit;
+- **reconcile after** (`reconcile`): we replace the reservation with the actual spend
+  from `usage_metadata`;
+- **persist to SQLite**: a process restart does not reset accumulated spend;
+- **raise limits** (`raise_limits`): the CLI `limits` command explicitly raises a
+  limit, but accumulated spend is preserved.
 
-Виды расхода: `llm_input_tokens`, `llm_output_tokens`, `steps`, `tool_calls`,
+Spend kinds: `llm_input_tokens`, `llm_output_tokens`, `steps`, `tool_calls`,
 `web_searches`, `web_fetches`, `compactions`.
 
-Модель данных — три таблицы: `usage` (фактический расход), `reserved` (активные
-резервы) и `limits` (лимит по видам). Остаток = лимит − расход − резерв. Резерв
-делается до вызова, `reconcile` снимает резерв и записывает факт. `charge` — атомарная
-операция «резерв+факт» для счётчиков (шаги, tool calls, веб).
+The data model is three tables: `usage` (actual spend), `reserved` (active
+reservations), and `limits` (the limit per kind). Remaining = limit − spend −
+reservation. A reservation is made before a call; `reconcile` clears the reservation
+and records the actual. `charge` is the atomic "reserve + actual" operation for
+counters (steps, tool calls, web).
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ from typing import Literal
 
 from beartype import beartype
 
-# Виды расхода.
+# Spend kinds.
 BudgetKind = Literal[
     "llm_input_tokens",
     "llm_output_tokens",
@@ -48,10 +49,11 @@ BUDGET_KINDS: tuple[BudgetKind, ...] = (
 
 
 class BudgetLedger:
-    """Персистентный учёт бюджета задачи в SQLite.
+    """Persistent per-task budget accounting in SQLite.
 
-    Экземпляр привязан к одному SQLite-файлу и `task_id`. Расход, резервы и лимиты
-    хранятся отдельно и не сбрасываются при пересоздании объекта (рестарт процесса).
+    An instance is bound to one SQLite file and `task_id`. Spend, reservations, and
+    limits are stored separately and are not reset when the object is recreated (a
+    process restart).
     """
 
     def __init__(
@@ -64,9 +66,9 @@ class BudgetLedger:
         self.db_path = db_path
         self.task_id = task_id
         db_path.parent.mkdir(parents=True, exist_ok=True)
-        # check_same_thread=False: узлы графа LangGraph исполняются в рабочем потоке,
-        # а ledger создаётся в главном. isolation_level=None (autocommit) убирает
-        # общую транзакцию: параллельные операции пишут по одному statement.
+        # check_same_thread=False: LangGraph nodes run in a worker thread while the
+        # ledger is created in the main one. isolation_level=None (autocommit)
+        # removes the shared transaction: parallel operations write one statement each.
         self._conn = sqlite3.connect(
             str(db_path), check_same_thread=False, isolation_level=None
         )
@@ -75,7 +77,7 @@ class BudgetLedger:
         self._seed_limits(limits)
 
     def _init_schema(self) -> None:
-        """Создать таблицы расхода, резервов и лимитов (идемпотентно)."""
+        """Create the usage, reserved, and limits tables (idempotent)."""
         self._conn.execute(
             """
             CREATE TABLE IF NOT EXISTS usage (
@@ -109,7 +111,7 @@ class BudgetLedger:
         self._conn.commit()
 
     def _seed_limits(self, limits: dict[BudgetKind, int]) -> None:
-        """Записать лимиты, если их ещё нет (существующие НЕ перезаписываем)."""
+        """Write the limits if they do not exist yet (existing ones are NOT overwritten)."""
         for kind, value in limits.items():
             self._conn.execute(
                 "INSERT OR IGNORE INTO limits(task_id, kind, limit_value) VALUES (?, ?, ?)",
@@ -117,11 +119,11 @@ class BudgetLedger:
             )
         self._conn.commit()
 
-    # --- чтение ---
+    # --- reads ---
 
     @beartype
     def spent(self, kind: BudgetKind) -> int:
-        """Фактически израсходовано по виду (без активных резервов)."""
+        """Actual spend for a kind (excluding active reservations)."""
         row = self._conn.execute(
             "SELECT spent FROM usage WHERE task_id = ? AND kind = ?",
             (self.task_id, kind),
@@ -130,7 +132,7 @@ class BudgetLedger:
 
     @beartype
     def reserved(self, kind: BudgetKind) -> int:
-        """Сумма активных резервов по виду."""
+        """Sum of active reservations for a kind."""
         row = self._conn.execute(
             "SELECT amount FROM reserved WHERE task_id = ? AND kind = ?",
             (self.task_id, kind),
@@ -139,7 +141,7 @@ class BudgetLedger:
 
     @beartype
     def limit(self, kind: BudgetKind) -> int:
-        """Текущий лимит по виду."""
+        """The current limit for a kind."""
         row = self._conn.execute(
             "SELECT limit_value FROM limits WHERE task_id = ? AND kind = ?",
             (self.task_id, kind),
@@ -148,12 +150,12 @@ class BudgetLedger:
 
     @beartype
     def remaining(self, kind: BudgetKind) -> int:
-        """Остаток по виду: лимит − расход − резерв."""
+        """Remaining for a kind: limit − spend − reservation."""
         return self.limit(kind) - self.spent(kind) - self.reserved(kind)
 
     @beartype
     def snapshot(self) -> dict[str, dict[str, int]]:
-        """Срез бюджета: для каждого вида — лимит, расход, резерв и остаток."""
+        """Budget snapshot: limit, spend, reservation, and remaining per kind."""
         result: dict[str, dict[str, int]] = {}
         for kind in BUDGET_KINDS:
             result[kind] = {
@@ -164,13 +166,13 @@ class BudgetLedger:
             }
         return result
 
-    # --- запись ---
+    # --- writes ---
 
     @beartype
     def reserve(self, kind: BudgetKind, amount: int) -> bool:
-        """Зарезервировать `amount` до вызова. `False`, если не влезает."""
+        """Reserve `amount` before a call. `False` if it does not fit."""
         if amount < 0:
-            raise ValueError("amount не может быть отрицательным")
+            raise ValueError("amount cannot be negative")
         if amount == 0:
             return True
         if self.remaining(kind) < amount:
@@ -180,24 +182,24 @@ class BudgetLedger:
 
     @beartype
     def reconcile(self, kind: BudgetKind, actual: int) -> None:
-        """Снять резерв по виду и записать фактический расход из `usage_metadata`."""
+        """Clear the reservation for a kind and record the actual spend from `usage_metadata`."""
         if actual < 0:
-            raise ValueError("actual не может быть отрицательным")
+            raise ValueError("actual cannot be negative")
         self._set_reserved(kind, 0)
         self._add_spent(kind, actual)
 
     @beartype
     def charge(self, kind: BudgetKind, amount: int = 1) -> bool:
-        """Атомарно списать `amount` (для счётчиков). `False`, если не влезает."""
+        """Atomically charge `amount` (for counters). `False` if it does not fit."""
         if amount < 0:
-            raise ValueError("amount не может быть отрицательным")
+            raise ValueError("amount cannot be negative")
         if self.remaining(kind) < amount:
             return False
         self._add_spent(kind, amount)
         return True
 
     def _add_spent(self, kind: BudgetKind, delta: int) -> None:
-        """Добавить расход по виду и зафиксировать транзакцию."""
+        """Add spend for a kind and commit the transaction."""
         self._conn.execute(
             """
             INSERT INTO usage(task_id, kind, spent) VALUES (?, ?, ?)
@@ -208,7 +210,7 @@ class BudgetLedger:
         self._conn.commit()
 
     def _set_reserved(self, kind: BudgetKind, amount: int) -> None:
-        """Установить величину активного резерва по виду."""
+        """Set the active reservation amount for a kind."""
         self._conn.execute(
             """
             INSERT INTO reserved(task_id, kind, amount) VALUES (?, ?, ?)
@@ -220,10 +222,10 @@ class BudgetLedger:
 
     @beartype
     def raise_limits(self, new_limits: dict[BudgetKind, int]) -> dict[str, dict[str, int]]:
-        """Явно поднять лимиты (CLI `limits`), НЕ сбрасывая накопленный расход.
+        """Explicitly raise limits (CLI `limits`) WITHOUT resetting accumulated spend.
 
-        Лимит можно только поднять: попытка снизить игнорируется, чтобы случайно
-        не «потерять» уже израсходованное.
+        A limit can only be raised: a lowering attempt is ignored, so already-spent
+        budget is never accidentally "lost".
         """
         for kind, value in new_limits.items():
             if int(value) > self.limit(kind):
@@ -239,5 +241,5 @@ class BudgetLedger:
 
     @beartype
     def close(self) -> None:
-        """Закрыть соединение с SQLite."""
+        """Close the SQLite connection."""
         self._conn.close()
