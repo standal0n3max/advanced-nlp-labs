@@ -1,18 +1,18 @@
-"""Состояние задачи Lab 02: статус, очередь URL, ключи операций, evidence.
+"""Lab 02 task state: status, URL queue, operation keys, evidence.
 
-Контракт данных (ТЗ Lab 02, раздел «Assignment» / «Effects after resume»):
-- `TaskState` — цель, тема, статус (`queued|running|paused|completed|failed|cancelled`),
-  план, прогресс, сводка;
-- очередь URL — `pending|running|done|error` с причиной выбора/отклонения, статусом
-  HTTP, финальным URL, байтами, редиректами, ретраями и признаком кэша;
-- `OperationKeys` — ключи операций для идемпотентности: повтор ключа не создаёт
-  второй артефакт/выдержку и не перекачивает неизменённое;
-- `search_queries` — история поисковых запросов;
-- `processed_ranges` — обработанные диапазоны строк документов;
-- `evidence` — проверяемые факты со ссылкой на источник.
+Data contract:
+- `TaskState` holds the goal, topic, status (`queued|running|paused|completed|failed|cancelled`),
+  plan, progress, and summary;
+- the URL queue holds `pending|running|done|error` with the selection/rejection reason,
+  HTTP status, final URL, bytes, redirects, retries, and the cache flag;
+- `OperationKeys` holds the operation keys for idempotency: repeating a key creates no
+  second artifact/excerpt and does not re-download unchanged content;
+- `search_queries` holds the search query history;
+- `processed_ranges` holds the processed document line ranges;
+- `evidence` holds verifiable facts with a source reference.
 
-Всё лежит в одном SQLite-файле (`runtime/task_state.sqlite`) и переживает рестарт
-процесса. Класс `StateStore` — простая обёртка над sqlite3 без наследования.
+Everything lives in one SQLite file (`runtime/task_state.sqlite`) and survives a
+process restart. `StateStore` is a simple wrapper over sqlite3 with no inheritance.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from uuid import uuid4
 
 from beartype import beartype
 
-# Статусы задачи и статусы очереди URL.
+# Task statuses and URL queue statuses.
 TaskStatus = Literal["queued", "running", "paused", "completed", "failed", "cancelled"]
 UrlStatus = Literal["pending", "running", "done", "error"]
 
@@ -40,7 +40,7 @@ TASK_STATUSES: tuple[TaskStatus, ...] = (
 )
 URL_STATUSES: tuple[UrlStatus, ...] = ("pending", "running", "done", "error")
 
-# Допустимые переходы статусной машины задачи.
+# Allowed transitions of the task state machine.
 _ALLOWED_TRANSITIONS: dict[TaskStatus, tuple[TaskStatus, ...]] = {
     "queued": ("running", "paused", "cancelled", "failed"),
     "running": ("paused", "completed", "failed", "cancelled"),
@@ -53,13 +53,13 @@ _ALLOWED_TRANSITIONS: dict[TaskStatus, tuple[TaskStatus, ...]] = {
 
 @beartype
 def _now_iso() -> str:
-    """Текущее время в ISO-формате (UTC)."""
+    """The current time in ISO format (UTC)."""
     return datetime.now(UTC).isoformat()
 
 
 @beartype
 def can_transition(current: TaskStatus, target: TaskStatus) -> bool:
-    """Разрешён ли переход статуса задачи (незавершённое не помечаем completed)."""
+    """Whether a task status transition is allowed (unfinished work is not marked completed)."""
     if current == target:
         return True
     return target in _ALLOWED_TRANSITIONS[current]
@@ -67,7 +67,7 @@ def can_transition(current: TaskStatus, target: TaskStatus) -> bool:
 
 @dataclass
 class UrlRecord:
-    """Запись очереди URL с учётом выбора, редиректов, ретраев и кэша."""
+    """A URL queue record accounting for selection, redirects, retries, and cache."""
 
     url: str
     status: UrlStatus
@@ -84,7 +84,7 @@ class UrlRecord:
 
 @dataclass
 class TaskStateRecord:
-    """Снимок состояния задачи (без списков — они в отдельных таблицах)."""
+    """A snapshot of task state (without lists — those are in separate tables)."""
 
     task_id: str
     goal: str
@@ -97,19 +97,19 @@ class TaskStateRecord:
 
 
 class StateStore:
-    """SQLite-хранилище состояния задачи, очереди URL и ключей операций.
+    """SQLite store of task state, the URL queue, and operation keys.
 
-    Один файл на задачу (или набор задач). Все методы идемпотентны там, где это
-    требуется контрактом (`mark_operation`, `add_url`).
+    One file per task (or per task set). All methods are idempotent where the
+    contract requires it (`mark_operation`, `add_url`).
     """
 
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
         db_path.parent.mkdir(parents=True, exist_ok=True)
-        # check_same_thread=False: инструменты графа исполняются в рабочем потоке,
-        # а StateStore создаётся в главном. isolation_level=None (autocommit) убирает
-        # общую транзакцию: параллельные tool-вызовы одного шага пишут по одному
-        # statement, поэтому «cannot commit - no transaction is active» не возникает.
+        # check_same_thread=False: the graph tools run in a worker thread while
+        # StateStore is created in the main one. isolation_level=None (autocommit)
+        # removes the shared transaction: parallel tool calls of one step write one
+        # statement each, so "cannot commit - no transaction is active" does not occur.
         self._conn = sqlite3.connect(
             str(db_path), check_same_thread=False, isolation_level=None
         )
@@ -117,7 +117,7 @@ class StateStore:
         self._init_schema()
 
     def _init_schema(self) -> None:
-        """Создать таблицы состояния, очереди, ключей и фактов (идемпотентно)."""
+        """Create the state, queue, keys, and facts tables (idempotent)."""
         self._conn.execute(
             """
             CREATE TABLE IF NOT EXISTS task_state (
@@ -211,11 +211,11 @@ class StateStore:
         )
         self._conn.commit()
 
-    # --- состояние задачи ---
+    # --- task state ---
 
     @beartype
     def init_task(self, task_id: str, *, goal: str = "", topic: str = "") -> None:
-        """Создать запись задачи, если её ещё нет (статус `queued`)."""
+        """Create the task record if it does not exist yet (status `queued`)."""
         self._conn.execute(
             """
             INSERT OR IGNORE INTO task_state(task_id, goal, topic, status, updated_at)
@@ -227,7 +227,7 @@ class StateStore:
 
     @beartype
     def state(self, task_id: str) -> TaskStateRecord | None:
-        """Прочитать состояние задачи."""
+        """Read the task state."""
         row = self._conn.execute(
             "SELECT task_id, goal, topic, status, plan, progress, summary, updated_at"
             " FROM task_state WHERE task_id = ?",
@@ -239,7 +239,7 @@ class StateStore:
 
     @beartype
     def set_status(self, task_id: str, status: TaskStatus) -> bool:
-        """Сменить статус задачи с проверкой допустимости перехода."""
+        """Change the task status, validating the transition."""
         current = self.state(task_id)
         if current is None:
             self.init_task(task_id)
@@ -265,7 +265,7 @@ class StateStore:
         progress: str | None = None,
         summary: str | None = None,
     ) -> None:
-        """Обновить текстовые поля задачи (только переданные)."""
+        """Update the task's text fields (only those passed)."""
         updates: dict[str, str] = {}
         if goal is not None:
             updates["goal"] = goal
@@ -286,11 +286,11 @@ class StateStore:
         )
         self._conn.commit()
 
-    # --- ключи операций (идемпотентность) ---
+    # --- operation keys (idempotency) ---
 
     @beartype
     def mark_operation(self, task_id: str, key: str) -> bool:
-        """Отметить ключ операции. `True` — ключ новый, `False` — повтор."""
+        """Mark an operation key. `True` if the key is new, `False` if it repeats."""
         cursor = self._conn.execute(
             "INSERT OR IGNORE INTO operation_keys(task_id, key, created_at) VALUES (?, ?, ?)",
             (task_id, key, _now_iso()),
@@ -300,18 +300,18 @@ class StateStore:
 
     @beartype
     def has_operation(self, task_id: str, key: str) -> bool:
-        """Отмечен ли ключ операции ранее."""
+        """Whether the operation key was marked before."""
         row = self._conn.execute(
             "SELECT 1 FROM operation_keys WHERE task_id = ? AND key = ?",
             (task_id, key),
         ).fetchone()
         return row is not None
 
-    # --- поисковые запросы ---
+    # --- search queries ---
 
     @beartype
     def add_search_query(self, task_id: str, query: str) -> bool:
-        """Записать поисковый запрос. `True` — запрос новый."""
+        """Record a search query. `True` if the query is new."""
         cursor = self._conn.execute(
             "INSERT OR IGNORE INTO search_queries(task_id, query, created_at) VALUES (?, ?, ?)",
             (task_id, query, _now_iso()),
@@ -321,18 +321,18 @@ class StateStore:
 
     @beartype
     def search_queries(self, task_id: str) -> list[str]:
-        """История поисковых запросов в порядке добавления."""
+        """Search query history in insertion order."""
         rows = self._conn.execute(
             "SELECT query FROM search_queries WHERE task_id = ? ORDER BY created_at, query",
             (task_id,),
         ).fetchall()
         return [str(row[0]) for row in rows]
 
-    # --- очередь URL ---
+    # --- URL queue ---
 
     @beartype
     def add_url(self, task_id: str, url: str, *, discovered_query: str = "") -> bool:
-        """Добавить URL в очередь (pending). `True` — URL новый, `False` — дубль."""
+        """Add a URL to the queue (pending). `True` if new, `False` if a duplicate."""
         now = _now_iso()
         cursor = self._conn.execute(
             """
@@ -349,7 +349,7 @@ class StateStore:
     def select_url(
         self, task_id: str, url: str, *, selected: bool, reason: str = ""
     ) -> None:
-        """Отметить решение по URL: выбран или отклонён с причиной."""
+        """Record the decision on a URL: selected or rejected with a reason."""
         self._conn.execute(
             "UPDATE url_queue SET selected = ?, reject_reason = ?, updated_at = ?"
             " WHERE task_id = ? AND url = ?",
@@ -371,7 +371,7 @@ class StateStore:
         retries: int = 0,
         cache_hit: bool = False,
     ) -> None:
-        """Обновить результат обработки URL (статус, байты, редиректы, кэш)."""
+        """Update the URL processing result (status, bytes, redirects, cache)."""
         self._conn.execute(
             """
             UPDATE url_queue SET status = ?, http_status = ?, final_url = ?, bytes = ?,
@@ -395,7 +395,7 @@ class StateStore:
 
     @beartype
     def url_record(self, task_id: str, url: str) -> UrlRecord | None:
-        """Прочитать запись очереди по URL."""
+        """Read the queue record by URL."""
         row = self._conn.execute(
             "SELECT url, status, discovered_query, selected, reject_reason, http_status,"
             " final_url, bytes, redirects, retries, cache_hit"
@@ -420,7 +420,7 @@ class StateStore:
 
     @beartype
     def queue(self, task_id: str, *, status: UrlStatus | None = None) -> list[UrlRecord]:
-        """Список записей очереди (опционально — только с заданным статусом)."""
+        """List queue records (optionally only those with the given status)."""
         if status is None:
             rows = self._conn.execute(
                 "SELECT url FROM url_queue WHERE task_id = ? ORDER BY created_at, url",
@@ -441,7 +441,7 @@ class StateStore:
 
     @beartype
     def queue_counts(self, task_id: str) -> dict[str, int]:
-        """Счётчики очереди по статусам (pending/running/done/error)."""
+        """Queue counters by status (pending/running/done/error)."""
         counts: dict[str, int] = {status: 0 for status in URL_STATUSES}
         rows = self._conn.execute(
             "SELECT status, COUNT(*) FROM url_queue WHERE task_id = ? GROUP BY status",
@@ -451,7 +451,7 @@ class StateStore:
             counts[str(row[0])] = int(row[1])
         return counts
 
-    # --- обработанные диапазоны ---
+    # --- processed ranges ---
 
     @beartype
     def add_range(
@@ -463,7 +463,7 @@ class StateStore:
         *,
         content_hash: str = "",
     ) -> bool:
-        """Записать обработанный диапазон. `True` — диапазон новый."""
+        """Record a processed range. `True` if the range is new."""
         cursor = self._conn.execute(
             """
             INSERT OR IGNORE INTO processed_ranges(
@@ -477,7 +477,7 @@ class StateStore:
 
     @beartype
     def processed_ranges(self, task_id: str) -> list[tuple[str, int, int]]:
-        """Список обработанных диапазонов (document_id, start_line, end_line)."""
+        """List processed ranges (document_id, start_line, end_line)."""
         rows = self._conn.execute(
             "SELECT document_id, start_line, end_line FROM processed_ranges"
             " WHERE task_id = ? ORDER BY created_at, document_id, start_line",
@@ -485,11 +485,11 @@ class StateStore:
         ).fetchall()
         return [(str(row[0]), int(row[1]), int(row[2])) for row in rows]
 
-    # --- evidence и ошибки ---
+    # --- evidence and errors ---
 
     @beartype
     def add_evidence(self, task_id: str, text: str, *, source: str) -> str:
-        """Добавить проверяемый факт со ссылкой на источник; вернуть его id."""
+        """Add a verifiable fact with a source reference; return its id."""
         evidence_id = uuid4().hex
         self._conn.execute(
             "INSERT INTO evidence(task_id, evidence_id, text, source, created_at)"
@@ -501,7 +501,7 @@ class StateStore:
 
     @beartype
     def evidence(self, task_id: str) -> list[dict[str, str]]:
-        """Список фактов задачи (text, source)."""
+        """List the task's facts (text, source)."""
         rows = self._conn.execute(
             "SELECT text, source FROM evidence WHERE task_id = ? ORDER BY created_at",
             (task_id,),
@@ -510,7 +510,7 @@ class StateStore:
 
     @beartype
     def add_error(self, task_id: str, message: str) -> str:
-        """Записать ошибку задачи; вернуть её id."""
+        """Record a task error; return its id."""
         error_id = uuid4().hex
         self._conn.execute(
             "INSERT INTO errors(task_id, error_id, message, created_at) VALUES (?, ?, ?, ?)",
@@ -521,7 +521,7 @@ class StateStore:
 
     @beartype
     def errors(self, task_id: str) -> list[str]:
-        """Список сообщений об ошибках задачи."""
+        """List the task's error messages."""
         rows = self._conn.execute(
             "SELECT message FROM errors WHERE task_id = ? ORDER BY created_at",
             (task_id,),
@@ -530,5 +530,5 @@ class StateStore:
 
     @beartype
     def close(self) -> None:
-        """Закрыть соединение с SQLite."""
+        """Close the SQLite connection."""
         self._conn.close()

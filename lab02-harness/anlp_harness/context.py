@@ -1,13 +1,13 @@
-"""Оценка размера входа и проверка рабочего окна контекста.
+"""Input size estimation and working-context-window checks.
 
-Перед каждым вызовом модели считаем полный вход:
-`messages + системный промпт + метаданные/текст skills + схемы инструментов +
-output_reservation + запас`. Сравниваем с рабочим окном `working_context_limit`
-(ниже фактического окна модели). Именно рабочее окно, а не фактическое, заставляет
-хук компактификации срабатывать.
+Before every model call we estimate the full input:
+`messages + system prompt + skills metadata/text + tool schemas + output_reservation
++ margin`. We compare it against the working window `working_context_limit` (below
+the model's actual window). It is the working window, not the actual one, that
+triggers the compaction hook.
 
-Здесь нет middleware — только чистые функции оценки, чтобы их переиспользовали и
-`CompactionMiddleware`, и бюджетный middleware, и тесты.
+There is no middleware here: only pure estimation functions, so that both
+`CompactionMiddleware` and the budget middleware and the tests can reuse them.
 """
 
 from __future__ import annotations
@@ -22,13 +22,13 @@ from anlp_harness.tokens import estimate_input_tokens
 
 
 class ContextOverflowError(RuntimeError):
-    """Вход не влезает в рабочее окно даже после попытки уменьшить."""
+    """The input does not fit the working window even after an attempt to shrink it."""
 
     def __init__(self, estimated: int, limit: int) -> None:
         self.estimated = estimated
         self.limit = limit
         super().__init__(
-            f"Оценка входа {estimated} токенов превышает рабочее окно {limit}"
+            f"estimated input of {estimated} tokens exceeds the working window {limit}"
         )
 
 
@@ -42,7 +42,7 @@ def estimate_request_tokens(
     output_reservation: int = 0,
     margin_ratio: float = 0.0,
 ) -> int:
-    """Полная оценка токенов одного запроса к модели (см. `tokens.estimate_input_tokens`)."""
+    """Full token estimate of one model request (see `tokens.estimate_input_tokens`)."""
     return estimate_input_tokens(
         messages=messages,
         system_prompt=system_prompt,
@@ -59,7 +59,7 @@ def fits_working_window(
     estimated_tokens: int,
     working_context_limit: int,
 ) -> bool:
-    """Влезает ли оценка входа в рабочее окно."""
+    """Whether the input estimate fits the working window."""
     return estimated_tokens <= working_context_limit
 
 
@@ -74,7 +74,7 @@ def needs_compaction(
     output_reservation: int,
     margin_ratio: float,
 ) -> bool:
-    """Нужна ли компактификация перед вызовом модели."""
+    """Whether compaction is needed before the model call."""
     estimated = estimate_request_tokens(
         messages=messages,
         system_prompt=system_prompt,
@@ -99,7 +99,7 @@ def context_report(
     output_reservation: int,
     margin_ratio: float,
 ) -> dict[str, int | bool]:
-    """Диагностический отчёт по контексту (для логов и трейсов)."""
+    """A diagnostic context report (for logs and traces)."""
     estimated = estimate_request_tokens(
         messages=messages,
         system_prompt=system_prompt,

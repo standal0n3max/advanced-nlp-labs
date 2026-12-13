@@ -1,7 +1,8 @@
-"""Общие тестовые помощники Lab 02: детерминированная fake-LLM и лимиты.
+"""Shared Lab 02 test helpers: a deterministic fake LLM and limits.
 
-`ScriptedModel` — `BaseChatModel`, отдающая заранее заданные сообщения по очереди.
-Позволяет проверять реальный граф LangGraph, middleware и бюджет без сети и ключа.
+`ScriptedModel` is a `BaseChatModel` that returns pre-scripted messages in order. It
+lets tests exercise the real LangGraph graph, middleware, and budget without a network
+or an API key.
 """
 
 from __future__ import annotations
@@ -16,12 +17,12 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 
 from anlp_harness.budgets import BUDGET_KINDS, BudgetKind
 
-# Тестовые лимиты: все виды с большим запасом, переопределяются явно.
+# Test limits: every kind is generous and overridden explicitly.
 TEST_LIMIT = 1_000_000
 
 
 def make_limits(**overrides: int) -> dict[BudgetKind, int]:
-    """Словарь лимитов для теста: все виды по `TEST_LIMIT`, затем overrides."""
+    """Build a limits dict for a test: every kind at `TEST_LIMIT`, then the overrides."""
     base: dict[BudgetKind, int] = {kind: TEST_LIMIT for kind in BUDGET_KINDS}
     for kind, value in overrides.items():
         base[kind] = value  # type: ignore[index]
@@ -29,7 +30,7 @@ def make_limits(**overrides: int) -> dict[BudgetKind, int]:
 
 
 class ScriptedModel(BaseChatModel):
-    """Модель, отдающая заранее заданные сообщения по очереди."""
+    """A model that returns pre-scripted messages in order."""
 
     replies: list[BaseMessage]
     cursor: int = 0
@@ -40,7 +41,7 @@ class ScriptedModel(BaseChatModel):
         return "scripted-harness-model"
 
     def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> BaseChatModel:
-        """Игнорировать привязку инструментов (модель уже знает, что вызвать)."""
+        """Ignore tool binding (the model already knows what to call)."""
         return self
 
     def _generate(
@@ -51,7 +52,7 @@ class ScriptedModel(BaseChatModel):
         **kwargs: Any,
     ) -> ChatResult:
         if self.cursor >= len(self.replies):
-            raise AssertionError("Неожиданный вызов модели: сценарий исчерпан")
+            raise AssertionError("Unexpected model call: the scenario is exhausted")
         message = self.replies[self.cursor]
         self.cursor += 1
         self.calls += 1
@@ -59,5 +60,5 @@ class ScriptedModel(BaseChatModel):
 
 
 def tool_call(name: str, args: dict[str, Any], call_id: str = "call-1") -> AIMessage:
-    """Сообщение модели с вызовом инструмента."""
+    """A model message with a tool call."""
     return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": call_id}])

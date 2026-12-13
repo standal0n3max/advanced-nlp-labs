@@ -1,7 +1,8 @@
-"""Общие фикстуры тестов Lab 02: временный корень лабы и настройки."""
+"""Shared Lab 02 test fixtures: a temporary lab root and settings."""
 
 from __future__ import annotations
 
+import shutil
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -20,27 +21,34 @@ from helpers import make_limits
 
 @pytest.fixture
 def lab_root(tmp_path: Path) -> Path:
-    """Временный корень лабы с пустыми workspace/skills/traces."""
+    """Temporary lab root with empty workspace/skills/traces.
+
+    The lab's shared runtime directory (`runtime/<lab name>`) is reset so a test that
+    relies on the default ledger starts from zero spend, not from a previous run.
+    """
     for name in ("workspace", "skills", "traces"):
         (tmp_path / name).mkdir(parents=True, exist_ok=True)
+    runtime = Settings(ANLP_LAB_ROOT=tmp_path).runtime_dir
+    if runtime.exists():
+        shutil.rmtree(runtime, ignore_errors=True)
     return tmp_path
 
 
 @pytest.fixture
 def settings(lab_root: Path) -> Settings:
-    """Настройки лабы, привязанные к временному корню."""
+    """Lab settings bound to the temporary root."""
     return Settings(ANLP_LAB_ROOT=lab_root)
 
 
 @pytest.fixture
 def harness_settings(lab_root: Path) -> HarnessSettings:
-    """Настройки харнесса для тестов (артефакты — во временный каталог)."""
+    """Harness settings for tests (artifacts go to a temporary directory)."""
     return HarnessSettings(ARTIFACTS_DIR=str(lab_root / "artifacts"))
 
 
 @pytest.fixture
 def ledger(lab_root: Path, request: pytest.FixtureRequest) -> Iterator[BudgetLedger]:
-    """Изолированный бюджет в tmp_path (не пишет в runtime/ репозитория)."""
+    """Isolated budget in tmp_path (does not write to the repository's runtime/)."""
     item = BudgetLedger(lab_root / "budgets.sqlite", make_limits(), task_id=request.node.name)
     yield item
     item.close()
@@ -48,13 +56,13 @@ def ledger(lab_root: Path, request: pytest.FixtureRequest) -> Iterator[BudgetLed
 
 @pytest.fixture
 def checkpointer() -> Iterator[InMemorySaver]:
-    """In-memory чекпоинтер для графовых тестов."""
+    """In-memory checkpointer for graph tests."""
     yield InMemorySaver()
 
 
 @pytest.fixture
 def fixture_server() -> Iterator[FixtureServer]:
-    """Локальный HTTP-сервер фикстур (редирект, недоступная, крупная страница)."""
+    """Local fixture HTTP server (redirect, unavailable, large page)."""
     server = start_fixture_server()
     yield server
     server.stop()
@@ -62,7 +70,7 @@ def fixture_server() -> Iterator[FixtureServer]:
 
 @pytest.fixture
 def web_settings(lab_root: Path, fixture_server: FixtureServer) -> HarnessSettings:
-    """Настройки харнесса в фикстурном режиме (без сети, детерминированно)."""
+    """Harness settings in fixture mode (no network, deterministic)."""
     return HarnessSettings(
         ARTIFACTS_DIR=str(lab_root / "artifacts"),
         FIXTURE_BASE_URL=fixture_server.base_url,
@@ -75,7 +83,7 @@ def web_settings(lab_root: Path, fixture_server: FixtureServer) -> HarnessSettin
 
 @pytest.fixture
 def state(lab_root: Path) -> Iterator[StateStore]:
-    """Хранилище состояния задачи во временном каталоге."""
+    """Task state store in a temporary directory."""
     store = StateStore(lab_root / "task_state.sqlite")
     yield store
     store.close()

@@ -1,11 +1,11 @@
-"""Выборочное чтение больших документов: диапазоны строк и поиск по тексту.
+"""Selective reading of large documents: line ranges and text search.
 
-ТЗ Lab 02 («Add selective reading»): читаем диапазоны строк/страниц и ищем по
-полному тексту, сохраняя `document_id`, `content_hash` и диапазон; возвращаемся к
-найденным фрагментам. Документ на 500+ страниц нельзя вставлять в промпт целиком.
+We read line/page ranges and search the full text, preserving `document_id`,
+`content_hash`, and the range, then return to the found fragments. A 500+ page
+document cannot be inserted into the prompt whole.
 
-Page-маркеры: строки вида `[[page N]]`, `=== Page N ===`, `--- page N ---` или
-`[стр. N]` сопоставляются с номерами строк, чтобы вернуть «страницу» как диапазон.
+Page markers: lines like `[[page N]]`, `=== Page N ===`, `--- page N ---`, or
+`[стр. N]` map to line numbers, so a "page" is returned as a range.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from langchain_core.tools import BaseTool, tool
 
 from anlp_core.paths import PathEscapeError, relative_to_root, safe_path
 
-# Регулярное выражение для page-маркеров в тексте.
+# Regular expression for page markers in the text.
 PAGE_MARKER = re.compile(
     r"^\s*(?:\[\[\s*page\s+(\d+)\s*\]\]|===\s*page\s+(\d+)\s*===|---\s*page\s+(\d+)\s*---|\[\s*(?:стр|page)\.?\s*(\d+)\s*\])",
     re.IGNORECASE,
@@ -30,7 +30,7 @@ PAGE_MARKER = re.compile(
 
 @beartype
 def find_page_markers(text: str) -> list[tuple[int, int]]:
-    """Найти page-маркеры: список (page_number, line_number) (1-based строки)."""
+    """Find page markers: a list of (page_number, line_number) (1-based lines)."""
     markers: list[tuple[int, int]] = []
     for line_no, line in enumerate(text.splitlines(), 1):
         match = PAGE_MARKER.match(line)
@@ -44,7 +44,7 @@ def find_page_markers(text: str) -> list[tuple[int, int]]:
 
 @beartype
 def page_to_lines(text: str) -> dict[int, tuple[int, int]]:
-    """Карта page -> (start_line, end_line) по маркерам документа."""
+    """Map page -> (start_line, end_line) from the document's markers."""
     markers = find_page_markers(text)
     result: dict[int, tuple[int, int]] = {}
     total = len(text.splitlines())
@@ -56,22 +56,22 @@ def page_to_lines(text: str) -> dict[int, tuple[int, int]]:
 
 @dataclass
 class DocumentReader:
-    """Чтение диапазонов и поиск по документам внутри корня задачи."""
+    """Reads ranges and searches documents inside the task root."""
 
     root: Path
 
     def _read(self, path: str) -> tuple[Path, str]:
-        """Прочитать файл внутри корня (ошибки — как исключение)."""
+        """Read a file inside the root (errors raised as exceptions)."""
         target = safe_path(self.root, path, must_exist=True)
         if not target.is_file():
-            raise FileNotFoundError(f"Не файл: {path}")
+            raise FileNotFoundError(f"not a file: {path}")
         return target, target.read_text(encoding="utf-8", errors="replace")
 
     @beartype
     def read_range(self, path: str, start_line: int, end_line: int) -> str:
-        """Прочитать строки [start_line..end_line] (1-based); 0 в end — до конца."""
+        """Read lines [start_line..end_line] (1-based); 0 for end means to the end."""
         if start_line < 1:
-            return self._err("start_line должен быть >= 1", path=path)
+            return self._err("start_line must be >= 1", path=path)
         try:
             target, text = self._read(path)
         except (PathEscapeError, FileNotFoundError, OSError) as exc:
@@ -79,7 +79,7 @@ class DocumentReader:
         lines = text.splitlines()
         last = end_line if end_line > 0 else len(lines)
         if last < start_line:
-            return self._err("end_line меньше start_line", path=path)
+            return self._err("end_line is less than start_line", path=path)
         selected = lines[start_line - 1 : last]
         return json.dumps(
             {
@@ -95,7 +95,7 @@ class DocumentReader:
 
     @beartype
     def read_page(self, path: str, page: int) -> str:
-        """Прочитать «страницу» по page-маркеру (диапазон строк)."""
+        """Read a "page" by its page marker (a line range)."""
         try:
             target, text = self._read(path)
         except (PathEscapeError, FileNotFoundError, OSError) as exc:
@@ -103,7 +103,7 @@ class DocumentReader:
         mapping = page_to_lines(text)
         if page not in mapping:
             return self._err(
-                f"page {page} не найдена", path=path, pages=sorted(mapping)
+                f"page {page} not found", path=path, pages=sorted(mapping)
             )
         start, end = mapping[page]
         lines = text.splitlines()
@@ -121,9 +121,9 @@ class DocumentReader:
 
     @beartype
     def search(self, path: str, pattern: str, *, max_matches: int = 50) -> str:
-        """Найти литеральную подстроку; вернуть строки с номерами (1-based)."""
+        """Find a literal substring; return the matching lines with numbers (1-based)."""
         if pattern == "":
-            return self._err("Пустой шаблон поиска", path=path)
+            return self._err("empty search pattern", path=path)
         try:
             target, text = self._read(path)
         except (PathEscapeError, FileNotFoundError, OSError) as exc:
@@ -151,7 +151,7 @@ class DocumentReader:
 
     @beartype
     def page_map(self, path: str) -> str:
-        """Вернуть карту page -> (start_line, end_line) для документа."""
+        """Return the page map (page -> (start_line, end_line)) for a document."""
         try:
             target, text = self._read(path)
         except (PathEscapeError, FileNotFoundError, OSError) as exc:
@@ -169,33 +169,33 @@ class DocumentReader:
 
     @beartype
     def _err(self, message: str, **fields: Any) -> str:
-        """Собрать JSON-ответ об ошибке."""
+        """Build a JSON error response."""
         return json.dumps({"ok": False, "error": message, **fields}, ensure_ascii=False)
 
 
 @beartype
 def build_range_tools(root: Path) -> list[BaseTool]:
-    """Собрать инструменты `read_range`, `read_page`, `search_in_document`, `page_map`."""
+    """Build the `read_range`, `read_page`, `search_in_document`, and `page_map` tools."""
     reader = DocumentReader(root)
 
     @tool
     def read_range(path: str, start_line: int, end_line: int) -> str:
-        """Прочитать строки [start_line..end_line] (1-based) внутри корня задачи."""
+        """Read lines [start_line..end_line] (1-based) inside the task root."""
         return reader.read_range(path, start_line, end_line)
 
     @tool
     def read_page(path: str, page: int) -> str:
-        """Прочитать страницу документа по page-маркеру (диапазон строк)."""
+        """Read a document page by its page marker (a line range)."""
         return reader.read_page(path, page)
 
     @tool
     def search_in_document(path: str, pattern: str, max_matches: int = 50) -> str:
-        """Найти подстроку в документе; вернуть номера строк и текст совпадений."""
+        """Find a substring in a document; return the line numbers and matching text."""
         return reader.search(path, pattern, max_matches=max_matches)
 
     @tool
     def page_map(path: str) -> str:
-        """Показать карту страниц документа (page -> start/end строк)."""
+        """Show the document's page map (page -> start/end lines)."""
         return reader.page_map(path)
 
     return [read_range, read_page, search_in_document, page_map]

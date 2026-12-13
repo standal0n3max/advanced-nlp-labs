@@ -1,4 +1,4 @@
-"""Тесты хранилища артефактов и контроля вывода инструментов (OutputGuard)."""
+"""Tests for the artifact store and tool output control (OutputGuard)."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ from anlp_harness.limits import OutputGuard
 
 
 def test_artifact_save_and_read(tmp_path: Path) -> None:
-    """Артефакт сохраняется, метаданные доступны, срез читается по строкам."""
+    """An artifact is saved, its metadata is available, and a slice is read by line."""
     store = ArtifactStore(tmp_path / "artifacts")
-    content = "\n".join(f"строка {i}" for i in range(1, 21))
+    content = "\n".join(f"line {i}" for i in range(1, 21))
     record = store.save(content, source_tool="read")
     assert record.bytes > 0
     assert len(record.sha256) == 64
@@ -25,17 +25,17 @@ def test_artifact_save_and_read(tmp_path: Path) -> None:
 
     payload = json.loads(store.read_range(record.artifact_id, 15, 20))
     assert payload["total_lines"] == 20
-    assert "строка 15" in payload["text"]
-    assert "строка 20" in payload["text"]
-    assert "строка 14" not in payload["text"]
+    assert "line 15" in payload["text"]
+    assert "line 20" in payload["text"]
+    assert "line 14" not in payload["text"]
     store.close()
 
 
 def test_artifact_survives_new_instance(tmp_path: Path) -> None:
-    """Артефакт переживает пересоздание store (рестарт процесса)."""
+    """An artifact survives store re-creation (process restart)."""
     root = tmp_path / "artifacts"
     first = ArtifactStore(root)
-    record = first.save("данные", source_tool="read")
+    record = first.save("data", source_tool="read")
     first.close()
 
     second = ArtifactStore(root)
@@ -44,25 +44,25 @@ def test_artifact_survives_new_instance(tmp_path: Path) -> None:
 
 
 def test_read_missing_artifact(tmp_path: Path) -> None:
-    """Чтение несуществующего артефакта даёт понятную ошибку, а не падение."""
+    """Reading a missing artifact yields a clear error, not a crash."""
     store = ArtifactStore(tmp_path / "artifacts")
-    assert "не найден" in store.read_range("nope", 1, 10)
+    assert "not found" in store.read_range("nope", 1, 10)
     store.close()
 
 
 def test_output_guard_passes_small_result(tmp_path: Path) -> None:
-    """Небольшой результат не трогаем."""
+    """A small result is left untouched."""
     guard = OutputGuard(
         ArtifactStore(tmp_path / "artifacts"), max_result_chars=1000, max_step_chars=10_000
     )
-    result = ToolMessage(content="короткий ответ", tool_call_id="call-1")
+    result = ToolMessage(content="short answer", tool_call_id="call-1")
     out = guard.apply_limits("read", result)
     assert isinstance(out, ToolMessage)
-    assert out.content == "короткий ответ"
+    assert out.content == "short answer"
 
 
 def test_output_guard_offloads_large_result(tmp_path: Path) -> None:
-    """Крупный результат уходит в артефакт; модель получает excerpt и ссылку."""
+    """A large result goes to an artifact; the model receives an excerpt and a reference."""
     guard = OutputGuard(
         ArtifactStore(tmp_path / "artifacts"), max_result_chars=100, max_step_chars=10_000
     )
@@ -75,13 +75,13 @@ def test_output_guard_offloads_large_result(tmp_path: Path) -> None:
     assert len(payload["excerpt"]) == 100
     artifact_id = payload["artifact_id"]
 
-    # Полный вывод доступен через read_artifact.
+    # The full output is available via read_artifact.
     full = guard.artifacts.read_range(artifact_id, 1, 0)
     assert big in json.loads(full)["text"]
 
 
 def test_output_guard_aggregate_limit(tmp_path: Path) -> None:
-    """Агрегат за шаг ограничен, даже если каждый результат влезает по отдельности."""
+    """The per-step aggregate is bounded even when each result fits on its own."""
     guard = OutputGuard(
         ArtifactStore(tmp_path / "artifacts"), max_result_chars=1000, max_step_chars=150
     )
@@ -98,7 +98,7 @@ def test_output_guard_aggregate_limit(tmp_path: Path) -> None:
 
 
 def test_output_guard_reset_step(tmp_path: Path) -> None:
-    """После сброса шага агрегат считается заново."""
+    """After a step reset the aggregate is counted from scratch."""
     guard = OutputGuard(
         ArtifactStore(tmp_path / "artifacts"), max_result_chars=1000, max_step_chars=150
     )

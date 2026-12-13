@@ -1,4 +1,4 @@
-"""Интеграция M3–M5 в графе: веб-инструменты, ranges, состояние, CLI-команды."""
+"""Web tools, ranges, state, and CLI commands integrated in the graph."""
 
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ async def test_harness_exposes_web_and_range_tools(
     checkpointer: InMemorySaver,
     ledger: BudgetLedger,
 ) -> None:
-    """Харнесс включает инструменты веба и выборочного чтения."""
-    model = ScriptedModel(replies=[AIMessage(content="ок")])
+    """The harness includes the web and selective-reading tools."""
+    model = ScriptedModel(replies=[AIMessage(content="ok")])
     harness = await build_harness(
         settings=settings,
         harness=web_settings,
@@ -41,11 +41,11 @@ async def test_graph_calls_web_search_and_fetch(
     checkpointer: InMemorySaver,
     ledger: BudgetLedger,
 ) -> None:
-    """Граф реально вызывает web_search и web_fetch; очередь пополняется."""
+    """The graph really calls web_search and web_fetch; the queue fills up."""
     model = ScriptedModel(
         replies=[
             tool_call("web_search", {"query": "search"}, "c1"),
-            AIMessage(content="источники найдены"),
+            AIMessage(content="sources found"),
         ]
     )
     harness = await build_harness(
@@ -58,7 +58,7 @@ async def test_graph_calls_web_search_and_fetch(
         task_id="graph-web",
     )
     await harness.agent.ainvoke(
-        {"messages": [HumanMessage("найди источники про поиск")]},
+        {"messages": [HumanMessage("find sources about search")]},
         harness.run_config("graph-web"),
     )
     assert ledger.spent("web_searches") == 1
@@ -73,8 +73,8 @@ async def test_status_and_history_include_task(
     checkpointer: InMemorySaver,
     ledger: BudgetLedger,
 ) -> None:
-    """status/history отражают задачу, очередь и бюджет."""
-    model = ScriptedModel(replies=[AIMessage(content="ок")])
+    """status/history reflect the task, the queue, and the budget."""
+    model = ScriptedModel(replies=[AIMessage(content="ok")])
     harness = await build_harness(
         settings=settings,
         harness=web_settings,
@@ -84,11 +84,11 @@ async def test_status_and_history_include_task(
         ledger=ledger,
         task_id="status-task",
     )
-    await harness.run_turn("цель задачи", thread_id="status-task")
+    await harness.run_turn("task goal", thread_id="status-task")
     status = harness.status()
     assert status["task_id"] == "status-task"
     assert status["task"]["status"] == "running"
-    assert status["task"]["goal"] == "цель задачи"
+    assert status["task"]["goal"] == "task goal"
     history = harness.history("status-task")
     assert "queue" in history
 
@@ -99,8 +99,8 @@ async def test_pause_resume_cancel_flow(
     checkpointer: InMemorySaver,
     ledger: BudgetLedger,
 ) -> None:
-    """Пауза → продолжение → отмена меняют статус и не помечают completed."""
-    model = ScriptedModel(replies=[AIMessage(content="ок")])
+    """Pause -> resume -> cancel change the status and never mark it completed."""
+    model = ScriptedModel(replies=[AIMessage(content="ok")])
     harness = await build_harness(
         settings=settings,
         harness=web_settings,
@@ -110,12 +110,12 @@ async def test_pause_resume_cancel_flow(
         ledger=ledger,
         task_id="flow",
     )
-    await harness.run_turn("старт", thread_id="flow")
+    await harness.run_turn("start", thread_id="flow")
     assert harness.pause() is True
     assert harness.status()["task"]["status"] == "paused"
     assert harness.resume() is True
     assert harness.status()["task"]["status"] == "running"
-    assert harness.cancel("тест") is True
+    assert harness.cancel("test") is True
     assert harness.status()["task"]["status"] == "cancelled"
     assert harness.status()["cancelled"] is True
 
@@ -126,12 +126,12 @@ async def test_cancel_stops_new_steps(
     checkpointer: InMemorySaver,
     ledger: BudgetLedger,
 ) -> None:
-    """Отменённый токен останавливает старт новых шагов с причиной."""
+    """A cancelled token stops new steps from starting, with a reason."""
     from anlp_harness.cancel import CancellationToken
 
     token = CancellationToken()
-    token.cancel("остановка из теста")
-    model = ScriptedModel(replies=[AIMessage(content="не должно дойти")])
+    token.cancel("stop from test")
+    model = ScriptedModel(replies=[AIMessage(content="should not reach this")])
     harness = await build_harness(
         settings=settings,
         harness=web_settings,
@@ -143,7 +143,7 @@ async def test_cancel_stops_new_steps(
         token=token,
     )
     result = await harness.agent.ainvoke(
-        {"messages": [HumanMessage("привет")]}, harness.run_config("cancelled")
+        {"messages": [HumanMessage("hello")]}, harness.run_config("cancelled")
     )
     texts = [str(m.content) for m in result["messages"]]
     assert any("[PAUSED]" in text for text in texts)
@@ -155,15 +155,15 @@ async def test_read_range_tool_in_graph(
     checkpointer: InMemorySaver,
     ledger: BudgetLedger,
 ) -> None:
-    """Инструмент read_range читает диапазон строк документа в корне задачи."""
+    """The read_range tool reads a line range of a document under the task root."""
     doc = settings.workspace_root / "data" / "big.md"
     doc.parent.mkdir(parents=True, exist_ok=True)
-    doc.write_text("\n".join(f"строка {i}" for i in range(1, 51)), encoding="utf-8")
+    doc.write_text("\n".join(f"line {i}" for i in range(1, 51)), encoding="utf-8")
 
     model = ScriptedModel(
         replies=[
             tool_call("read_range", {"path": "data/big.md", "start_line": 10, "end_line": 12}, "c1"),
-            AIMessage(content="прочитано"),
+            AIMessage(content="read"),
         ]
     )
     harness = await build_harness(
@@ -176,9 +176,9 @@ async def test_read_range_tool_in_graph(
         task_id="range",
     )
     result = await harness.agent.ainvoke(
-        {"messages": [HumanMessage("прочитай строки")]}, harness.run_config("range")
+        {"messages": [HumanMessage("read the lines")]}, harness.run_config("range")
     )
     tool_texts = [
         str(message.content) for message in result["messages"] if message.type == "tool"
     ]
-    assert any("строка 10" in text and "строка 12" in text for text in tool_texts)
+    assert any("line 10" in text and "line 12" in text for text in tool_texts)

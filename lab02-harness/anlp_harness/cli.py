@@ -1,14 +1,14 @@
-"""CLI харнесса Lab 02.
+"""The Lab 02 harness CLI.
 
-Команды: `ask`, `chat`, `status`, `pause`, `resume`, `cancel`, `limits`, `state`,
-`history`, `graph`. Состояние графа и задачи — в SQLite, поэтому каждый вызов CLI
-это новый процесс, который продолжает ту же задачу по `--thread`/`--task-id`.
+Commands: `ask`, `chat`, `status`, `pause`, `resume`, `cancel`, `limits`, `state`,
+`history`, `graph`. Graph and task state live in SQLite, so each CLI invocation is a
+new process that continues the same task via `--thread`/`--task-id`.
 
-Гарантии ТЗ:
-- `limits` явно поднимает лимиты, но НЕ сбрасывает накопленный расход;
-- `pause`/`cancel` останавливают новые шаги и сохраняют прогресс/причину;
-- `resume` продолжает с сохранённого прогресса (без сброса расхода);
-- незавершённое не помечается `completed`.
+Guarantees:
+- `limits` explicitly raises limits but does NOT reset accumulated spend;
+- `pause`/`cancel` stop new steps and save progress/reason;
+- `resume` continues from saved progress (without resetting spend);
+- unfinished work is not marked `completed`.
 """
 
 from __future__ import annotations
@@ -29,30 +29,30 @@ from anlp_harness.state import StateStore
 
 EXIT_WORDS = {"/quit", "/exit", "exit", "quit"}
 
-# Команды, не требующие запуска хода модели (работают с состоянием/бюджетом).
+# Commands that do not need a model turn (they work on state/budget).
 STATE_COMMANDS = {"status", "pause", "resume", "cancel", "limits", "state", "history", "graph"}
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    """Разобрать аргументы командной строки."""
-    parser = argparse.ArgumentParser(prog="anlp-harness", description="Lab 02 — харнесс")
-    parser.add_argument("--thread", default="harness", help="ID задачи (история по нему)")
-    parser.add_argument("--label", default="harness", help="Метка файла трейса")
-    parser.add_argument("--task-id", default="default", help="ID задачи для бюджета/состояния")
-    parser.add_argument("--goal", default="", help="Цель задачи (для state/status)")
-    parser.add_argument("--no-mcp", action="store_true", help="Не подключать MCP (отладка)")
-    parser.add_argument("--no-trace", action="store_true", help="Не писать JSONL-трейс")
+    """Parse the command-line arguments."""
+    parser = argparse.ArgumentParser(prog="anlp-harness", description="Lab 02 — harness")
+    parser.add_argument("--thread", default="harness", help="Task ID (history by it)")
+    parser.add_argument("--label", default="harness", help="Trace file label")
+    parser.add_argument("--task-id", default="default", help="Task ID for budget/state")
+    parser.add_argument("--goal", default="", help="Task goal (for state/status)")
+    parser.add_argument("--no-mcp", action="store_true", help="Do not attach MCP (debug)")
+    parser.add_argument("--no-trace", action="store_true", help="Do not write a JSONL trace")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("ask", help="Один запрос").add_argument("text", help="Текст запроса")
-    sub.add_parser("chat", help="Интерактивный диалог")
-    sub.add_parser("status", help="Бюджет, статус задачи и очередь")
-    sub.add_parser("state", help="Сохранённое состояние задачи")
-    sub.add_parser("history", help="История: запросы, очередь, диапазоны, факты")
-    sub.add_parser("pause", help="Поставить задачу на паузу")
-    sub.add_parser("resume", help="Продолжить задачу с сохранённого прогресса")
-    sub.add_parser("cancel", help="Отменить задачу (сохранив прогресс)")
-    sub.add_parser("graph", help="Диаграмма графа (mermaid)")
-    limits = sub.add_parser("limits", help="Поднять лимиты бюджета (расход сохраняется)")
+    sub.add_parser("ask", help="A single request").add_argument("text", help="Request text")
+    sub.add_parser("chat", help="Interactive conversation")
+    sub.add_parser("status", help="Budget, task status, and queue")
+    sub.add_parser("state", help="Saved task state")
+    sub.add_parser("history", help="History: queries, queue, ranges, facts")
+    sub.add_parser("pause", help="Pause the task")
+    sub.add_parser("resume", help="Resume the task from saved progress")
+    sub.add_parser("cancel", help="Cancel the task (preserving progress)")
+    sub.add_parser("graph", help="Graph diagram (mermaid)")
+    limits = sub.add_parser("limits", help="Raise budget limits (spend is preserved)")
     for kind in (
         "llm_input_tokens",
         "llm_output_tokens",
@@ -67,12 +67,12 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _dump(value: Any) -> str:
-    """Сериализовать значение в читаемый JSON."""
+    """Serialize a value into readable JSON."""
     return json.dumps(value, ensure_ascii=False, indent=2, default=str)
 
 
 async def _run_turn(harness: Harness, text: str, thread_id: str) -> None:
-    """Выполнить один ход и напечатать финальный ответ."""
+    """Run one turn and print the final answer."""
     result = await harness.run_turn(text, thread_id=thread_id)
     messages = cast(list[Any], result.get("messages", []))
     for message in reversed(messages):
@@ -83,7 +83,7 @@ async def _run_turn(harness: Harness, text: str, thread_id: str) -> None:
 
 
 def _limits_payload(args: argparse.Namespace) -> dict[BudgetKind, int]:
-    """Собрать словарь новых лимитов из аргументов CLI (только заданные)."""
+    """Build the dict of new limits from the CLI arguments (only those passed)."""
     payload: dict[BudgetKind, int] = {}
     mapping: dict[str, BudgetKind] = {
         "llm_input_tokens": "llm_input_tokens",
@@ -102,7 +102,7 @@ def _limits_payload(args: argparse.Namespace) -> dict[BudgetKind, int]:
 
 
 def _handle_state_command(args: argparse.Namespace, harness: Harness) -> bool:
-    """Обработать команду состояния/бюджета. `True`, если команда обработана."""
+    """Handle a state/budget command. `True` if the command was handled."""
     if args.cmd == "graph":
         print(harness.agent.get_graph().draw_mermaid())
         return True
@@ -140,7 +140,7 @@ def _handle_state_command(args: argparse.Namespace, harness: Harness) -> bool:
 
 
 async def _async_main(args: argparse.Namespace) -> None:
-    """Основная асинхронная логика CLI."""
+    """The main asynchronous CLI logic."""
     cfg: Settings = settings_for_lab(HARNESS_LAB)
     cfg.runtime_dir.mkdir(parents=True, exist_ok=True)
 
@@ -171,7 +171,7 @@ async def _async_main(args: argparse.Namespace) -> None:
             await _run_turn(harness, args.text, args.thread)
             return
 
-        # chat: интерактивный цикл
+        # chat: the interactive loop
         while True:
             try:
                 text = input("you> ")
@@ -185,7 +185,7 @@ async def _async_main(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    """Точка входа CLI."""
+    """The CLI entry point."""
     args = _build_parser().parse_args()
     try:
         asyncio.run(_async_main(args))

@@ -1,4 +1,4 @@
-"""Тесты веб-стека: поиск на фикстурах, чтение, очередь, кэш, редиректы, бюджет."""
+"""Tests for the web stack: fixture search, fetch, queue, cache, redirects, budget."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def _stack(
     task_id: str = "web",
     token: CancellationToken | None = None,
 ) -> WebStack:
-    """Собрать WebStack в фикстурном режиме для теста."""
+    """Assemble a WebStack in fixture mode for a test."""
     state.init_task(task_id)
     return WebStack(
         settings=web_settings,
@@ -37,7 +37,7 @@ def _stack(
 
 
 def test_fixture_index_has_50_plus_urls() -> None:
-    """Фикстурный индекс содержит не менее 50 уникальных URL."""
+    """The fixture index holds at least 50 unique URLs."""
     pages = fixture_pages()
     urls = {page["href"] for page in pages}
     assert len(pages) >= 50
@@ -45,7 +45,7 @@ def test_fixture_index_has_50_plus_urls() -> None:
 
 
 def test_fixture_search_deterministic() -> None:
-    """Один и тот же запрос даёт одинаковый результат (детерминированность)."""
+    """The same query yields the same result (determinism)."""
     engine = FixtureSearch()
     first = engine.search("search")
     second = engine.search("search")
@@ -54,7 +54,7 @@ def test_fixture_search_deterministic() -> None:
 
 
 def test_normalize_url_strips_fragment_and_slash() -> None:
-    """Нормализация убирает фрагмент и хвостовой слэш."""
+    """Normalization strips the fragment and the trailing slash."""
     assert normalize_url("https://x.test/a/#frag") == "https://x.test/a"
     assert normalize_url("https://x.test/a/") == "https://x.test/a"
 
@@ -62,14 +62,14 @@ def test_normalize_url_strips_fragment_and_slash() -> None:
 def test_search_adds_urls_and_history(
     lab_root: Path, web_settings: HarnessSettings, state: StateStore, ledger: BudgetLedger
 ) -> None:
-    """Поиск добавляет URL в очередь и запоминает запрос; дубли не создаются."""
+    """Search adds URLs to the queue and remembers the query; duplicates are not created."""
     stack = _stack(lab_root, web_settings, state, ledger)
     result = stack.search("search")
     assert result["ok"] is True
     assert result["count"] > 0
     assert ledger.spent("web_searches") == 1
     assert "search" in state.search_queries("web")
-    # Повторный поиск тем же запросом не создаёт новых URL.
+    # Repeating the same query does not create new URLs.
     before = state.queue_counts("web")["pending"]
     stack.search("search")
     assert state.queue_counts("web")["pending"] == before
@@ -78,7 +78,7 @@ def test_search_adds_urls_and_history(
 def test_fetch_caches_and_skips_network(
     lab_root: Path, web_settings: HarnessSettings, state: StateStore, ledger: BudgetLedger
 ) -> None:
-    """Кэш-попадание не тратит сеть: второй fetch не увеличивает web_fetches."""
+    """A cache hit spends no network: the second fetch does not increase web_fetches."""
     stack = _stack(lab_root, web_settings, state, ledger)
     url = stack.search("search")["results"][0]["url"]
     first = stack.fetch(url)
@@ -93,7 +93,7 @@ def test_fetch_caches_and_skips_network(
 def test_fetch_redirect_counted(
     lab_root: Path, web_settings: HarnessSettings, state: StateStore, ledger: BudgetLedger
 ) -> None:
-    """Редирект разворачивается вручную и учитывается в поле redirects."""
+    """A redirect is followed manually and counted in the redirects field."""
     stack = _stack(lab_root, web_settings, state, ledger)
     result = stack.fetch(web_settings.fixture_base_url + "/redirect")
     assert result["ok"] is True
@@ -104,7 +104,7 @@ def test_fetch_redirect_counted(
 def test_fetch_unavailable_marks_error(
     lab_root: Path, web_settings: HarnessSettings, state: StateStore, ledger: BudgetLedger
 ) -> None:
-    """Недоступная страница даёт ok=False и статус очереди error."""
+    """An unavailable page yields ok=False and an error queue status."""
     stack = _stack(lab_root, web_settings, state, ledger)
     url = web_settings.fixture_base_url + "/unavailable"
     result = stack.fetch(url)
@@ -118,7 +118,7 @@ def test_fetch_unavailable_marks_error(
 def test_fetch_large_response_bounded(
     lab_root: Path, web_settings: HarnessSettings, state: StateStore, ledger: BudgetLedger
 ) -> None:
-    """Крупный ответ обрезается по лимиту байт."""
+    """A large response is truncated to the byte limit."""
     stack = _stack(lab_root, web_settings, state, ledger)
     result = stack.fetch(web_settings.fixture_base_url + "/large")
     assert result["ok"] is True
@@ -128,17 +128,17 @@ def test_fetch_large_response_bounded(
 def test_fetch_redirect_loop_bounded(
     lab_root: Path, web_settings: HarnessSettings, state: StateStore, ledger: BudgetLedger
 ) -> None:
-    """Бесконечный редирект останавливается лимитом редиректов."""
+    """An endless redirect stops at the redirect limit."""
     stack = _stack(lab_root, web_settings, state, ledger)
     result = stack.fetch(web_settings.fixture_base_url + "/page/loop")
     assert result["ok"] is False
-    assert "редирект" in result["error"].lower()
+    assert "redirect" in result["error"].lower()
 
 
 def test_search_budget_exhausted_saves_queue(
     lab_root: Path, web_settings: HarnessSettings, state: StateStore
 ) -> None:
-    """При исчерпании бюджета поиска — отказ и сохранение очереди."""
+    """When the search budget is exhausted — a refusal and the queue is kept."""
     ledger = BudgetLedger(lab_root / "b.sqlite", make_limits(web_searches=0), task_id="web")
     stack = _stack(lab_root, web_settings, state, ledger)
     result = stack.search("search")
@@ -150,7 +150,7 @@ def test_search_budget_exhausted_saves_queue(
 def test_fetch_budget_exhausted(
     lab_root: Path, web_settings: HarnessSettings, state: StateStore
 ) -> None:
-    """При исчерпании бюджета чтения — отказ."""
+    """When the fetch budget is exhausted — a refusal."""
     ledger = BudgetLedger(lab_root / "b.sqlite", make_limits(web_fetches=0), task_id="web")
     stack = _stack(lab_root, web_settings, state, ledger)
     result = stack.fetch(web_settings.fixture_base_url + "/page/search")
@@ -162,7 +162,7 @@ def test_fetch_budget_exhausted(
 def test_cancelled_token_blocks_search(
     lab_root: Path, web_settings: HarnessSettings, state: StateStore, ledger: BudgetLedger
 ) -> None:
-    """Отменённый токен останавливает старт поиска."""
+    """A cancelled token stops the search from starting."""
     token = CancellationToken()
     token.cancel("test")
     stack = _stack(lab_root, web_settings, state, ledger, token=token)
@@ -172,11 +172,11 @@ def test_cancelled_token_blocks_search(
 
 
 def test_cache_key_stable() -> None:
-    """Ключ кэша стабилен для эквивалентных URL."""
+    """The cache key is stable for equivalent URLs."""
     assert cache_key("https://x.test/a/") == cache_key("https://x.test/a#f")
 
 
 def test_fixture_server_pages(fixture_server: FixtureServer) -> None:
-    """Локальный сервер отдаёт обычную страницу."""
+    """The local server serves an ordinary page."""
     stack_url = fixture_server.base_url + "/page/search"
     assert stack_url.startswith("http://127.0.0.1:")

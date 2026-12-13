@@ -1,18 +1,17 @@
-"""Сравнение baseline-агента и харнесса на одном входе (ТЗ Lab 02).
+"""Compare the baseline agent and the harness on the same input.
 
-Baseline — ReAct-агент Lab 01 без харнесс-middleware и без веб/ranges-инструментов
-(то, что было бы «до» Lab 02). Harness — сборка `build_harness` (бюджеты, guardrails,
-компактификация, durable-состояние, веб-стек).
+The baseline is the Lab 01 ReAct agent without harness middleware and without the
+web/ranges tools (what existed "before" Lab 02). The harness is a `build_harness`
+assembly (budgets, guardrails, compaction, durable state, web stack).
 
-Метрики на одном входе: успех, пиковый контекст, usage (токены), число вызовов
-инструментов/модели, время и сохранность контрольных фактов. Результаты пишутся в
-`benchmarks/results.md`. Реальный прогон (OpenRouter) — вручную; на fake-LLM те же
-метрики проверяются в тестах.
+Metrics on one input: success, peak context, usage (tokens), tool/model call counts,
+time, and control-fact retention. Results are written to `benchmarks/results.md`. The
+real run (OpenRouter) is manual; the same metrics are checked on a fake LLM in tests.
 
-Запуск:
+Run:
 
-    uv run python benchmarks/compare.py --fake     # детерминированно, без сети
-    uv run python benchmarks/compare.py            # реальный OpenRouter
+    uv run python benchmarks/compare.py --fake     # deterministic, no network
+    uv run python benchmarks/compare.py            # real OpenRouter
 """
 
 from __future__ import annotations
@@ -37,13 +36,13 @@ from anlp_harness.harness import build_harness
 from anlp_harness.state import StateStore
 
 PROMPT = (
-    "Изучи документы про поиск в workspace/data (включая большой документ на 520 "
-    "страниц) и перечисли подходы, ограничения и спорные утверждения со ссылками на "
-    "строки/страницы. Найди контрольные факты FACT-BEGIN/FACT-MIDDLE/FACT-END и все "
-    "ограничения LIMIT. Не вставляй документ целиком — читай выборочно."
+    "Study the documents about search in workspace/data (including the large 520-page "
+    "document) and list the approaches, limitations, and contested claims with line/page "
+    "references. Find the control facts FACT-BEGIN/FACT-MIDDLE/FACT-END and all the LIMIT "
+    "constraints. Do not insert the document whole — read selectively."
 )
 
-# Факты, которые обязаны сохраниться в ответе (начало/середина/конец + лимиты).
+# Facts that must survive in the answer (begin/middle/end + limits).
 CONTROL_FACTS: tuple[str, ...] = (
     "FACT-BEGIN",
     "FACT-MIDDLE",
@@ -55,7 +54,7 @@ CONTROL_FACTS: tuple[str, ...] = (
 
 @dataclass
 class BenchResult:
-    """Метрики одного прогона."""
+    """Metrics of one run."""
 
     name: str
     success: bool
@@ -72,7 +71,7 @@ class BenchResult:
 
 
 def _peak_context(messages: list[Any], static_tokens: int) -> int:
-    """Пиковый контекст: максимум оценки входа по накопленной истории."""
+    """Peak context: the maximum input estimate over the accumulated history."""
     running: list[Any] = []
     peak = 0
     for message in messages:
@@ -82,7 +81,7 @@ def _peak_context(messages: list[Any], static_tokens: int) -> int:
 
 
 def _count_calls(messages: list[Any]) -> tuple[int, int]:
-    """Число вызовов инструментов и модели по истории."""
+    """The number of tool and model calls over the history."""
     tool_calls = 0
     model_calls = 0
     for message in messages:
@@ -93,7 +92,7 @@ def _count_calls(messages: list[Any]) -> tuple[int, int]:
 
 
 def _usage_from_history(messages: list[Any]) -> tuple[int, int]:
-    """Суммарный usage (input, output) из `usage_metadata` сообщений модели."""
+    """Total usage (input, output) from the model messages' `usage_metadata`."""
     total_in = 0
     total_out = 0
     for message in messages:
@@ -106,12 +105,12 @@ def _usage_from_history(messages: list[Any]) -> tuple[int, int]:
 
 
 def _retained(answer: str) -> int:
-    """Сколько контрольных фактов присутствует в ответе."""
+    """How many control facts are present in the answer."""
     return sum(1 for fact in CONTROL_FACTS if fact in answer)
 
 
 async def _run_baseline(cfg: Any, *, fake: bool) -> BenchResult:
-    """Прогон baseline: агент Lab 01 без харнесс-middleware."""
+    """Baseline run: the Lab 01 agent without harness middleware."""
     from compare_support import fake_model
 
     model = fake_model() if fake else None
@@ -138,12 +137,12 @@ async def _run_baseline(cfg: Any, *, fake: bool) -> BenchResult:
         seconds=elapsed,
         retained_facts=_retained(answer),
         answer=answer,
-        notes=["без бюджетов/компактификации/durable-состояния"],
+        notes=["no budgets/compaction/durable state"],
     )
 
 
 async def _run_harness(cfg: Any, hs: HarnessSettings, *, fake: bool) -> BenchResult:
-    """Прогон харнесса: бюджеты, guardrails, компактификация, состояние."""
+    """Harness run: budgets, guardrails, compaction, state."""
     from compare_support import fake_model
 
     model = fake_model() if fake else None
@@ -178,19 +177,19 @@ async def _run_harness(cfg: Any, hs: HarnessSettings, *, fake: bool) -> BenchRes
         retained_facts=_retained(answer),
         compactions=harness.compaction.compactions,
         answer=answer,
-        notes=[f"компактификаций: {harness.compaction.compactions}"],
+        notes=[f"compactions: {harness.compaction.compactions}"],
     )
 
 
 def _bench_limits(hs: HarnessSettings) -> dict[BudgetKind, int]:
-    """Лимиты бюджета для бенчмарка (щедрые — мерим контекст, а не лимиты)."""
+    """Budget limits for the benchmark (generous — we measure context, not limits)."""
     from anlp_harness.budgets import BUDGET_KINDS
 
     return {kind: 1_000_000 for kind in BUDGET_KINDS}
 
 
 def _last_ai_text(messages: list[Any]) -> str:
-    """Последний текстовый ответ модели."""
+    """The last text answer from the model."""
     for message in reversed(messages):
         content = str(getattr(message, "content", ""))
         if content and getattr(message, "type", "") == "ai":
@@ -199,39 +198,39 @@ def _last_ai_text(messages: list[Any]) -> str:
 
 
 def _render(results: list[BenchResult], *, context_limit: int, model: str) -> str:
-    """Собрать markdown-отчёт сравнения."""
+    """Assemble the markdown comparison report."""
     lines = [
         "# Baseline vs harness",
         "",
-        "Один и тот же вход, одна и та же модель/сеть. Числа — из последнего реального",
-        f"прогона (модель `{model}`, рабочее окно `HARNESS_WORKING_CONTEXT_LIMIT={context_limit}`).",
-        "Улучшение не предполагается: harness может тратить больше токенов (guardrails,",
-        "компактификация), но держит пиковый контекст ниже и сохраняет факты.",
+        "Same input, same model/network. Numbers come from the last real run",
+        f"(model `{model}`, working window `HARNESS_WORKING_CONTEXT_LIMIT={context_limit}`).",
+        "No improvement is assumed: the harness may spend more tokens (guardrails,",
+        "compaction) but keeps peak context lower and retains the facts.",
         "",
-        "| Метрика | baseline | harness |",
+        "| Metric | baseline | harness |",
         "|---|---|---|",
     ]
     baseline, harness = results
     rows = [
-        ("Успех", baseline.success, harness.success),
-        ("Пиковый контекст (токены)", baseline.peak_context, harness.peak_context),
-        ("Input-токены", baseline.input_tokens, harness.input_tokens),
-        ("Output-токены", baseline.output_tokens, harness.output_tokens),
-        ("Вызовов инструментов", baseline.tool_calls, harness.tool_calls),
-        ("Вызовов модели", baseline.model_calls, harness.model_calls),
-        ("Компактификаций", baseline.compactions, harness.compactions),
-        ("Время (с)", round(baseline.seconds, 3), round(harness.seconds, 3)),
-        ("Сохранённых фактов", baseline.retained_facts, harness.retained_facts),
+        ("Success", baseline.success, harness.success),
+        ("Peak context (tokens)", baseline.peak_context, harness.peak_context),
+        ("Input tokens", baseline.input_tokens, harness.input_tokens),
+        ("Output tokens", baseline.output_tokens, harness.output_tokens),
+        ("Tool calls", baseline.tool_calls, harness.tool_calls),
+        ("Model calls", baseline.model_calls, harness.model_calls),
+        ("Compactions", baseline.compactions, harness.compactions),
+        ("Time (s)", round(baseline.seconds, 3), round(harness.seconds, 3)),
+        ("Retained facts", baseline.retained_facts, harness.retained_facts),
     ]
     for name, left, right in rows:
         lines.append(f"| {name} | {left} | {right} |")
     lines.append("")
-    lines.append("Примечания: " + "; ".join(harness.notes))
+    lines.append("Notes: " + "; ".join(harness.notes))
     return "\n".join(lines) + "\n"
 
 
 async def main(*, fake: bool) -> None:
-    """Прогнать оба режима и записать отчёт."""
+    """Run both modes and write the report."""
     cfg = settings_for_lab("lab02-harness")
     hs = harness_settings()
     if fake:
@@ -248,10 +247,10 @@ async def main(*, fake: bool) -> None:
     out = Path(__file__).parent / "results.md"
     out.write_text(report, encoding="utf-8")
     print(report)
-    print(f"Отчёт: {out}")
+    print(f"Report: {out}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Baseline vs harness (Lab 02)")
-    parser.add_argument("--fake", action="store_true", help="Детерминированный fake-LLM, без сети")
+    parser.add_argument("--fake", action="store_true", help="Deterministic fake LLM, no network")
     asyncio.run(main(fake=parser.parse_args().fake))

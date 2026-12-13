@@ -1,14 +1,14 @@
-"""Durable-чекпоинты и хранилище состояния задачи для продолжения после рестарта.
+"""Durable checkpoints and task state for resuming after a restart.
 
-ТЗ Lab 02 («Use durable checkpoints»):
-- граф сохраняется `AsyncSqliteSaver` (диск, SQLite), состояние задачи — `StateStore`;
-- в новом процессе с теми же `thread_id`/`task_id` восстанавливаются граф, сводка,
-  очередь, счётчики, ссылки на артефакты и накопленный расход;
-- полная история архивируется отдельно (в чекпоинтах графа), при рестарте
-  восстанавливаются summary и состояние контекста.
+- The graph is saved by `AsyncSqliteSaver` (disk, SQLite); task state is saved by
+  `StateStore`.
+- In a new process with the same `thread_id`/`task_id`, the graph, summary, queue,
+  counters, artifact references, and accumulated spend are restored.
+- The full history is archived separately (in the graph checkpoints); on a restart
+  the summary and the context state are restored.
 
-`AsyncSqliteSaver` — асинхронный контекстный менеджер; здесь — тонкая фабрика,
-чтобы CLI и тесты получали одинаково настроенный saver.
+`AsyncSqliteSaver` is an asynchronous context manager; this module is a thin factory
+so the CLI and tests get an identically configured saver.
 """
 
 from __future__ import annotations
@@ -22,30 +22,31 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from anlp_harness.state import StateStore
 
-# Имя файла чекпоинтов графа по умолчанию (в runtime-каталоге лабы).
+# Default file name of the graph checkpoints (in the lab's runtime dir).
 CHECKPOINT_DB = "checkpoints.sqlite"
 STATE_DB = "task_state.sqlite"
 
 
 @beartype
 def checkpoint_path(runtime_dir: Path) -> Path:
-    """Путь к SQLite-файлу чекпоинтов графа."""
+    """Path to the SQLite file of graph checkpoints."""
     runtime_dir.mkdir(parents=True, exist_ok=True)
     return runtime_dir / CHECKPOINT_DB
 
 
 @beartype
 def state_path(runtime_dir: Path) -> Path:
-    """Путь к SQLite-файлу состояния задачи."""
+    """Path to the SQLite file of task state."""
     runtime_dir.mkdir(parents=True, exist_ok=True)
     return runtime_dir / STATE_DB
 
 
 @asynccontextmanager
 async def open_checkpointer(runtime_dir: Path) -> AsyncGenerator[AsyncSqliteSaver, None]:
-    """Открыть durable-чекпоинтер графа (диск) на время сессии.
+    """Open the durable graph checkpointer (disk) for the session.
 
-    Схема создаётся автоматически (`setup()`), файл переживает рестарт процесса.
+    The schema is created automatically (`setup()`); the file survives a process
+    restart.
     """
     async with AsyncSqliteSaver.from_conn_string(str(checkpoint_path(runtime_dir))) as saver:
         await saver.setup()

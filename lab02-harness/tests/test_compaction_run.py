@@ -1,12 +1,12 @@
-"""M6: автоматическая компактификация в одном длинном прогоне (≥2 за прогон).
+"""Automatic compaction in a single long run (>=2 per run).
 
-Проверяем требование ТЗ «Automatic hook»: не менее двух компактификаций в одном
-длинном прогоне **без новых ходов пользователя**, при этом ≥5 контрольных
-фактов/ограничений сохраняются в истории (в сводке).
+Verifies the "Automatic hook" requirement: at least two compactions in one long run
+**without new user turns**, while >=5 control facts/constraints are retained in the
+history (in the summary).
 
-Прогон идёт на детерминированной fake-LLM, которая «читает» документ вызовами
-инструмента и постепенно накапливает большой контекст. Компактификация режет
-внутри одного хода (allow_intra_turn) и срабатывает многократно.
+The run uses a deterministic fake LLM that "reads" the document through tool calls and
+gradually accumulates a large context. Compaction cuts within a single turn
+(allow_intra_turn) and fires repeatedly.
 """
 
 from __future__ import annotations
@@ -29,23 +29,23 @@ from anlp_harness.harness import build_harness
 from helpers import make_limits
 from seed_corpus import SURVIVING_FACTS
 
-# Текст фактов, который fake-модель вставляет в каждый ответ, чтобы они дошли до
-# сводки и пережили компактификацию.
+# The facts text that the fake model inserts into every response, so the facts reach the
+# summary and survive compaction.
 FACTS_TEXT = " ".join(SURVIVING_FACTS)
 
 
 class ReadingModel(BaseChatModel):
-    """Модель: много вызовов read_range, затем финальный ответ с фактами."""
+    """The model: many read_range calls, then a final answer with the facts."""
 
     reads: int = 12
     cursor: int = 0
 
     @property
     def _llm_type(self) -> str:
-        return "m6-reading-model"
+        return "reading-model"
 
     def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> BaseChatModel:
-        """Игнорировать привязку инструментов."""
+        """Ignore tool binding."""
         return self
 
     def _generate(
@@ -58,19 +58,19 @@ class ReadingModel(BaseChatModel):
         if self.cursor < self.reads:
             page = self.cursor * 40 + 1
             self.cursor += 1
-            # Каждый ответ содержит факты + объёмный текст, чтобы контекст рос.
+            # Every response carries the facts plus bulk text, so the context grows.
             message = AIMessage(
-                content=f"прочитал страницу {page}. {FACTS_TEXT} " + ("наблюдение " * 120),
+                content=f"read page {page}. {FACTS_TEXT} " + ("observation " * 120),
                 tool_calls=[
                     {
                         "name": "read_page",
                         "args": {"path": "data/large_survey.md", "page": page},
-                        "id": f"m6-c{self.cursor}",
+                        "id": f"read-c{self.cursor}",
                     }
                 ],
             )
         else:
-            message = AIMessage(content=f"ИТОГ: {FACTS_TEXT}")
+            message = AIMessage(content=f"RESULT: {FACTS_TEXT}")
         return ChatResult(generations=[ChatGeneration(message=message)])
 
 
@@ -80,7 +80,7 @@ async def test_two_compactions_in_single_turn_with_retained_facts(
     checkpointer: InMemorySaver,
     tmp_path: Any,
 ) -> None:
-    """≥2 компактификации в одном ходе и ≥5 сохранённых фактов в сводке."""
+    """>=2 compactions in a single turn and >=5 retained facts in the summary."""
     import seed_corpus
 
     seed_corpus.seed(settings.workspace_root / "data", pages=520)
@@ -92,7 +92,7 @@ async def test_two_compactions_in_single_turn_with_retained_facts(
     harness_settings.budget_compactions = 10
 
     model = ReadingModel(reads=12)
-    ledger = BudgetLedger(tmp_path / "m6.sqlite", make_limits(), task_id="m6")
+    ledger = BudgetLedger(tmp_path / "run.sqlite", make_limits(), task_id="run")
     harness = await build_harness(
         settings=settings,
         harness=harness_settings,
@@ -100,16 +100,16 @@ async def test_two_compactions_in_single_turn_with_retained_facts(
         checkpointer=checkpointer,
         include_mcp=False,
         ledger=ledger,
-        task_id="m6",
+        task_id="run",
     )
     result = await harness.agent.ainvoke(
-        {"messages": [HumanMessage("проанализируй большой документ")]},
-        harness.run_config("m6"),
+        {"messages": [HumanMessage("analyze the large document")]},
+        harness.run_config("run"),
     )
-    # Не менее двух компактификаций в одном прогоне без новых ходов пользователя.
+    # At least two compactions in one run without new user turns.
     assert harness.compaction.compactions >= 2
 
-    # ≥5 контрольных фактов сохранились в итоговой истории (сводке или ответах).
+    # >=5 control facts survived in the final history (summary or answers).
     history_text = " ".join(str(getattr(m, "content", "")) for m in result["messages"])
     retained = [fact for fact in SURVIVING_FACTS if fact in history_text]
     assert len(retained) >= 5
@@ -122,7 +122,7 @@ async def test_compaction_charged_and_state_recorded(
     checkpointer: InMemorySaver,
     tmp_path: Any,
 ) -> None:
-    """Компактификации заряжаются в бюджет и отражаются в состоянии/трейсе."""
+    """Compactions are charged to the budget and reflected in the state/trace."""
     import seed_corpus
 
     seed_corpus.seed(settings.workspace_root / "data", pages=520)
@@ -131,7 +131,7 @@ async def test_compaction_charged_and_state_recorded(
     harness_settings.working_context_limit = 6000
     harness_settings.summary_chunk_tokens = 10_000
 
-    ledger = BudgetLedger(tmp_path / "m6b.sqlite", make_limits(), task_id="m6b")
+    ledger = BudgetLedger(tmp_path / "run2.sqlite", make_limits(), task_id="run2")
     harness = await build_harness(
         settings=settings,
         harness=harness_settings,
@@ -139,10 +139,10 @@ async def test_compaction_charged_and_state_recorded(
         checkpointer=checkpointer,
         include_mcp=False,
         ledger=ledger,
-        task_id="m6b",
+        task_id="run2",
     )
     await harness.agent.ainvoke(
-        {"messages": [HumanMessage("проанализируй документ")]}, harness.run_config("m6b")
+        {"messages": [HumanMessage("analyze the document")]}, harness.run_config("run2")
     )
     assert ledger.spent("compactions") >= 2
     assert harness.status()["compactions"] >= 2

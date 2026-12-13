@@ -1,4 +1,4 @@
-"""Тесты отмены и дедлайна задачи."""
+"""Tests for task cancellation and deadline."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from anlp_harness.cancel import CancellationToken, token_from_deadline
 
 
 def test_token_starts_active() -> None:
-    """Новый токен не отменён и без причины."""
+    """A new token is not cancelled and has no reason."""
     token = CancellationToken()
     assert token.is_cancelled() is False
     assert token.cancel_reason() == ""
@@ -16,23 +16,23 @@ def test_token_starts_active() -> None:
 
 
 def test_cancel_sets_reason() -> None:
-    """Отмена ставит флаг и сохраняет причину."""
+    """Cancel sets the flag and keeps the reason."""
     token = CancellationToken()
-    token.cancel("пользователь нажал cancel")
+    token.cancel("user pressed cancel")
     assert token.is_cancelled() is True
-    assert token.cancel_reason() == "пользователь нажал cancel"
+    assert token.cancel_reason() == "user pressed cancel"
 
 
 def test_cancel_is_idempotent() -> None:
-    """Повторная отмена не перезаписывает первую причину."""
+    """A second cancel does not overwrite the first reason."""
     token = CancellationToken()
-    token.cancel("первая")
-    token.cancel("вторая")
-    assert token.cancel_reason() == "первая"
+    token.cancel("first")
+    token.cancel("second")
+    assert token.cancel_reason() == "first"
 
 
 def test_deadline_triggers_cancel() -> None:
-    """Истёкший дедлайн считается отменой с причиной про дедлайн."""
+    """An elapsed deadline counts as a cancel with a deadline reason."""
     past = datetime.now(UTC) - timedelta(seconds=1)
     token = CancellationToken(deadline=past)
     assert token.is_cancelled() is True
@@ -40,7 +40,7 @@ def test_deadline_triggers_cancel() -> None:
 
 
 def test_future_deadline_not_cancelled() -> None:
-    """Будущий дедлайн не отменяет и сообщает остаток."""
+    """A future deadline does not cancel and reports the remaining time."""
     token = CancellationToken(deadline=datetime.now(UTC) + timedelta(seconds=60))
     assert token.is_cancelled() is False
     remaining = token.remaining_seconds()
@@ -49,12 +49,12 @@ def test_future_deadline_not_cancelled() -> None:
 
 
 def test_token_from_deadline_zero_means_none() -> None:
-    """`TASK_DEADLINE=0` — без дедлайна."""
+    """`TASK_DEADLINE=0` — no deadline."""
     assert token_from_deadline(0).deadline is None
     assert token_from_deadline(-5).deadline is None
 
 
 def test_token_from_deadline_positive() -> None:
-    """Положительный дедлайн создаёт токен с временем."""
+    """A positive deadline creates a token with a time."""
     token = token_from_deadline(30)
     assert token.deadline is not None

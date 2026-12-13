@@ -1,14 +1,14 @@
-"""Детерминированные фикстуры веб-ресёрча: индекс ≥50 URL и локальный HTTP-сервер.
+"""Deterministic web-research fixtures: an index of ≥50 URLs and a local HTTP server.
 
-Назначение (ТЗ Lab 02, раздел «Scenarios and input data»):
-- **поисковый индекс** из ≥50 URL для нагрузочных и CI-прогонов без сети;
-- **HTTP-страницы** для локального сервера: обычные страницы, **редирект**,
-  **недоступная** страница и **крупный** ответ;
-- детерминированность: одинаковый запрос всегда даёт одинаковый результат.
+Purpose:
+- a **search index** of ≥50 URLs for load and CI runs without network;
+- **HTTP pages** for the local server: ordinary pages, a **redirect**, an
+  **unavailable** page, and a **large** response;
+- determinism: the same query always yields the same result.
 
-Фикстуры используются, когда задан `FIXTURE_BASE_URL` (или явно включён
-fixture-режим): реальная сеть при этом не нужна. Формат результата поиска
-совпадает с `ddgs`: список словарей `{"title", "href", "body"}`.
+The fixtures are used when `FIXTURE_BASE_URL` is set (or fixture mode is explicitly
+enabled): the real network is then unnecessary. The search result format matches
+`ddgs`: a list of dicts `{"title", "href", "body"}`.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from typing import Any
 
 from beartype import beartype
 
-# Темы фикстурных страниц: поиск/индексы/эмбеддинги/агенты/контекст.
+# Topics of the fixture pages: search/indexes/embeddings/agents/context.
 FIXTURE_TOPICS: tuple[str, ...] = (
     "search",
     "ranking",
@@ -37,10 +37,10 @@ FIXTURE_TOPICS: tuple[str, ...] = (
 
 @beartype
 def fixture_pages(count: int = 60) -> list[dict[str, str]]:
-    """Сгенерировать детерминированный список страниц (title/href/body).
+    """Generate a deterministic list of pages (title/href/body).
 
-    Каждая запись уникальна по URL; тело содержит тему и номер, чтобы факты были
-    проверяемыми и различимыми.
+    Each record is unique by URL; the body carries the topic and a number so facts
+    are verifiable and distinguishable.
     """
     pages: list[dict[str, str]] = []
     for index in range(1, count + 1):
@@ -61,17 +61,17 @@ def fixture_pages(count: int = 60) -> list[dict[str, str]]:
 
 @dataclass
 class FixtureSearch:
-    """Детерминированный поисковый бэкенд по фикстурному индексу.
+    """A deterministic search backend over the fixture index.
 
-    Возвращает результаты в формате `ddgs`: `{"title", "href", "body"}`.
-    Совпадение — по вхождению любого слова запроса в тему/тело.
+    Returns results in `ddgs` format: `{"title", "href", "body"}`.
+    A match is any query word appearing in the topic/body.
     """
 
     pages: list[dict[str, str]] = field(default_factory=lambda: fixture_pages())
 
     @beartype
     def search(self, query: str, *, max_results: int = 10) -> list[dict[str, str]]:
-        """Найти страницы по запросу (детерминированный порядок — по href)."""
+        """Find pages for a query (deterministic order — by href)."""
         terms = [term for term in query.lower().split() if term]
         matches: list[dict[str, str]] = []
         for page in self.pages:
@@ -82,15 +82,15 @@ class FixtureSearch:
         return matches[:max_results]
 
 
-# Содержимое фикстурных HTTP-ответов (используется локальным сервером).
+# Content of the fixture HTTP responses (used by the local server).
 def _large_body() -> str:
-    """Сгенерировать крупный HTML-ответ (для проверки лимита байт)."""
+    """Generate a large HTML response (to test the byte limit)."""
     rows = "\n".join(f"<p>строка {i} с полезным текстом для проверки лимита</p>" for i in range(4000))
     return f"<html><body><h1>Крупная страница</h1>\n{rows}\n</body></html>"
 
 
 def _page_body(slug: str) -> str:
-    """Сгенерировать обычную страницу по slug."""
+    """Generate an ordinary page by slug."""
     title = slug.replace("-", " ").title()
     return (
         f"<html><body><h1>{title}</h1>"
@@ -100,10 +100,10 @@ def _page_body(slug: str) -> str:
 
 
 class _FixtureHandler(BaseHTTPRequestHandler):
-    """HTTP-обработчик фикстур: страницы, редирект, недоступная, крупная."""
+    """The fixture HTTP handler: pages, redirect, unavailable, large."""
 
     def _send(self, code: int, body: str, *, location: str | None = None) -> None:
-        """Отправить ответ с телом и опциональным заголовком Location."""
+        """Send a response with a body and an optional Location header."""
         payload = body.encode("utf-8")
         self.send_response(code)
         if location is not None:
@@ -114,8 +114,8 @@ class _FixtureHandler(BaseHTTPRequestHandler):
         if payload:
             self.wfile.write(payload)
 
-    def do_GET(self) -> None:  # noqa: N802 - имя задано протоколом
-        """Обработать GET: страницы, редирект, 404/500, крупная страница."""
+    def do_GET(self) -> None:  # noqa: N802 - name fixed by the protocol
+        """Handle GET: pages, redirect, 404/500, large page."""
         path = self.path.split("?", 1)[0]
         if path == "/redirect":
             self._send(302, "", location="/page/search")
@@ -131,33 +131,33 @@ class _FixtureHandler(BaseHTTPRequestHandler):
         else:
             self._send(404, "<html><body>Не найдено</body></html>")
 
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - сигнатура базового класса
-        """Отключить логи сервера в тестах."""
+    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - base class signature
+        """Silence the server log in tests."""
         return
 
 
 @dataclass
 class FixtureServer:
-    """Локальный HTTP-сервер фикстур с управлением жизненным циклом."""
+    """A local fixture HTTP server with lifecycle management."""
 
     server: HTTPServer
     thread: threading.Thread
 
     @property
     def base_url(self) -> str:
-        """Базовый URL сервера (http://host:port)."""
+        """The server base URL (http://host:port)."""
         host, port = str(self.server.server_address[0]), int(self.server.server_address[1])
         return f"http://{host}:{port}"
 
     @beartype
     def stop(self) -> None:
-        """Остановить сервер."""
+        """Stop the server."""
         self.server.shutdown()
 
 
 @beartype
 def start_fixture_server() -> FixtureServer:
-    """Запустить локальный HTTP-сервер фикстур на свободном порту."""
+    """Start the local fixture HTTP server on a free port."""
     server = HTTPServer(("127.0.0.1", 0), _FixtureHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()

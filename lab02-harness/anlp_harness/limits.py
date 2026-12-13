@@ -1,13 +1,12 @@
-"""Контроль вывода инструментов: лимит на результат и агрегат за шаг.
+"""Tool output control: per-result limit and per-step aggregate.
 
-ТЗ Lab 02 («Tool output size»): оборачиваем файловые, веб- и MCP-инструменты.
-Если результат больше лимита — сохраняем полный вывод в артефакт и возвращаем
-модели bounded excerpt + `artifact_id` + способ дочитать. Агрегат результатов
-одного шага тоже ограничен: даже если каждый результат влезает по отдельности,
-их сумма не должна переполнять вход модели.
+We wrap file, web, and MCP tools. If a result exceeds the limit, we save the full
+output to an artifact and return the model a bounded excerpt + `artifact_id` + how to
+read the rest. The aggregate of a step's results is also bounded: even if each result
+fits on its own, their sum must not overflow the model input.
 
-`OutputGuard` — middleware (`awrap_tool_call`). Полный вывод не теряется — он
-доступен через `read_artifact`.
+`OutputGuard` is middleware (`awrap_tool_call`). The full output is not lost — it is
+available through `read_artifact`.
 """
 
 from __future__ import annotations
@@ -25,27 +24,26 @@ from anlp_harness.artifacts import ArtifactStore
 
 
 def _text_of(content: Any) -> str:
-    """Привести содержимое ToolMessage к строке."""
+    """Coerce the content of a ToolMessage to a string."""
     if isinstance(content, str):
         return content
     return json.dumps(content, ensure_ascii=False, default=str)
 
 
 @beartype
-@beartype
 def _tool_name(request: ToolCallRequest) -> str:
-    """Имя инструмента из запроса (или `tool` по умолчанию)."""
+    """The tool name from the request (or `tool` by default)."""
     return str(request.tool_call.get("name", "tool"))
 
 
 class OutputGuard(AgentMiddleware):
-    """Middleware: ограничивает размер результата и агрегат за шаг.
+    """Middleware: bounds the result size and the per-step aggregate.
 
-    - `max_result_chars` — максимум символов на один результат инструмента;
-    - `max_step_chars` — максимум суммарных символов результатов одного шага модели.
+    - `max_result_chars` is the maximum characters per single tool result;
+    - `max_step_chars` is the maximum total characters of one model step's results.
 
-    Крупные результаты уходят в артефакт; модель получает excerpt + ссылку.
-    Агрегат учитывает и MCP-инструменты (они проходят через тот же хук).
+    Large results go to an artifact; the model receives an excerpt + a reference.
+    The aggregate also counts MCP tools (they pass through the same hook).
     """
 
     def __init__(
@@ -62,18 +60,18 @@ class OutputGuard(AgentMiddleware):
 
     @beartype
     def reset_step(self) -> None:
-        """Сбросить агрегат шага (вызывается из `before_model`)."""
+        """Reset the step aggregate (called from `before_model`)."""
         self._step_output_chars = 0
 
     def _bound(self, name: str, text: str) -> str:
-        """Ограничить результат: при превышении — сохранить в артефакт."""
+        """Bound the result: on overflow, save it to an artifact."""
         if len(text) <= self.max_result_chars:
             return text
         artifact = self.artifacts.save(text, source_tool=name)
         excerpt = text[: self.max_result_chars]
         payload: dict[str, Any] = {
             "truncated": True,
-            "note": "Полный вывод сохранён в артефакт; дочитать через read_artifact.",
+            "note": "Full output saved to an artifact; read it with read_artifact.",
             "artifact_id": artifact.artifact_id,
             "bytes": artifact.bytes,
             "sha256": artifact.sha256,
@@ -82,7 +80,7 @@ class OutputGuard(AgentMiddleware):
         return json.dumps(payload, ensure_ascii=False)
 
     def _bound_aggregate(self, name: str, text: str) -> str:
-        """Учесть агрегат шага; при превышении обрезать и пометить."""
+        """Account for the step aggregate; on overflow, truncate and mark it."""
         self._step_output_chars += len(text)
         if self._step_output_chars <= self.max_step_chars:
             return text
@@ -91,7 +89,7 @@ class OutputGuard(AgentMiddleware):
             "truncated": True,
             "reason": "aggregate_step_limit",
             "note": (
-                "Агрегат выводов за шаг превысил лимит; полный результат в артефакте."
+                "The step's output aggregate exceeded the limit; the full result is in an artifact."
             ),
             "artifact_id": artifact.artifact_id,
             "step_output_chars": self._step_output_chars,
@@ -104,7 +102,7 @@ class OutputGuard(AgentMiddleware):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], ToolMessage | Command[Any]],
     ) -> ToolMessage | Command[Any]:
-        """Синхронная обёртка (не используется в async-графе)."""
+        """Synchronous wrapper (not used in the async graph)."""
         result = handler(request)
         return self.apply_limits(_tool_name(request), result)
 
@@ -113,7 +111,7 @@ class OutputGuard(AgentMiddleware):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command[Any]]],
     ) -> ToolMessage | Command[Any]:
-        """Асинхронная обёртка: ограничить результат и агрегат шага."""
+        """Asynchronous wrapper: bound the result and the step aggregate."""
         result = await handler(request)
         return self.apply_limits(_tool_name(request), result)
 
@@ -121,14 +119,14 @@ class OutputGuard(AgentMiddleware):
     def apply_limits(
         self, name: str, result: ToolMessage | Command[Any]
     ) -> ToolMessage | Command[Any]:
-        """Применить лимиты к результату инструмента `name`."""
+        """Apply the limits to the result of tool `name`."""
         if isinstance(result, ToolMessage):
             text = _text_of(result.content)
             bounded = self._bound_aggregate(name, self._bound(name, text))
             if bounded == text:
                 return result
             return result.model_copy(update={"content": bounded})
-        # Command (например, subagent task): ограничиваем ToolMessage внутри update.
+        # Command (for example, a subagent task): bound the ToolMessage inside the update.
         update = result.update
         if isinstance(update, Mapping):
             new_update: dict[str, Any] = dict(cast("Mapping[str, Any]", update))

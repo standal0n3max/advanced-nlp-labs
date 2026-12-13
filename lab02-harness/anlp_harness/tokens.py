@@ -1,12 +1,12 @@
-"""Подсчёт токенов: приблизительная оценка + реконсиляция по `usage_metadata`.
+"""Token counting: approximate estimation plus reconciliation via `usage_metadata`.
 
-Метод подсчёта (фиксируем в README):
-- вход оцениваем `count_tokens_approximately` (≈4 символа на токен + накладные
-  на сообщение; для AI-сообщений учитываются tool_calls, для tool-сообщений — id);
-- после ответа модели берём фактические `usage_metadata.input_tokens`/`output_tokens`
-  и реконсилируем бюджет (резерв -> факт).
+Counting method (documented in the README):
+- input is estimated with `count_tokens_approximately` (≈4 characters per token plus
+  per-message overhead; AI messages account for tool_calls, tool messages for the id);
+- after the model's response we take the actual `usage_metadata.input_tokens`/
+  `output_tokens` and reconcile the budget (reservation -> actual).
 
-Фактическое окно модели: `deepseek/deepseek-v4.1-flash` = 1 048 576 токенов.
+Actual model window: `deepseek/deepseek-v4.1-flash` = 1,048,576 tokens.
 """
 
 from __future__ import annotations
@@ -23,10 +23,10 @@ from langchain_core.tools import BaseTool
 
 @beartype
 def count_message_tokens(messages: Iterable[BaseMessage]) -> int:
-    """Приблизительно посчитать токены списка сообщений.
+    """Approximately count the tokens of a message list.
 
-    `RemoveMessage` — служебная директива удаления, а не контент: исключаем её из
-    подсчёта (иначе `count_tokens_approximately` падает на неизвестном типе).
+    `RemoveMessage` is a service deletion directive, not content: we exclude it from
+    the count (otherwise `count_tokens_approximately` fails on an unknown type).
     """
     real = [message for message in messages if not isinstance(message, RemoveMessage)]
     return count_tokens_approximately(real)
@@ -34,7 +34,7 @@ def count_message_tokens(messages: Iterable[BaseMessage]) -> int:
 
 @beartype
 def count_text_tokens(text: str) -> int:
-    """Приблизительно посчитать токены одного текста (системный промпт, skill)."""
+    """Approximately count the tokens of one text (system prompt, skill)."""
     if not text:
         return 0
     return count_tokens_approximately([HumanMessage(content=text)])
@@ -42,7 +42,7 @@ def count_text_tokens(text: str) -> int:
 
 @beartype
 def count_tool_schema_tokens(tools: Sequence[BaseTool]) -> int:
-    """Приблизительно посчитать токены JSON-схем инструментов."""
+    """Approximately count the tokens of the tool JSON schemas."""
     if not tools:
         return 0
     return count_tokens_approximately([], tools=list(tools))
@@ -50,10 +50,10 @@ def count_tool_schema_tokens(tools: Sequence[BaseTool]) -> int:
 
 @beartype
 def usage_from_message(message: BaseMessage) -> tuple[int, int] | None:
-    """Вернуть (input_tokens, output_tokens) из `usage_metadata` AI-сообщения.
+    """Return (input_tokens, output_tokens) from an AI message's `usage_metadata`.
 
-    `None`, если модель не сообщила usage (тогда реконсиляция не выполняется и
-    остаётся консервативный резерв).
+    `None` if the model did not report usage (then no reconciliation happens and the
+    conservative reservation stays).
     """
     if not isinstance(message, AIMessage):
         return None
@@ -73,10 +73,10 @@ def estimate_input_tokens(
     output_reservation: int = 0,
     margin_ratio: float = 0.0,
 ) -> int:
-    """Полная оценка входа: messages + системный промпт + skills + схемы + резерв + запас.
+    """Full input estimate: messages + system prompt + skills + schemas + reservation + margin.
 
-    Это единая точка оценки размера запроса к модели: её используют и оценка
-    контекста (`context.py`), и компактификация (`compaction.py`).
+    This is the single place that estimates the model request size: both the context
+    estimate (`context.py`) and compaction (`compaction.py`) use it.
     """
     base = count_message_tokens(messages)
     base += count_text_tokens(system_prompt)
@@ -90,7 +90,7 @@ def estimate_input_tokens(
 
 @beartype
 def model_profile_window(model: BaseChatModel) -> int | None:
-    """Попытаться узнать фактическое окно модели из её профиля (если доступно)."""
+    """Try to read the model's actual window from its profile (if available)."""
     profile: object = getattr(model, "profile", None)
     if not isinstance(profile, Mapping):
         return None

@@ -1,7 +1,7 @@
-"""Тесты CLI-команд состояния: status/pause/resume/cancel/limits/state/history.
+"""Tests for the state CLI commands: status/pause/resume/cancel/limits/state/history.
 
-CLI запускается отдельным процессом — это честная проверка «каждый вызов — новый
-процесс, состояние в SQLite». MCP отключён (`--no-mcp`), сеть не нужна.
+The CLI runs in a separate process — an honest check that "every call is a new process,
+state lives in SQLite". MCP is disabled (`--no-mcp`); no network is needed.
 """
 
 from __future__ import annotations
@@ -17,14 +17,14 @@ LAB = Path(__file__).resolve().parents[1]
 
 
 def _runtime_dir(lab_root: Path) -> Path:
-    """Runtime-каталог лабы так же, как его вычисляет `Settings`."""
+    """The lab runtime directory as `Settings` computes it."""
     from anlp_core.config import Settings
 
     return Settings(ANLP_LAB_ROOT=lab_root).runtime_dir
 
 
 def _run(args: list[str], lab_root: Path) -> subprocess.CompletedProcess[str]:
-    """Запустить CLI в подпроцессе с изолированным корнем лабы."""
+    """Run the CLI in a subprocess with an isolated lab root."""
     env = dict(os.environ)
     env["ANLP_LAB_ROOT"] = str(lab_root)
     env["PYTHONPATH"] = f"{LAB}:{REPO / 'common'}"
@@ -39,11 +39,11 @@ def _run(args: list[str], lab_root: Path) -> subprocess.CompletedProcess[str]:
 
 
 def _prepare(lab_root: Path) -> None:
-    """Подготовить временный корень лабы и очистить его runtime-каталог."""
+    """Prepare a temporary lab root and clean its runtime directory."""
     for name in ("workspace", "skills", "traces", "runtime"):
         (lab_root / name).mkdir(parents=True, exist_ok=True)
-    # runtime лежит в REPO/runtime/<имя лабы> и переиспользуется между прогонами
-    # pytest (имя tmp-каталога повторяется) — очищаем, чтобы состояние было чистым.
+    # runtime lives in REPO/runtime/<lab name> and is reused across pytest runs
+    # (the tmp directory name repeats) — clean it so the state is fresh.
     runtime = _runtime_dir(lab_root)
     if runtime.exists():
         for child in runtime.iterdir():
@@ -52,7 +52,7 @@ def _prepare(lab_root: Path) -> None:
 
 
 def test_cli_limits_raises_without_reset(tmp_path: Path) -> None:
-    """limits поднимает лимит, не сбрасывая накопленный расход."""
+    """limits raises a limit without resetting the accumulated spend."""
     _prepare(tmp_path)
     first = _run(["--no-mcp", "--no-trace", "--task-id", "cli", "limits", "--steps", "200"], tmp_path)
     assert first.returncode == 0, first.stderr
@@ -62,7 +62,7 @@ def test_cli_limits_raises_without_reset(tmp_path: Path) -> None:
 
 
 def test_cli_status_and_history(tmp_path: Path) -> None:
-    """status и history возвращают JSON-снимок без ошибок."""
+    """status and history return a JSON snapshot without errors."""
     _prepare(tmp_path)
     status = _run(["--no-mcp", "--no-trace", "--task-id", "cli", "status"], tmp_path)
     assert status.returncode == 0, status.stderr
@@ -74,13 +74,13 @@ def test_cli_status_and_history(tmp_path: Path) -> None:
 
 
 def test_cli_pause_resume_cancel_persist(tmp_path: Path) -> None:
-    """Статус задачи сохраняется между вызовами CLI (рестарт процесса)."""
+    """Task status persists between CLI calls (process restart)."""
     _prepare(tmp_path)
-    # Переводим задачу в running через прямой StateStore (эмуляция начатого хода).
+    # Move the task to running via a direct StateStore (emulating a started turn).
     from anlp_harness.state import StateStore
 
     store = StateStore(_runtime_dir(tmp_path) / "task_state.sqlite")
-    store.init_task("cli", goal="цель")
+    store.init_task("cli", goal="goal")
     store.set_status("cli", "running")
     store.close()
 
@@ -96,16 +96,16 @@ def test_cli_pause_resume_cancel_persist(tmp_path: Path) -> None:
 
 
 def test_cli_state_reports_persisted(tmp_path: Path) -> None:
-    """state показывает сохранённую цель задачи в новом процессе."""
+    """state shows the persisted task goal in a new process."""
     _prepare(tmp_path)
     from anlp_harness.state import StateStore
 
     store = StateStore(_runtime_dir(tmp_path) / "task_state.sqlite")
-    store.init_task("cli", goal="исследовать тему", topic="state storage")
+    store.init_task("cli", goal="research a topic", topic="state storage")
     store.close()
 
     state = _run(["--no-mcp", "--no-trace", "--task-id", "cli", "state"], tmp_path)
     assert state.returncode == 0, state.stderr
     payload = json.loads(state.stdout)
-    assert payload["goal"] == "исследовать тему"
+    assert payload["goal"] == "research a topic"
     assert payload["topic"] == "state storage"

@@ -1,15 +1,15 @@
-"""Отмена и дедлайн задачи: остановка старта новых шагов.
+"""Task cancellation and deadline: stop starting new steps.
 
-Модель отмены (ТЗ Lab 02, раздел «Time, retries and cancellation»):
-- `CancellationToken` — флаг отмены, который ставится извне (CLI `cancel`) или
-  срабатывает по `TASK_DEADLINE` (абсолютное время);
-- отменяемыми считаются операции **между шагами**: новый model/tool call не
-  стартует, если токен отменён или дедлайн истёк;
-- LLM/HTTP-запросы прерываются по таймауту, но не всегда мгновенно — список
-  отменяемых операций документируется в README.
+Cancellation model:
+- `CancellationToken` is a cancel flag set from outside (CLI `cancel`) or triggered
+  by `TASK_DEADLINE` (an absolute time);
+- operations **between steps** are the cancellable ones: a new model/tool call does
+  not start if the token is cancelled or the deadline has passed;
+- LLM/HTTP requests are interrupted on timeout, but not always instantly; the list
+  of cancellable operations is documented in the README.
 
-`CancellationToken` не наследуется ни от чего: это простая обёртка над `threading.Event`
-плюс дедлайн. Состояние (статус + причина) хранится здесь же.
+`CancellationToken` inherits from nothing: it is a simple wrapper over
+`threading.Event` plus a deadline. The state (status + reason) lives here too.
 """
 
 from __future__ import annotations
@@ -20,15 +20,15 @@ from datetime import UTC, datetime, timedelta
 
 from beartype import beartype
 
-# Причины остановки.
+# Stop reasons.
 CancelReason = str
 
 
 @dataclass
 class CancellationToken:
-    """Флаг отмены + дедлайн задачи.
+    """Cancel flag + task deadline.
 
-    Потокобезопасен: CLI может отменить задачу из другого потока.
+    Thread-safe: the CLI may cancel the task from another thread.
     """
 
     deadline: datetime | None = None
@@ -37,14 +37,14 @@ class CancellationToken:
 
     @beartype
     def cancel(self, reason: str = "cancelled by user") -> None:
-        """Поставить флаг отмены с причиной."""
+        """Set the cancel flag with a reason."""
         if not self._event.is_set():
             self.reason = reason
         self._event.set()
 
     @beartype
     def is_cancelled(self) -> bool:
-        """Отменено ли (в том числе по дедлайну)."""
+        """Whether it is cancelled (including by deadline)."""
         if self._event.is_set():
             return True
         if self.deadline is not None and datetime.now(UTC) >= self.deadline:
@@ -55,14 +55,14 @@ class CancellationToken:
 
     @beartype
     def cancel_reason(self) -> str:
-        """Причина остановки (пусто, если не отменено)."""
+        """The stop reason (empty if not cancelled)."""
         if self.is_cancelled():
             return self.reason or "cancelled"
         return ""
 
     @beartype
     def remaining_seconds(self) -> float | None:
-        """Сколько секунд до дедлайна (`None`, если дедлайна нет)."""
+        """Seconds until the deadline (`None` if there is no deadline)."""
         if self.deadline is None:
             return None
         return max(0.0, (self.deadline - datetime.now(UTC)).total_seconds())
@@ -70,7 +70,7 @@ class CancellationToken:
 
 @beartype
 def token_from_deadline(seconds: float | int) -> CancellationToken:
-    """Создать токен с дедлайном через `seconds` секунд (`0` — без дедлайна)."""
+    """Create a token with a deadline `seconds` from now (`0` means no deadline)."""
     if seconds <= 0:
         return CancellationToken()
     return CancellationToken(deadline=datetime.now(UTC) + timedelta(seconds=seconds))

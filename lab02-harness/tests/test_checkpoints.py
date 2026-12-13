@@ -1,8 +1,8 @@
-"""Тесты durable-чекпоинтов: продолжение в новом процессе, сохранение расхода.
+"""Tests for durable checkpoints: continuation in a new process, spend preserved.
 
-Рестарт проверяем честно — **отдельным процессом** (`subprocess`): один процесс
-делает ход и завершается, второй открывает те же SQLite-файлы и продолжает, видя
-накопленный расход и состояние задачи без дублей.
+Restart is verified honestly — with a **separate process** (`subprocess`): one process
+takes a turn and exits, the second opens the same SQLite files and continues, seeing the
+accumulated spend and task state without duplicates.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from anlp_harness.state import StateStore
 
 from helpers import make_limits
 
-# Скрипт-«процесс»: делает один ход на fake-LLM и сохраняет состояние.
+# The "process" script: takes one turn on a fake LLM and saves the state.
 _CHILD_SCRIPT = """
 import asyncio, sys
 from pathlib import Path
@@ -38,12 +38,12 @@ async def main():
     hs = HarnessSettings(ARTIFACTS_DIR=str(lab_root / "artifacts"))
     ledger = BudgetLedger(runtime / "budgets.sqlite", make_limits(), task_id="restart")
     store = StateStore(runtime / "task_state.sqlite")
-    model = ScriptedModel(replies=[AIMessage(content="готово")])
+    model = ScriptedModel(replies=[AIMessage(content="done")])
     harness = await build_harness(
         settings=cfg, harness=hs, chat_model=model, checkpointer=InMemorySaver(),
         include_mcp=False, ledger=ledger, task_id="restart", state=store,
     )
-    await harness.run_turn("привет", thread_id="restart")
+    await harness.run_turn("hello", thread_id="restart")
     harness.complete()
     print("spent_steps", ledger.spent("steps"))
     print("status", harness.state.state("restart").status)
@@ -54,13 +54,13 @@ asyncio.run(main())
 
 
 def test_checkpoint_and_state_paths(tmp_path: Path) -> None:
-    """Пути к файлам чекпоинтов/состояния создаются в runtime-каталоге."""
+    """The checkpoint/state file paths are created in the runtime directory."""
     assert checkpoint_path(tmp_path / "runtime").name == "checkpoints.sqlite"
     assert state_path(tmp_path / "runtime").name == "task_state.sqlite"
 
 
 def test_restart_in_new_process_preserves_usage_and_status(tmp_path: Path) -> None:
-    """Ход в отдельном процессе сохраняет расход и статус для следующего процесса."""
+    """A turn in a separate process preserves the spend and status for the next process."""
     lab_root = tmp_path
     for name in ("workspace", "skills", "traces"):
         (lab_root / name).mkdir(parents=True, exist_ok=True)
@@ -83,7 +83,7 @@ def test_restart_in_new_process_preserves_usage_and_status(tmp_path: Path) -> No
     assert "spent_steps 1" in completed.stdout
     assert "status completed" in completed.stdout
 
-    # Новый «процесс» (текущий) открывает те же файлы и видит накопленное.
+    # A "new process" (this one) opens the same files and sees the accumulated state.
     ledger = BudgetLedger(runtime / "budgets.sqlite", make_limits(), task_id="restart")
     assert ledger.spent("steps") == 1
     store = StateStore(runtime / "task_state.sqlite")
@@ -94,7 +94,7 @@ def test_restart_in_new_process_preserves_usage_and_status(tmp_path: Path) -> No
     ledger.close()
 
 
-# Скрипт-«процесс»: наполняет очередь/диапазоны/факты, затем завершается.
+# The "process" script: fills the queue/ranges/facts, then exits.
 _CHILD_STATE_SCRIPT = """
 import sys
 from pathlib import Path
@@ -102,14 +102,14 @@ from anlp_harness.state import StateStore
 
 runtime = Path(sys.argv[1])
 store = StateStore(runtime / "task_state.sqlite")
-store.init_task("restart2", goal="исследовать", topic="state storage")
+store.init_task("restart2", goal="research", topic="state storage")
 store.set_status("restart2", "running")
 store.add_search_query("restart2", "llm agent memory")
 store.add_url("restart2", "https://a.test", discovered_query="llm agent memory")
 store.update_url("restart2", "https://a.test", status="done", http_status=200, bytes_count=1234, redirects=1, cache_hit=False)
 store.add_url("restart2", "https://b.test")
 store.add_range("restart2", "doc-1", 1, 20, content_hash="abc")
-store.add_evidence("restart2", "факт-1", source="large_survey.md:3")
+store.add_evidence("restart2", "fact-1", source="large_survey.md:3")
 store.mark_operation("restart2", "report:2026")
 store.close()
 print("seeded")
@@ -117,7 +117,7 @@ print("seeded")
 
 
 def test_restart_preserves_queue_ranges_evidence(tmp_path: Path) -> None:
-    """Рестарт в новом процессе сохраняет очередь, диапазоны, факты и ключи."""
+    """A restart in a new process preserves the queue, ranges, facts, and keys."""
     lab_root = tmp_path
     runtime = lab_root / "runtime"
     runtime.mkdir(parents=True, exist_ok=True)
@@ -135,7 +135,7 @@ def test_restart_preserves_queue_ranges_evidence(tmp_path: Path) -> None:
     )
     assert completed.returncode == 0, completed.stderr
 
-    # Новый процесс открывает тот же файл и видит полное состояние.
+    # A new process opens the same file and sees the full state.
     store = StateStore(runtime / "task_state.sqlite")
     assert store.search_queries("restart2") == ["llm agent memory"]
     counts = store.queue_counts("restart2")
